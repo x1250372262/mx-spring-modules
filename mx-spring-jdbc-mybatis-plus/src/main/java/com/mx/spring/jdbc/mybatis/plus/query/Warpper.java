@@ -1,8 +1,10 @@
 package com.mx.spring.jdbc.mybatis.plus.query;
 
 import cn.hutool.core.util.ClassUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mx.spring.dev.exception.MxException;
+import com.mx.spring.dev.support.generator.annotation.FieldInfo;
 import com.mx.spring.jdbc.mybatis.plus.query.annotation.Cond;
 import org.apache.commons.lang3.StringUtils;
 
@@ -67,12 +69,13 @@ public class Warpper {
         Field[] fields = ClassUtil.getDeclaredFields(clazz);
         List<Query.Param> paramList = new ArrayList<>();
         for (Field field : fields) {
-            Cond cond = field.getAnnotation(Cond.class);
-            if (cond == null) {
+            FieldInfo fieldInfo = field.getAnnotation(FieldInfo.class);
+            if (fieldInfo == null) {
                 continue;
             }
+            field.setAccessible(true);
             Object val = getVal(field, entity);
-            Query.Param param = new Query.Param(cond.field(), val, cond.opt(), cond.notEmpty());
+            Query.Param param = new Query.Param(StrUtil.toUnderlineCase(field.getName()), val, Query.OPT.EQ, false);
             paramList.add(param);
         }
         create(queryWrapper, paramList);
