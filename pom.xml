@@ -32,7 +32,7 @@
         <dynamic-datasource.version>3.5.1</dynamic-datasource.version>
         <commons.lang3.version>3.12.0</commons.lang3.version>
         <hutool.all.version>5.8.0.M3</hutool.all.version>
-        <fastjson.version>2.0.1</fastjson.version>
+        <fastjson.version>2.0.5</fastjson.version>
         <redisson.spring.boot.version>3.17.0</redisson.spring.boot.version>
         <sa.token.spring.boot.version>1.29.1.trial</sa.token.spring.boot.version>
         <sa.token.dao.redis.jackson.version>1.29.1.trial</sa.token.dao.redis.jackson.version>
