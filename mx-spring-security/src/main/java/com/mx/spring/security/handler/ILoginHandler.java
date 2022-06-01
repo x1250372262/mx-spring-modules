@@ -79,17 +79,17 @@ public interface ILoginHandler {
 
         @Override
         public MxResult loginBefore(Map<String, String> params) throws MxException {
-            return null;
+            return MxResult.ok();
         }
 
         @Override
         public MxResult loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
-            return null;
+            return MxResult.ok();
         }
 
         @Override
         public MxResult loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException {
-            return null;
+            return MxResult.ok();
         }
 
         @Override
@@ -98,12 +98,12 @@ public interface ILoginHandler {
 
         @Override
         public MxResult logoutBefore(Map<String, String> params) throws MxException {
-            return null;
+            return MxResult.ok();
         }
 
         @Override
         public MxResult logoutAfter(Map<String, String> params) throws MxException {
-            return null;
+            return MxResult.ok();
         }
     }
 }

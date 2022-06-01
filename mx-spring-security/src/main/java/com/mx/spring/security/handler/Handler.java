@@ -19,7 +19,7 @@ public class Handler {
     public static MxSecurityConfig config = SpringUtil.getBean(MxSecurityConfig.class);
 
     public static boolean error(MxResult result) {
-        return result != null && SecurityCode.SECURITY_CHECK_ERROR.getCode().equals(result.code());
+        return result == null || SecurityCode.SECURITY_CHECK_ERROR.getCode().equals(result.code());
     }
 
     public static <T> MxView<T> toM(MxResult result) {

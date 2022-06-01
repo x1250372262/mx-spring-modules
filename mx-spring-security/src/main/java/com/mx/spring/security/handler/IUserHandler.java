@@ -37,12 +37,12 @@ public interface IUserHandler {
 
         @Override
         public MxResult createBefore(Map<String, String> params) throws MxException {
-            return null;
+            return MxResult.ok();
         }
 
         @Override
         public MxResult createAfter(Map<String, String> params) throws MxException {
-            return null;
+            return MxResult.ok();
         }
     }
 
