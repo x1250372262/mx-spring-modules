@@ -31,6 +31,10 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
         List<String> excludePathPatternList = ListUtil.toList("/mx/security/login/login",
                 "/mx/security/login/logout",
                 "/doc.html",
+                "/swagger-resources/**",
+                "/v2/**",
+                "/favicon.ico",
+                "/swagger-ui.html/**",
                 "/error",
                 "/webjars/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();
@@ -42,15 +46,11 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new MxSaRouteInterceptor())
+                .addPathPatterns("/**")
+                .excludePathPatterns(excludePathPatterns());
+
         // 注册注解拦截器，并排除不需要注解鉴权的接口地址
-        InterceptorRegistration interceptorRegistration = registry.addInterceptor(new MxSaRouteInterceptor());
-        interceptorRegistration.addPathPatterns("/**")
-                .excludePathPatterns("/mx/security/login/login")
-                .excludePathPatterns("/mx/security/login/logout")
-                .excludePathPatterns("/doc.html")
-                .excludePathPatterns("/error")
-                .excludePathPatterns("/webjars/**");
-        interceptorRegistration.addPathPatterns(excludePathPatterns());
     }
 
     @Override
