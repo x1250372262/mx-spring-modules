@@ -12,7 +12,7 @@
 <dependency>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-sms</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
 </dependency>
 ```
 

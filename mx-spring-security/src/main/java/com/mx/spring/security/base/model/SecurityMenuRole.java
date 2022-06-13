@@ -10,9 +10,9 @@ import java.io.Serializable;
 
 /**
  * @Author: mx-maven-plugin.
- * @Date: 2022/05/05.
- * @Time: 14:45:23.
- * @Description: 2022/05/05 14:45:23 生成 SecurityMenuRole
+ * @Date: 2022/06/13.
+ * @Time: 09:37:13.
+ * @Description: 2022/06/13 09:37:13 生成 SecurityMenuRole
  */
 @TableName(SecurityMenuRole.TABLE_NAME)
 public class SecurityMenuRole implements Serializable {
@@ -27,6 +27,13 @@ public class SecurityMenuRole implements Serializable {
 	@TableId(value = Fields.ID, type = IdType.INPUT)
 	@FieldInfo(comment = "id", nullable = false)
 	private String id;
+
+	/**
+	* 资源id 默认和客户端一样
+	*/
+	@TableField(value = Fields.RESOURCE_ID)
+	@FieldInfo(comment = "资源id 默认和客户端一样", nullable = false)
+	private String resourceId;
 
 	/**
 	* 客户端
@@ -80,14 +87,16 @@ public class SecurityMenuRole implements Serializable {
 	/**
 	 * 构造器
 	 *	@param id
+	 *	@param resourceId
 	 *	@param client
 	 *	@param menuId
 	 *	@param roleId
 	 *	@param createUser
 	 *	@param createTime
 	 */
-	public SecurityMenuRole(String id, String client, String menuId, String roleId, String createUser, Long createTime) {
+	public SecurityMenuRole(String id, String resourceId, String client, String menuId, String roleId, String createUser, Long createTime) {
 		this.id = id;
+		this.resourceId = resourceId;
 		this.client = client;
 		this.menuId = menuId;
 		this.roleId = roleId;
@@ -103,6 +112,14 @@ public class SecurityMenuRole implements Serializable {
 		this.id = id;
 	}
 
+
+	public String getResourceId() {
+		return resourceId;
+	}
+
+	public void setResourceId(String resourceId) {
+		this.resourceId = resourceId;
+	}
 
 	public String getClient() {
 		return client;
@@ -180,6 +197,15 @@ public class SecurityMenuRole implements Serializable {
 			return this;
 		}
 
+		public String resourceId() {
+			return modelTarget.getResourceId();
+		}
+
+		public SecurityMenuRoleBuilder resourceId(String resourceId) {
+			modelTarget.setResourceId(resourceId);
+			return this;
+		}
+
 		public String client() {
 			return modelTarget.getClient();
 		}
@@ -232,6 +258,7 @@ public class SecurityMenuRole implements Serializable {
 	 */
 	public static class Fields {
 		public static final String ID = "id";
+		public static final String RESOURCE_ID = "resource_id";
 		public static final String CLIENT = "client";
 		public static final String MENU_ID = "menu_id";
 		public static final String ROLE_ID = "role_id";

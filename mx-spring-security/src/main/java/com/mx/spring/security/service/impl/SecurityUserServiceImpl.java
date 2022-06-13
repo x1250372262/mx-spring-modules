@@ -27,6 +27,7 @@ import com.mx.spring.security.handler.IUserHandler;
 import com.mx.spring.security.mapper.ISecurityUserMapper;
 import com.mx.spring.security.mapper.ISecurityUserRoleMapper;
 import com.mx.spring.security.service.ISecurityUserService;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -61,18 +62,20 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
     private SaUtil saUtils;
     @Autowired
     private MxSecurityConfig config;
+    private final IUserHandler userHandler = Handler.userHandler();
 
     @Override
     public MxView<Pages<SecurityUserListVO>> list(String userName, String realName, Integer disableStatus, PageBean<SecurityUserListVO> pageBean) throws MxException {
-        Page<SecurityUserListVO> resultData = iSecurityUserMapper.findAll(userName, realName, disableStatus, config.getClient(), PageHelper.in(pageBean));
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        Page<SecurityUserListVO> resultData = iSecurityUserMapper.findAll(userName, realName, disableStatus, config.getClient(),resourceId, PageHelper.in(pageBean));
         return MxView.list(PageHelper.out(resultData, SecurityUserListVO::new));
     }
 
     @Override
     @Transactional(isolation = Isolation.DEFAULT, propagation = Propagation.REQUIRED, rollbackFor = {MxException.class, Exception.class})
     public MxResult create(String password, SecurityUserBean userBean) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
         Map<String, String> params = ServletUtil.getParamMap(WebUtil.request());
-        IUserHandler userHandler = Handler.userHandler();
         MxResult r = userHandler.createBefore(params);
         if (Handler.error(r)) {
             return r;
@@ -85,7 +88,17 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         password = DigestUtils.md5DigestAsHex(Base64.encodeBase64((password + salt).getBytes(StandardCharsets.UTF_8)));
         String finalPassword = password;
         securityUser = BeanUtil.copy(userBean, SecurityUser::new, (s, t) -> {
-            t.bind().id(IdUtil.fastSimpleUUID()).client(config.getClient()).password(finalPassword).createUser(saUtils.loginId()).createTime(System.currentTimeMillis()).lastModifyTime(System.currentTimeMillis()).lastModifyUser(saUtils.loginId()).salt(salt).build();
+            t.bind()
+                    .id(IdUtil.fastSimpleUUID())
+                    .client(config.getClient())
+                    .resourceId(resourceId)
+                    .password(finalPassword)
+                    .createUser(saUtils.loginId())
+                    .createTime(System.currentTimeMillis())
+                    .lastModifyTime(System.currentTimeMillis())
+                    .lastModifyUser(saUtils.loginId())
+                    .salt(salt)
+                    .build();
         });
         r = userHandler.createAfter(params);
         if (Handler.error(r)) {
@@ -157,17 +170,33 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
 
     @Override
     public MxView<Pages<SecurityUserRoleVO>> roleList(String userId, PageBean<SecurityUserRoleVO> pageBean) throws MxException {
-        Page<SecurityUserRoleVO> resultData = iSecurityUserRoleMapper.roleList(userId, PageHelper.in(pageBean));
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        Page<SecurityUserRoleVO> resultData = iSecurityUserRoleMapper.roleList(userId,config.getClient(),resourceId, PageHelper.in(pageBean));
         return MxView.list(PageHelper.out(resultData, SecurityUserRoleVO::new));
     }
 
     @Override
     public MxResult roleCreate(String userId, String roleId) throws MxException {
-        SecurityUserRole adminRole = iSecurityUserRoleMapper.selectOne(Mp.lqw(SecurityUserRole.init()).eq(SecurityUserRole::getUserId, userId).eq(SecurityUserRole::getRoleId, roleId).eq(SecurityUserRole::getClient, config.getClient()));
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        SecurityUserRole adminRole = iSecurityUserRoleMapper.selectOne(Mp.lqw(SecurityUserRole.init())
+                .eq(SecurityUserRole::getUserId, userId)
+                .eq(SecurityUserRole::getRoleId, roleId)
+                .eq(SecurityUserRole::getClient, config.getClient())
+                .eq(SecurityUserRole::getResourceId, resourceId));
         if (adminRole != null) {
             return MxResult.create(SECURITY_USER_ROLE_EXISTS.getCode()).msg(SECURITY_USER_ROLE_EXISTS.getMsg());
         }
-        adminRole = SecurityUserRole.builder().id(IdUtil.fastSimpleUUID()).userId(userId).roleId(roleId).client(config.getClient()).createUser(saUtils.loginId()).createTime(System.currentTimeMillis()).lastModifyUser(saUtils.loginId()).lastModifyTime(System.currentTimeMillis()).build();
+        adminRole = SecurityUserRole.builder()
+                .id(IdUtil.fastSimpleUUID())
+                .userId(userId)
+                .roleId(roleId)
+                .resourceId(resourceId)
+                .client(config.getClient())
+                .createUser(saUtils.loginId())
+                .createTime(System.currentTimeMillis())
+                .lastModifyUser(saUtils.loginId())
+                .lastModifyTime(System.currentTimeMillis())
+                .build();
         return MxResult.result(iSecurityUserRoleMapper.insert(adminRole));
     }
 

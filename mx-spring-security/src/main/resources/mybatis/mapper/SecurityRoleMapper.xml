@@ -3,7 +3,8 @@
 <mapper namespace="com.mx.spring.security.mapper.ISecurityRoleMapper">
 
     <resultMap id="BaseResultMap" type="com.mx.spring.security.base.model.SecurityRole">
-         <id property="id" column="id" jdbcType="VARCHAR"/>
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="resourceId" column="resource_id" jdbcType="VARCHAR"/>
         <result property="client" column="client" jdbcType="VARCHAR"/>
         <result property="name" column="name" jdbcType="VARCHAR"/>
         <result property="remark" column="remark" jdbcType="VARCHAR"/>
@@ -14,7 +15,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, name, remark, create_user, create_time, last_modify_user, last_modify_time
+        id, resource_id, client, name, remark, create_user, create_time, last_modify_user, last_modify_time
     </sql>
 
 

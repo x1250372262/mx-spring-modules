@@ -10,9 +10,9 @@ import java.io.Serializable;
 
 /**
  * @Author: mx-maven-plugin.
- * @Date: 2022/05/05.
- * @Time: 14:45:23.
- * @Description: 2022/05/05 14:45:23 生成 SecurityMenu
+ * @Date: 2022/06/13.
+ * @Time: 09:37:13.
+ * @Description: 2022/06/13 09:37:13 生成 SecurityMenu
  */
 @TableName(SecurityMenu.TABLE_NAME)
 public class SecurityMenu implements Serializable {
@@ -29,6 +29,13 @@ public class SecurityMenu implements Serializable {
 	private String id;
 
 	/**
+	* 资源id 默认和客户端一致
+	*/
+	@TableField(value = Fields.RESOURCE_ID)
+	@FieldInfo(comment = "资源id 默认和客户端一致", nullable = false)
+	private String resourceId;
+
+	/**
 	* 客户端
 	*/
 	@TableField(value = Fields.CLIENT)
@@ -36,10 +43,10 @@ public class SecurityMenu implements Serializable {
 	private String client;
 
 	/**
-	* 菜单类型 0默认 1公开 2拥有者可看
+	* 菜单类型;0默认 1公开 2拥有者可看
 	*/
 	@TableField(value = Fields.TYPE)
-	@FieldInfo(comment = "菜单类型 0默认 1公开 2拥有者可看", nullable = false)
+	@FieldInfo(comment = "菜单类型;0默认 1公开 2拥有者可看", nullable = false)
 	private Integer type;
 
 	/**
@@ -101,6 +108,7 @@ public class SecurityMenu implements Serializable {
 	/**
 	 * 构造器
 	 *	@param id
+	 *	@param resourceId
 	 *	@param client
 	 *	@param type
 	 *	@param parentId
@@ -110,8 +118,9 @@ public class SecurityMenu implements Serializable {
 	 *	@param url
 	 *	@param sort
 	 */
-	public SecurityMenu(String id, String client, Integer type, String parentId, String name, String icon, String path, String url, Integer sort) {
+	public SecurityMenu(String id, String resourceId, String client, Integer type, String parentId, String name, String icon, String path, String url, Integer sort) {
 		this.id = id;
+		this.resourceId = resourceId;
 		this.client = client;
 		this.type = type;
 		this.parentId = parentId;
@@ -130,6 +139,14 @@ public class SecurityMenu implements Serializable {
 		this.id = id;
 	}
 
+
+	public String getResourceId() {
+		return resourceId;
+	}
+
+	public void setResourceId(String resourceId) {
+		this.resourceId = resourceId;
+	}
 
 	public String getClient() {
 		return client;
@@ -231,6 +248,15 @@ public class SecurityMenu implements Serializable {
 			return this;
 		}
 
+		public String resourceId() {
+			return modelTarget.getResourceId();
+		}
+
+		public SecurityMenuBuilder resourceId(String resourceId) {
+			modelTarget.setResourceId(resourceId);
+			return this;
+		}
+
 		public String client() {
 			return modelTarget.getClient();
 		}
@@ -310,6 +336,7 @@ public class SecurityMenu implements Serializable {
 	 */
 	public static class Fields {
 		public static final String ID = "id";
+		public static final String RESOURCE_ID = "resource_id";
 		public static final String CLIENT = "client";
 		public static final String TYPE = "type";
 		public static final String PARENT_ID = "parent_id";

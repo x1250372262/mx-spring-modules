@@ -7,7 +7,7 @@
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-modules</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
     <modules>
         <module>mx-spring-dev</module>
         <module>mx-spring-security</module>
@@ -44,6 +44,20 @@
         <tencentcloud-sdk-java>3.1.507</tencentcloud-sdk-java>
 
     </properties>
+
+    <distributionManagement>
+        <snapshotRepository>
+            <id>snapshot-nexus</id>
+            <url>http://192.168.1.68:8081/repository/maven-snapshots/</url>
+            <name>nexus私服中宿主仓库->存放/下载快照版本的构件</name>
+        </snapshotRepository>
+        <repository>
+            <id>release-nexus</id>
+            <url>http://192.168.1.68:8081/repository/maven-releases/</url>
+            <name>nexus私服中宿主仓库->存放/下载稳定版本的构件</name>
+        </repository>
+
+    </distributionManagement>
 
     <dependencyManagement>
         <dependencies>

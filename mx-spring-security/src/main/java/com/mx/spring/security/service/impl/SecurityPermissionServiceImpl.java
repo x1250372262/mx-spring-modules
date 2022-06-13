@@ -9,8 +9,11 @@ import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.model.SecurityPermission;
 import com.mx.spring.security.base.vo.SecurityPermissionSelectVO;
 import com.mx.spring.security.base.vo.SecurityPermissionVO;
+import com.mx.spring.security.handler.Handler;
+import com.mx.spring.security.handler.IUserHandler;
 import com.mx.spring.security.mapper.ISecurityPermissionMapper;
 import com.mx.spring.security.service.ISecurityPermissionService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,11 +34,15 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
     private ISecurityPermissionMapper iPermissionMapper;
     @Autowired
     private MxSecurityConfig config;
+    private final IUserHandler userHandler = Handler.userHandler();
 
     @Override
     public MxView<List<SecurityPermissionSelectVO>> list() throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
-        List<SecurityPermission> permissionList = iPermissionMapper.selectList(Mp.lqw(SecurityPermission.init()).eq(SecurityPermission::getClient, config.getClient()));
+        List<SecurityPermission> permissionList = iPermissionMapper.selectList(Mp.lqw(SecurityPermission.init())
+                .eq(SecurityPermission::getClient, config.getClient())
+                .eq(SecurityPermission::getResourceId,resourceId));
         if (CollUtil.isEmpty(permissionList)) {
             return MxView.ok(permissionSelectVOList);
         }

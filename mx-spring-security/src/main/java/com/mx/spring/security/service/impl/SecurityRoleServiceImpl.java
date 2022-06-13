@@ -22,6 +22,8 @@ import com.mx.spring.security.base.model.SecurityRolePermission;
 import com.mx.spring.security.base.model.SecurityUserRole;
 import com.mx.spring.security.base.vo.SecurityRoleListVO;
 import com.mx.spring.security.base.vo.SecurityRoleVO;
+import com.mx.spring.security.handler.Handler;
+import com.mx.spring.security.handler.IUserHandler;
 import com.mx.spring.security.mapper.ISecurityPermissionMapper;
 import com.mx.spring.security.mapper.ISecurityRoleMapper;
 import com.mx.spring.security.mapper.ISecurityRolePermissionMapper;
@@ -60,16 +62,21 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
     @Autowired
     private MxSecurityConfig config;
 
+    private final IUserHandler userHandler = Handler.userHandler();
+
     @Override
     public MxView<Pages<SecurityRoleListVO>> list(String name, PageBean<SecurityRole> pageBean) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
         LambdaQueryWrapper<SecurityRole> lambdaQueryWrapper = Mp.lqw(findRole)
                 .like(StringUtils.isNotBlank(name), SecurityRole::getName, name)
-                .eq(SecurityRole::getClient, config.getClient());
+                .eq(SecurityRole::getClient, config.getClient())
+                .eq(SecurityRole::getResourceId, resourceId);
         return MxView.list(MpBeanUtils.copyPage(iRoleMapper.selectPage(PageHelper.in(pageBean), lambdaQueryWrapper), SecurityRoleListVO::new));
     }
 
     @Override
     public MxResult create(SecurityRoleBean roleBean) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
         SecurityRole role = iRoleMapper.selectOne(Mp.lqw(findRole).eq(SecurityRole::getName, roleBean.getName()));
         if (role != null) {
             return MxResult.sameName();
@@ -78,6 +85,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
                 t.bind()
                         .id(IdUtil.fastSimpleUUID())
                         .client(config.getClient())
+                        .resourceId(resourceId)
                         .createTime(System.currentTimeMillis())
                         .createUser(saUtils.loginId())
                         .lastModifyTime(System.currentTimeMillis())

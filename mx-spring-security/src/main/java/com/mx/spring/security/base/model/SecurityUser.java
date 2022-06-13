@@ -10,9 +10,9 @@ import java.io.Serializable;
 
 /**
  * @Author: mx-maven-plugin.
- * @Date: 2022/05/05.
- * @Time: 14:45:23.
- * @Description: 2022/05/05 14:45:23 生成 SecurityUser
+ * @Date: 2022/06/13.
+ * @Time: 09:37:13.
+ * @Description: 2022/06/13 09:37:13 生成 SecurityUser
  */
 @TableName(SecurityUser.TABLE_NAME)
 public class SecurityUser implements Serializable {
@@ -27,6 +27,13 @@ public class SecurityUser implements Serializable {
 	@TableId(value = Fields.ID, type = IdType.INPUT)
 	@FieldInfo(comment = "id", nullable = false)
 	private String id;
+
+	/**
+	* 资源id 默认和客户端一致
+	*/
+	@TableField(value = Fields.RESOURCE_ID)
+	@FieldInfo(comment = "资源id 默认和客户端一致", nullable = false)
+	private String resourceId;
 
 	/**
 	* 客户端
@@ -171,6 +178,7 @@ public class SecurityUser implements Serializable {
 	/**
 	 * 构造器
 	 *	@param id
+	 *	@param resourceId
 	 *	@param client
 	 *	@param userName
 	 *	@param realName
@@ -190,8 +198,9 @@ public class SecurityUser implements Serializable {
 	 *	@param loginLockStartTime
 	 *	@param loginLockEndTime
 	 */
-	public SecurityUser(String id, String client, String userName, String realName, String photoUri, String password, String mobile, Integer gender, String createUser, Long createTime, Long lastModifyTime, String lastModifyUser, String salt, Integer disableStatus, Integer founder, Integer loginErrorCount, Integer loginLockStatus, Long loginLockStartTime, Long loginLockEndTime) {
+	public SecurityUser(String id, String resourceId, String client, String userName, String realName, String photoUri, String password, String mobile, Integer gender, String createUser, Long createTime, Long lastModifyTime, String lastModifyUser, String salt, Integer disableStatus, Integer founder, Integer loginErrorCount, Integer loginLockStatus, Long loginLockStartTime, Long loginLockEndTime) {
 		this.id = id;
+		this.resourceId = resourceId;
 		this.client = client;
 		this.userName = userName;
 		this.realName = realName;
@@ -220,6 +229,14 @@ public class SecurityUser implements Serializable {
 		this.id = id;
 	}
 
+
+	public String getResourceId() {
+		return resourceId;
+	}
+
+	public void setResourceId(String resourceId) {
+		this.resourceId = resourceId;
+	}
 
 	public String getClient() {
 		return client;
@@ -401,6 +418,15 @@ public class SecurityUser implements Serializable {
 			return this;
 		}
 
+		public String resourceId() {
+			return modelTarget.getResourceId();
+		}
+
+		public SecurityUserBuilder resourceId(String resourceId) {
+			modelTarget.setResourceId(resourceId);
+			return this;
+		}
+
 		public String client() {
 			return modelTarget.getClient();
 		}
@@ -570,6 +596,7 @@ public class SecurityUser implements Serializable {
 	 */
 	public static class Fields {
 		public static final String ID = "id";
+		public static final String RESOURCE_ID = "resource_id";
 		public static final String CLIENT = "client";
 		public static final String USER_NAME = "user_name";
 		public static final String REAL_NAME = "real_name";

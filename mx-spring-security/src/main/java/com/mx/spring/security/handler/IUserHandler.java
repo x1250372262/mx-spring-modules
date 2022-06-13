@@ -31,6 +31,14 @@ public interface IUserHandler {
      */
     MxResult createAfter(Map<String, String> params) throws MxException;
 
+    /**
+     * 构建resourceId
+     * @param params
+     * @return
+     * @throws MxException
+     */
+    String buildResourceId() throws MxException;
+
     @Component
     class DefaultUserHandler implements IUserHandler {
 
@@ -43,6 +51,11 @@ public interface IUserHandler {
         @Override
         public MxResult createAfter(Map<String, String> params) throws MxException {
             return MxResult.ok();
+        }
+
+        @Override
+        public String buildResourceId() throws MxException {
+            return null;
         }
     }
 

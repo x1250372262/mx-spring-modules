@@ -10,9 +10,9 @@ import java.io.Serializable;
 
 /**
  * @Author: mx-maven-plugin.
- * @Date: 2022/05/05.
- * @Time: 14:45:23.
- * @Description: 2022/05/05 14:45:23 生成 SecurityRole
+ * @Date: 2022/06/13.
+ * @Time: 09:37:13.
+ * @Description: 2022/06/13 09:37:13 生成 SecurityRole
  */
 @TableName(SecurityRole.TABLE_NAME)
 public class SecurityRole implements Serializable {
@@ -27,6 +27,13 @@ public class SecurityRole implements Serializable {
 	@TableId(value = Fields.ID, type = IdType.INPUT)
 	@FieldInfo(comment = "id", nullable = false)
 	private String id;
+
+	/**
+	* 资源id 默认和客户端一致
+	*/
+	@TableField(value = Fields.RESOURCE_ID)
+	@FieldInfo(comment = "资源id 默认和客户端一致", nullable = false)
+	private String resourceId;
 
 	/**
 	* 客户端
@@ -94,6 +101,7 @@ public class SecurityRole implements Serializable {
 	/**
 	 * 构造器
 	 *	@param id
+	 *	@param resourceId
 	 *	@param client
 	 *	@param name
 	 *	@param remark
@@ -102,8 +110,9 @@ public class SecurityRole implements Serializable {
 	 *	@param lastModifyUser
 	 *	@param lastModifyTime
 	 */
-	public SecurityRole(String id, String client, String name, String remark, String createUser, Long createTime, String lastModifyUser, Long lastModifyTime) {
+	public SecurityRole(String id, String resourceId, String client, String name, String remark, String createUser, Long createTime, String lastModifyUser, Long lastModifyTime) {
 		this.id = id;
+		this.resourceId = resourceId;
 		this.client = client;
 		this.name = name;
 		this.remark = remark;
@@ -121,6 +130,14 @@ public class SecurityRole implements Serializable {
 		this.id = id;
 	}
 
+
+	public String getResourceId() {
+		return resourceId;
+	}
+
+	public void setResourceId(String resourceId) {
+		this.resourceId = resourceId;
+	}
 
 	public String getClient() {
 		return client;
@@ -214,6 +231,15 @@ public class SecurityRole implements Serializable {
 			return this;
 		}
 
+		public String resourceId() {
+			return modelTarget.getResourceId();
+		}
+
+		public SecurityRoleBuilder resourceId(String resourceId) {
+			modelTarget.setResourceId(resourceId);
+			return this;
+		}
+
 		public String client() {
 			return modelTarget.getClient();
 		}
@@ -284,6 +310,7 @@ public class SecurityRole implements Serializable {
 	 */
 	public static class Fields {
 		public static final String ID = "id";
+		public static final String RESOURCE_ID = "resource_id";
 		public static final String CLIENT = "client";
 		public static final String NAME = "name";
 		public static final String REMARK = "remark";

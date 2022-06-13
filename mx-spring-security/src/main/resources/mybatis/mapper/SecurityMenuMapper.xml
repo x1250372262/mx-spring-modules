@@ -3,7 +3,8 @@
 <mapper namespace="com.mx.spring.security.mapper.ISecurityMenuMapper">
 
     <resultMap id="BaseResultMap" type="com.mx.spring.security.base.model.SecurityMenu">
-         <id property="id" column="id" jdbcType="BIT"/>
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="resourceId" column="resource_id" jdbcType="VARCHAR"/>
         <result property="client" column="client" jdbcType="VARCHAR"/>
         <result property="type" column="type" jdbcType="SMALLINT"/>
         <result property="parentId" column="parent_id" jdbcType="VARCHAR"/>
@@ -15,13 +16,13 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,client ,type, parent_id, name, icon, path, url, sort
+        id, resource_id, client, type, parent_id, name, icon, path, url, sort
     </sql>
 
     <select id="findAllByType" resultType="com.mx.spring.security.base.vo.SecurityMenuNavVO">
         SELECT id ,parent_id pid, name,name value, icon, path, url,sort
         FROM mx_security_menu
-        WHERE client = #{client}
+        WHERE client = #{client} AND resource_id = #{resourceId}
         <if test="type!=null">
         AND type = #{type}
         </if>
@@ -36,6 +37,7 @@
         WHERE sur.user_id = #{userId}
         AND sm.type = 0
         AND sm.client = #{client}
+        AND resource_id = #{resourceId}
         ORDER BY sm.sort
     </select>
 

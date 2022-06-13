@@ -23,16 +23,18 @@ public interface ISecurityMenuMapper extends MxBaseMapper<SecurityMenu> {
      *
      * @param type
      * @param client
+     * @param resourceId
      * @return
      */
-    List<SecurityMenuNavVO> findAllByType(@Param("type") Integer type, @Param("client") String client);
+    List<SecurityMenuNavVO> findAllByType(@Param("type") Integer type, @Param("client") String client,@Param("resourceId") String resourceId);
 
     /**
      * 根据用户id和客户端获取
      *
      * @param userId
      * @param client
+     * @param resourceId
      * @return
      */
-    List<SecurityMenuNavVO> findAll(@Param("userId") String userId, @Param("client") String client);
+    List<SecurityMenuNavVO> findAll(@Param("userId") String userId, @Param("client") String client,@Param("resourceId") String resourceId);
 }

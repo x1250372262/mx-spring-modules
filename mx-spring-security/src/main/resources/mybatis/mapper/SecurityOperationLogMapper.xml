@@ -3,7 +3,9 @@
 <mapper namespace="com.mx.spring.security.mapper.ISecurityOperationLogMapper">
 
     <resultMap id="BaseResultMap" type="com.mx.spring.security.base.model.SecurityOperationLog">
-         <id property="id" column="id" jdbcType="VARCHAR"/>
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="resourceId" column="resource_id" jdbcType="VARCHAR"/>
+        <result property="client" column="client" jdbcType="VARCHAR"/>
         <result property="title" column="title" jdbcType="VARCHAR"/>
         <result property="type" column="type" jdbcType="VARCHAR"/>
         <result property="typeName" column="type_name" jdbcType="VARCHAR"/>
@@ -24,8 +26,9 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, title, type, type_name, user_id, user_name, create_time, request_url, request_param, return_code, return_message, return_result, class_name, method_name, ip, location, os, browser
+        id, resource_id, client, title, type, type_name, user_id, user_name, create_time, request_url, request_param, return_code, return_message, return_result, class_name, method_name, ip, location, os, browser
     </sql>
+
 
 
 </mapper>

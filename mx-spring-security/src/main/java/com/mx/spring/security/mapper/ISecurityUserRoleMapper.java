@@ -24,18 +24,22 @@ public interface ISecurityUserRoleMapper extends MxBaseMapper<SecurityUserRole> 
      * 获取用户角色列表
      *
      * @param userId
+     * @param client
+     * @param resourceId
      * @param page
      * @return
      * @throws MxException
      */
-    Page<SecurityUserRoleVO> roleList(@Param("userId") String userId, Page<SecurityUserRoleVO> page) throws MxException;
+    Page<SecurityUserRoleVO> roleList(@Param("userId") String userId,@Param("client") String client,@Param("resourceId") String resourceId, Page<SecurityUserRoleVO> page) throws MxException;
 
     /**
      * 获取用户权限列表
      *
      * @param userId
+     * @param client
+     * @param resourceId
      * @return
      * @throws MxException
      */
-    List<SecurityUserPermissionVO> permissionList(@Param("userId") String userId) throws MxException;
+    List<SecurityUserPermissionVO> permissionList(@Param("userId") String userId,@Param("client") String client,@Param("resourceId") String resourceId ) throws MxException;
 }

@@ -61,7 +61,6 @@ public class NettyServer implements INetty {
                 if (Objects.nonNull(config.getHeartBeatTime())) {
                     channelPipeline.addLast(new HeartBeatServerHandler());
                 }
-                channelPipeline.addLast(new WebSocketServerProtocolHandler("/ws"));
             }
         });
         if (Objects.nonNull(config.getPort())) {

@@ -11,7 +11,7 @@ netty封装，内置心跳检测，同时支持服务端和客户端
 <dependency>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-netty</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
 </dependency>
 ```
 

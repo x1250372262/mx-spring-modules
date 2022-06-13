@@ -23,9 +23,10 @@ public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
      * @param realName
      * @param disableStatus
      * @param client
+     * @param resourceId
      * @param page
      * @return
      */
-    Page<SecurityUserListVO> findAll(@Param("userName") String userName, @Param("realName") String realName, @Param("disableStatus") Integer disableStatus, @Param("client") String client, Page<SecurityUserListVO> page);
+    Page<SecurityUserListVO> findAll(@Param("userName") String userName, @Param("realName") String realName, @Param("disableStatus") Integer disableStatus, @Param("client") String client, @Param("resourceId") String resourceId, Page<SecurityUserListVO> page);
 
 }

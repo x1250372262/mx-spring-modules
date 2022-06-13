@@ -14,6 +14,8 @@ import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.model.SecurityOperationLog;
 import com.mx.spring.security.base.vo.SecurityOperationLogListVO;
 import com.mx.spring.security.base.vo.SecurityOperationLogVO;
+import com.mx.spring.security.handler.Handler;
+import com.mx.spring.security.handler.IUserHandler;
 import com.mx.spring.security.mapper.ISecurityOperationLogMapper;
 import com.mx.spring.security.service.ISecurityOperationLogService;
 import org.apache.commons.lang3.StringUtils;
@@ -39,7 +41,10 @@ public class SecurityOperationLogServiceImpl implements ISecurityOperationLogSer
 
     @Override
     public MxView<Pages<SecurityOperationLogListVO>> list(String title, Long startTime, Long endTime, PageBean<SecurityOperationLog> pageBean) throws MxException {
+        IUserHandler userHandler = Handler.userHandler();
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
         LambdaQueryWrapper<SecurityOperationLog> queryWrapper = Mp.lqw(SecurityOperationLog.init())
+                .eq(SecurityOperationLog::getResourceId, resourceId)
                 .eq(SecurityOperationLog::getClient, config.getClient())
                 .like(StringUtils.isNotBlank(title), SecurityOperationLog::getTitle, title)
                 .ge(Objects.nonNull(startTime), SecurityOperationLog::getCreateTime, startTime)
