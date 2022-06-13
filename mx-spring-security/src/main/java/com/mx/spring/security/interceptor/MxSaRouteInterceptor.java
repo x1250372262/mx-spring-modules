@@ -1,21 +1,35 @@
 package com.mx.spring.security.interceptor;
 
 import cn.dev33.satoken.exception.BackResultException;
+import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.StopMatchException;
 import cn.dev33.satoken.router.SaRouteFunction;
 import cn.dev33.satoken.servlet.model.SaRequestForServlet;
 import cn.dev33.satoken.servlet.model.SaResponseForServlet;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.spring.dev.code.Code;
+import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.annotation.NoLogin;
+import com.mx.spring.security.base.code.SecurityCode;
+import com.mx.spring.security.base.model.SecurityUser;
+import com.mx.spring.security.mapper.ISecurityUserMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.Method;
+import java.util.Objects;
 
 public class MxSaRouteInterceptor implements HandlerInterceptor {
+
+	private final ISecurityUserMapper iSecurityUserMapper = SpringUtil.getBean(ISecurityUserMapper.class);
+
+	private final SaUtil saUtil = SpringUtil.getBean(SaUtil.class);
 
 	public SaRouteFunction function = (req, res, handler) -> StpUtil.checkLogin();
 
@@ -52,6 +66,13 @@ public class MxSaRouteInterceptor implements HandlerInterceptor {
 				}
 			}
 			function.run(new SaRequestForServlet(request), new SaResponseForServlet(response), handler);
+			SecurityUser securityUser = iSecurityUserMapper.selectById(saUtil.loginId());
+			if(securityUser == null){
+				throw new NotLoginException(Code.NOT_LOGIN.getCode(),null,null);
+			}
+			if(Objects.equals(Constants.BOOL_TRUE,securityUser.getDisableStatus())){
+				throw new NotLoginException(SecurityCode.SECURITY_LOGIN_USER_DISABLE.getMsg(),null,null);
+			}
 		} catch (StopMatchException e) {
 			// 停止匹配，进入Controller 
 		} catch (BackResultException e) {
