@@ -20,10 +20,11 @@ public interface ISecurityMenuRoleMapper extends MxBaseMapper<SecurityMenuRole> 
      * 获取菜单角色
      *
      * @param menuId
+     * @param resourceId
      * @param name
      * @param page
      * @return
      */
-    Page<SecurityMenuRoleVO> findAll(@Param("menuId") String menuId, @Param("name") String name, Page<SecurityMenuRoleVO> page);
+    Page<SecurityMenuRoleVO> findAll(@Param("menuId") String menuId, @Param("resourceId") String resourceId,@Param("name") String name, Page<SecurityMenuRoleVO> page);
 
 }

@@ -16,6 +16,7 @@ import com.mx.spring.jdbc.mybatis.plus.util.MpBeanUtils;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.bean.SecurityRoleBean;
 import com.mx.spring.security.base.config.MxSecurityConfig;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityPermission;
 import com.mx.spring.security.base.model.SecurityRole;
 import com.mx.spring.security.base.model.SecurityRolePermission;
@@ -66,7 +67,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
 
     @Override
     public MxView<Pages<SecurityRoleListVO>> list(String name, PageBean<SecurityRole> pageBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         LambdaQueryWrapper<SecurityRole> lambdaQueryWrapper = Mp.lqw(findRole)
                 .like(StringUtils.isNotBlank(name), SecurityRole::getName, name)
                 .eq(SecurityRole::getClient, config.getClient())
@@ -76,8 +77,11 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
 
     @Override
     public MxResult create(SecurityRoleBean roleBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
-        SecurityRole role = iRoleMapper.selectOne(Mp.lqw(findRole).eq(SecurityRole::getName, roleBean.getName()));
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
+        SecurityRole role = iRoleMapper.selectOne(Mp.lqw(findRole)
+                .eq(SecurityRole::getClient, config.getClient())
+                .eq(SecurityRole::getResourceId, resourceId)
+                .eq(SecurityRole::getName, roleBean.getName()));
         if (role != null) {
             return MxResult.sameName();
         }
@@ -134,8 +138,10 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
         if (role == null) {
             return MxResult.noData();
         }
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         List<SecurityRolePermission> rolePermissionList = iRolePermissionMapper.selectList(Mp.lqw(SecurityRolePermission.init())
                 .eq(SecurityRolePermission::getClient, config.getClient())
+                .eq(SecurityRolePermission::getResourceId, resourceId)
                 .eq(SecurityRolePermission::getRoleId, id));
         if (CollUtil.isNotEmpty(rolePermissionList)) {
             String[] selectRoles = new String[rolePermissionList.size()];
@@ -154,7 +160,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
         if (role == null) {
             return MxResult.noData();
         }
-
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         iRolePermissionMapper.delete(Mp.lqw(SecurityRolePermission.init())
                 .eq(SecurityRolePermission::getClient, config.getClient())
                 .eq(SecurityRolePermission::getRoleId, id));
@@ -166,6 +172,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
                 SecurityRolePermission rolePermission = SecurityRolePermission.builder()
                         .id(IdUtil.fastSimpleUUID())
                         .roleId(id)
+                        .resourceId(resourceId)
                         .client(config.getClient())
                         .permissonId(permission.getId())
                         .createTime(System.currentTimeMillis())

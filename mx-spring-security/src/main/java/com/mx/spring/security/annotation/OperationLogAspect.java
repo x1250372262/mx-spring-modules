@@ -14,9 +14,13 @@ import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.code.SecurityCode;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.enums.OperationType;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityOperationLog;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.event.OperationLogEvent;
+import com.mx.spring.security.handler.Handler;
+import com.mx.spring.security.handler.IUserHandler;
+import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -106,9 +110,12 @@ public class OperationLogAspect {
             HttpServletRequest request = WebUtil.request();
             String userAgentStr = request.getHeader("user-agent");
             // *========数据库日志=========*//
+            IUserHandler userHandler = Handler.userHandler();
+            String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.LOG),config.getClient());
             SecurityOperationLog securityOperationLog = SecurityOperationLog.builder()
                     .id(IdUtil.fastSimpleUUID())
                     .title(operationLog.title())
+                    .resourceId(resourceId)
                     .type(operationLog.operationType().name())
                     .typeName(operationLog.operationType().value())
                     .userId(securityUser.getId())

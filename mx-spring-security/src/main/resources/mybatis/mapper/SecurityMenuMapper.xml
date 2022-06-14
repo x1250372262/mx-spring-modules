@@ -37,7 +37,7 @@
         WHERE sur.user_id = #{userId}
         AND sm.type = 0
         AND sm.client = #{client}
-        AND resource_id = #{resourceId}
+        AND smr.resource_id = #{resourceId}
         ORDER BY sm.sort
     </select>
 

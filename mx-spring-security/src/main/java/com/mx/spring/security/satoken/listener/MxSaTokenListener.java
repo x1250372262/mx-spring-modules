@@ -11,9 +11,14 @@ import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.enums.OperationType;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityOperationLog;
+import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.controller.SecurityLoginController;
 import com.mx.spring.security.event.OperationLogEvent;
+import com.mx.spring.security.handler.Handler;
+import com.mx.spring.security.handler.IUserHandler;
+import com.mx.spring.security.mapper.ISecurityUserMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -34,19 +39,23 @@ public class MxSaTokenListener implements SaTokenListener {
     @Autowired
     private MxSecurityConfig config;
 
+    @Autowired
+    private ISecurityUserMapper iSecurityUserMapper;
+
     private SecurityOperationLog createOperationLog(String title, JSONObject jsonObject, String methodName, String loginId) throws MxException {
+        SecurityUser securityUser = iSecurityUserMapper.selectById(loginId);
         HttpServletRequest request = WebUtil.request();
         String userAgentStr = request.getHeader("user-agent");
-        String userName = StringUtils.defaultIfBlank(WebUtil.request().getParameter("userName"), "管理员:id:" + loginId);
         // *========数据库日志=========*//
         return SecurityOperationLog.builder()
                 .id(IdUtil.fastSimpleUUID())
+                .resourceId(securityUser.getResourceId())
                 .title(title)
                 .client(config.getClient())
                 .type(OperationType.LOGIN.name())
                 .typeName(OperationType.LOGIN.value())
                 .userId(loginId)
-                .userName(userName)
+                .userName(StringUtils.defaultIfBlank(securityUser.getRealName(),securityUser.getUserName()))
                 .createTime(System.currentTimeMillis())
                 .requestUrl(request.getRequestURI())
                 .requestParam(JSONObject.toJSONString(ServletUtil.getParams(request)))

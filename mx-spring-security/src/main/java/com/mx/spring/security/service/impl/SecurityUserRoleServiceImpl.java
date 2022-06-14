@@ -6,6 +6,7 @@ import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.jdbc.mybatis.plus.Mp;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.config.MxSecurityConfig;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityPermission;
 import com.mx.spring.security.base.vo.SecurityUserPermissionVO;
 import com.mx.spring.security.handler.Handler;
@@ -41,7 +42,7 @@ public class SecurityUserRoleServiceImpl implements ISecurityUserRoleService {
 
     @Override
     public List<String> securityUserPermissionList(String securityUserId, String token) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.USER),config.getClient());
         List<String> permissionList = new ArrayList<>();
         if (saUtils.isFounder(securityUserId, token)) {
             LambdaQueryWrapper<SecurityPermission> queryWrapper = Mp.lqw(SecurityPermission.init())

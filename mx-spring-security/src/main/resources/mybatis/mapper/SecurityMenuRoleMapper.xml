@@ -20,7 +20,7 @@
         SELECT smr.id,smr.create_time,mr.name
         FROM mx_security_menu_role smr
         INNER JOIN mx_security_role mr on smr.role_id = mr.id
-        where smr.menu_id = #{menuId}
+        where smr.menu_id = #{menuId} AND smr.resource_id = #{resourceId}
         <if test="name!=null and name!=''">
             AND mr.name like concat('%',#{name},'%')
         </if>

@@ -16,6 +16,7 @@ import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.bean.SecurityMenuBean;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.enums.MenuType;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityMenu;
 import com.mx.spring.security.base.model.SecurityMenuRole;
 import com.mx.spring.security.base.vo.SecurityMenuListVO;
@@ -39,7 +40,6 @@ import java.util.stream.Collectors;
 
 import static com.mx.spring.security.base.code.SecurityCode.SECURITY_MENU_HAS_CHILD_NOT_DELETE;
 import static com.mx.spring.security.base.code.SecurityCode.SECURITY_MENU_ROLE_EXISTS;
-import static com.mysql.cj.conf.PropertyKey.resourceId;
 
 
 /**
@@ -61,16 +61,17 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
     private final IUserHandler userHandler = Handler.userHandler();
 
+
     @Override
     public MxView<List<SecurityMenuNavVO>> nav() throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
         if (saUtils.isFounder()) {
-            return MxView.ok(iMenuMapper.findAllByType(null, config.getClient(),resourceId));
+            return MxView.ok(iMenuMapper.findAllByType(null, config.getClient(), resourceId));
         }
         //查询带权限的还有公开的 合并到一起
-        List<SecurityMenuNavVO> list = iMenuMapper.findAll(saUtils.loginId(), config.getClient(),resourceId);
+        List<SecurityMenuNavVO> list = iMenuMapper.findAll(saUtils.loginId(), config.getClient(), userHandler.buildResourceId(ResourceType.ROLE));
 
-        List<SecurityMenuNavVO> publicList = iMenuMapper.findAllByType(MenuType.PUBLIC.value(), config.getClient(),resourceId);
+        List<SecurityMenuNavVO> publicList = iMenuMapper.findAllByType(MenuType.PUBLIC.value(), config.getClient(), resourceId);
         list.addAll(publicList);
         if (CollUtil.isNotEmpty(list)) {
             list = list.stream().sorted(Comparator.comparing(SecurityMenuNavVO::getSort)).collect(Collectors.toList());
@@ -106,8 +107,8 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
     @Override
     public MxView<List<SecurityMenuListVO>> list() throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
-        List<SecurityMenuNavVO> menuNavVOList = iMenuMapper.findAllByType(null, config.getClient(),resourceId);
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
+        List<SecurityMenuNavVO> menuNavVOList = iMenuMapper.findAllByType(null, config.getClient(), resourceId);
         List<SecurityMenuListVO> menuListVOList = new ArrayList<>();
         if (CollUtil.isEmpty(menuNavVOList)) {
             return MxView.ok(menuListVOList);
@@ -122,7 +123,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
     @Override
     public MxResult create(SecurityMenuBean menuBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
         SecurityMenu menu = BeanUtil.copy(menuBean, SecurityMenu::new, (s, t) ->
                 t.bind()
                         .id(IdUtil.fastSimpleUUID())
@@ -157,12 +158,14 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
     @Override
     public MxView<Pages<SecurityMenuRoleVO>> roleList(String menuId, String name, PageBean<SecurityMenuRoleVO> pageBean) throws MxException {
-        Page<SecurityMenuRoleVO> resultData = iMenuRoleMapper.findAll(menuId, name, PageHelper.in(pageBean));
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE),config.getClient());
+        Page<SecurityMenuRoleVO> resultData = iMenuRoleMapper.findAll(menuId,resourceId, name, PageHelper.in(pageBean));
         return MxView.list(PageHelper.out(resultData, SecurityMenuRoleVO::new));
     }
 
     @Override
     public MxResult roleCreate(String menuId, String roleId) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE),config.getClient());
         SecurityMenuRole menuRole = iMenuRoleMapper.selectOne(Mp.lqw(SecurityMenuRole.init())
                 .eq(SecurityMenuRole::getMenuId, menuId)
                 .eq(SecurityMenuRole::getRoleId, roleId)
@@ -172,6 +175,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
         }
         menuRole = SecurityMenuRole.builder()
                 .id(IdUtil.fastSimpleUUID())
+                .resourceId(resourceId)
                 .menuId(menuId)
                 .roleId(roleId)
                 .client(config.getClient())

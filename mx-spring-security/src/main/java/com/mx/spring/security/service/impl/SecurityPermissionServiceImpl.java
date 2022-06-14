@@ -6,6 +6,7 @@ import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.jdbc.mybatis.plus.Mp;
 import com.mx.spring.security.base.config.MxSecurityConfig;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityPermission;
 import com.mx.spring.security.base.vo.SecurityPermissionSelectVO;
 import com.mx.spring.security.base.vo.SecurityPermissionVO;
@@ -38,7 +39,7 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
 
     @Override
     public MxView<List<SecurityPermissionSelectVO>> list() throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.PERMISSION),config.getClient());
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
         List<SecurityPermission> permissionList = iPermissionMapper.selectList(Mp.lqw(SecurityPermission.init())
                 .eq(SecurityPermission::getClient, config.getClient())

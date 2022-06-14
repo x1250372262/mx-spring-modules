@@ -17,6 +17,7 @@ import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.bean.SecurityUserBean;
 import com.mx.spring.security.base.config.MxSecurityConfig;
+import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.base.model.SecurityUserRole;
 import com.mx.spring.security.base.vo.SecurityUserListVO;
@@ -64,9 +65,10 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
     private MxSecurityConfig config;
     private final IUserHandler userHandler = Handler.userHandler();
 
+
     @Override
     public MxView<Pages<SecurityUserListVO>> list(String userName, String realName, Integer disableStatus, PageBean<SecurityUserListVO> pageBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.USER),config.getClient());
         Page<SecurityUserListVO> resultData = iSecurityUserMapper.findAll(userName, realName, disableStatus, config.getClient(),resourceId, PageHelper.in(pageBean));
         return MxView.list(PageHelper.out(resultData, SecurityUserListVO::new));
     }
@@ -74,13 +76,16 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
     @Override
     @Transactional(isolation = Isolation.DEFAULT, propagation = Propagation.REQUIRED, rollbackFor = {MxException.class, Exception.class})
     public MxResult create(String password, SecurityUserBean userBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.USER),config.getClient());
         Map<String, String> params = ServletUtil.getParamMap(WebUtil.request());
         MxResult r = userHandler.createBefore(params);
         if (Handler.error(r)) {
             return r;
         }
-        SecurityUser securityUser = iSecurityUserMapper.selectOne(Mp.lqw(bean).eq(SecurityUser::getUserName, userBean.getUserName()).eq(SecurityUser::getClient, config.getClient()));
+        SecurityUser securityUser = iSecurityUserMapper.selectOne(Mp.lqw(bean)
+                .eq(SecurityUser::getUserName, userBean.getUserName())
+                .eq(SecurityUser::getResourceId, resourceId)
+                .eq(SecurityUser::getClient, config.getClient()));
         if (securityUser != null) {
             return MxResult.sameData("用户名");
         }
@@ -170,14 +175,14 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
 
     @Override
     public MxView<Pages<SecurityUserRoleVO>> roleList(String userId, PageBean<SecurityUserRoleVO> pageBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.USER),config.getClient());
         Page<SecurityUserRoleVO> resultData = iSecurityUserRoleMapper.roleList(userId,config.getClient(),resourceId, PageHelper.in(pageBean));
         return MxView.list(PageHelper.out(resultData, SecurityUserRoleVO::new));
     }
 
     @Override
     public MxResult roleCreate(String userId, String roleId) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.USER),config.getClient());
         SecurityUserRole adminRole = iSecurityUserRoleMapper.selectOne(Mp.lqw(SecurityUserRole.init())
                 .eq(SecurityUserRole::getUserId, userId)
                 .eq(SecurityUserRole::getRoleId, roleId)

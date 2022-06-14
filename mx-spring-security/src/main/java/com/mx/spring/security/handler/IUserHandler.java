@@ -2,6 +2,7 @@ package com.mx.spring.security.handler;
 
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.security.base.enums.ResourceType;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -33,11 +34,11 @@ public interface IUserHandler {
 
     /**
      * 构建resourceId
-     * @param params
+     * @param resourceType
      * @return
      * @throws MxException
      */
-    String buildResourceId() throws MxException;
+    String buildResourceId(ResourceType resourceType) throws MxException;
 
     @Component
     class DefaultUserHandler implements IUserHandler {
@@ -54,7 +55,7 @@ public interface IUserHandler {
         }
 
         @Override
-        public String buildResourceId() throws MxException {
+        public String buildResourceId(ResourceType resourceType) throws MxException {
             return null;
         }
     }
