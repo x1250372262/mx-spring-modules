@@ -30,6 +30,7 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
     private List<String> excludePathPatterns() {
         List<String> excludePathPatternList = ListUtil.toList("/mx/security/login/login",
                 "/mx/security/login/logout",
+                "/mx/upload/**",
                 "/doc.html",
                 "/swagger-resources/**",
                 "/v2/**",
