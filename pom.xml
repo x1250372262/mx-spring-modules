@@ -20,6 +20,7 @@
         <module>mx-spring-jdbc-jdbctemplate</module>
         <module>mx-spring-sms</module>
         <module>mx-spring-redisson</module>
+        <module>mx-spring-jdbc-ymate</module>
     </modules>
 
 
@@ -41,8 +42,12 @@
         <clickhouse-jdbc.version>0.3.2</clickhouse-jdbc.version>
         <druid-spring-boot-starter.version>1.2.9</druid-spring-boot-starter.version>
         <netty-all.version>4.1.76.Final</netty-all.version>
-        <tencentcloud-sdk-java>3.1.507</tencentcloud-sdk-java>
-
+        <tencentcloud-sdk-java.version>3.1.507</tencentcloud-sdk-java.version>
+        <c3p0.version>0.9.5.5</c3p0.version>
+        <commons-dbcp2.version>2.9.0</commons-dbcp2.version>
+        <druid.version>1.2.9</druid.version>
+        <HikariCP.version>4.0.3</HikariCP.version>
+        <jsqlparser.version>4.4</jsqlparser.version>
     </properties>
 
     <distributionManagement>
@@ -175,7 +180,32 @@
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
                 <artifactId>tencentcloud-sdk-java</artifactId>
-                <version>${tencentcloud-sdk-java}</version>
+                <version>${tencentcloud-sdk-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mchange</groupId>
+                <artifactId>c3p0</artifactId>
+                <version>${c3p0.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-dbcp2</artifactId>
+                <version>${commons-dbcp2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zaxxer</groupId>
+                <artifactId>HikariCP</artifactId>
+                <version>${HikariCP.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.jsqlparser</groupId>
+                <artifactId>jsqlparser</artifactId>
+                <version>${jsqlparser.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
