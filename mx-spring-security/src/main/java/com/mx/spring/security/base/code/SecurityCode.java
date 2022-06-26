@@ -1,11 +1,13 @@
 package com.mx.spring.security.base.code;
 
+import com.mx.spring.dev.code.ICode;
+
 /**
  * @Author: mengxiang.
  * @create: 2021-07-02 16:58
  * @Description:
  */
-public enum SecurityCode {
+public enum SecurityCode implements ICode {
 
     /**
      * 安全错误码 70开头
@@ -32,11 +34,11 @@ public enum SecurityCode {
         this.msg = msg;
     }
 
-    public String getCode() {
+    public String code() {
         return code;
     }
 
-    public String getMsg() {
+    public String msg() {
         return msg;
     }
 }

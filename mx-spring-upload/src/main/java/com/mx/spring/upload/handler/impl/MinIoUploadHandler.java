@@ -3,7 +3,7 @@ package com.mx.spring.upload.handler.impl;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.result.MxView;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.upload.bean.Upload;
 import com.mx.spring.upload.config.MinIoUploadConfig;
 import com.mx.spring.upload.handler.IUploadHandler;
@@ -29,21 +29,21 @@ public class MinIoUploadHandler implements IUploadHandler {
 
 
     @Override
-    public MxView<Upload> handle(MultipartFile file) throws MxException {
+    public MxResult<Upload> handle(MultipartFile file) throws MxException {
         if (StringUtils.isBlank(minIOUploadConfig.getUrl())) {
-            return MxView.fail(UPLOAD_MINIO_URL_ERROR.getCode(), UPLOAD_MINIO_URL_ERROR.getMsg());
+            return MxResult.create(UPLOAD_MINIO_URL_ERROR);
         }
         if (StringUtils.isBlank(minIOUploadConfig.getAccessKey())) {
-            return MxView.fail(UPLOAD_MINIO_ACCESS_KEY_ERROR.getCode(), UPLOAD_MINIO_ACCESS_KEY_ERROR.getMsg());
+            return MxResult.create(UPLOAD_MINIO_ACCESS_KEY_ERROR);
         }
         if (StringUtils.isBlank(minIOUploadConfig.getSecretKey())) {
-            return MxView.fail(UPLOAD_MINIO_SECRET_KEY_ERROR.getCode(), UPLOAD_MINIO_SECRET_KEY_ERROR.getMsg());
+            return MxResult.create(UPLOAD_MINIO_SECRET_KEY_ERROR);
         }
         if (StringUtils.isBlank(minIOUploadConfig.getBucket())) {
-            return MxView.fail(UPLOAD_MINIO_BUCKET_ERROR.getCode(), UPLOAD_MINIO_BUCKET_ERROR.getMsg());
+            return MxResult.create(UPLOAD_MINIO_BUCKET_ERROR);
         }
         Upload upload = uploadFile(file);
-        return MxView.ok(upload);
+        return MxResult.ok(upload);
     }
 
     private Upload uploadFile(MultipartFile multipartFile) throws MxException {

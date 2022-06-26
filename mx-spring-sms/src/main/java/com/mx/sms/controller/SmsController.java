@@ -41,7 +41,7 @@ public class SmsController {
     @PostMapping("/send")
     @ApiOperation(value = "发送短信")
     @FormatRequest
-    public MxResult send(@ApiParam(value = "手机号", required = true) @NotBlank(message = "手机号不能为空") String mobile) throws MxException {
+    public MxResult<?> send(@ApiParam(value = "手机号", required = true) @NotBlank(message = "手机号不能为空") String mobile) throws MxException {
         return iSmsService.send(mobile, ServletUtil.getParamMap(WebUtil.request()));
     }
 
@@ -55,7 +55,7 @@ public class SmsController {
     @PostMapping("/send/multiple")
     @ApiOperation(value = "群发")
     @FormatRequest
-    public MxResult sendMultiple(@ApiParam(value = "手机号列表用逗号分割", required = true) @NotBlank(message = "手机号列表不能为空") String mobileJson) throws MxException {
+    public MxResult<?> sendMultiple(@ApiParam(value = "手机号列表用逗号分割", required = true) @NotBlank(message = "手机号列表不能为空") String mobileJson) throws MxException {
         return iSmsService.sendMultiple(mobileJson, ServletUtil.getParamMap(WebUtil.request()));
     }
 

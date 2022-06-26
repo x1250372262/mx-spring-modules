@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mx.sms.config.SmsConfig;
 import com.mx.sms.provider.ISmsProvider;
+import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
 import com.tencentcloudapi.common.Credential;
@@ -32,9 +33,9 @@ public class TxSmsProvider implements ISmsProvider {
 
 
     @Override
-    public MxResult send(List<String> mobileList, List<String> params) throws MxException {
+    public MxResult<?> send(List<String> mobileList, List<String> params) throws MxException {
         if (CollUtil.isEmpty(mobileList)) {
-            return MxResult.create(SMS_MOBILE_LIST_NOT_EMPTY.getCode()).msg(SMS_MOBILE_LIST_NOT_EMPTY.getMsg());
+            return MxResult.create(SMS_MOBILE_LIST_NOT_EMPTY);
         }
         HttpProfile httpProfile = new HttpProfile();
         httpProfile.setReqMethod("POST");
@@ -70,11 +71,11 @@ public class TxSmsProvider implements ISmsProvider {
             }
         }
         if (isSuccess) {
-            return MxResult.ok().msg(SUCCESS_MSG)
+            return MxResult.create(Code.SUCCESS, SUCCESS_MSG)
                     .attr(SUCCESS_LIST, successList)
                     .attr(FAIL_LIST, failList);
         }
-        return MxResult.fail().msg(FAIL_MSG)
+        return MxResult.create(Code.SUCCESS, FAIL_MSG)
                 .attr(SUCCESS_LIST, successList)
                 .attr(FAIL_LIST, failList);
     }

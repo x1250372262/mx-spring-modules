@@ -34,60 +34,60 @@ public class GlobalExceptionHandler {
      * 请求方式不支持
      */
     @ExceptionHandler({HttpRequestMethodNotSupportedException.class})
-    public MxResult handleException(HttpRequestMethodNotSupportedException e) {
+    public MxResult<?> handleException(HttpRequestMethodNotSupportedException e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_SUPPORT_REQUEST.getCode()).msg(StrUtil.format(Code.NOT_SUPPORT_REQUEST.getMsg(), e.getMethod()));
+        return MxResult.create(Code.NOT_SUPPORT_REQUEST.code(), StrUtil.format(Code.NOT_SUPPORT_REQUEST.code(), e.getMethod()));
     }
 
     /**
      * 拦截未知的运行时异常
      */
     @ExceptionHandler(RuntimeException.class)
-    public MxResult notFount(RuntimeException e) {
+    public MxResult<?> notFount(RuntimeException e) {
         MxLog.error("运行时异常:", e);
-        return MxResult.create(Code.SYSTEM_ERROR.getCode()).msg("运行时异常:" + e.getMessage());
+        return MxResult.create(Code.SYSTEM_ERROR.code(), "运行时异常:" + e.getMessage());
     }
 
     /**
      * 系统异常
      */
     @ExceptionHandler(Exception.class)
-    public MxResult handleException(Exception e) {
+    public MxResult<?> handleException(Exception e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.SYSTEM_ERROR.getCode()).msg(Code.SYSTEM_ERROR.getMsg());
+        return MxResult.create(Code.SYSTEM_ERROR);
     }
 
     /**
      * 业务异常
      */
     @ExceptionHandler(MxException.class)
-    public MxResult businessException(MxException e) {
+    public MxResult<?> businessException(MxException e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.SYSTEM_ERROR.getCode()).msg(e.getMessage());
+        return MxResult.create(Code.SYSTEM_ERROR.code(), e.getMessage());
     }
 
     /**
      * 登录异常
      */
     @ExceptionHandler(NotLoginException.class)
-    public MxResult notLoginException(HttpServletRequest request, NotLoginException e) {
+    public MxResult<?> notLoginException(HttpServletRequest request, NotLoginException e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_LOGIN.getCode()).msg(Code.NOT_LOGIN.getMsg());
+        return MxResult.create(Code.NOT_LOGIN);
     }
 
     /**
      * 权限
      */
     @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
-    public MxResult notPermissionException(HttpServletRequest request, Exception e) {
+    public MxResult<?> notPermissionException(HttpServletRequest request, Exception e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_PERMISSION.getCode()).msg(Code.NOT_PERMISSION.getMsg());
+        return MxResult.create(Code.NOT_PERMISSION);
     }
 
 
     @ResponseBody
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    public MxResult handleValidException(MethodArgumentNotValidException e) {
+    public MxResult<?> handleValidException(MethodArgumentNotValidException e) {
         BindingResult bindingResult = e.getBindingResult();
         String message = null;
         if (bindingResult.hasErrors()) {
@@ -96,21 +96,21 @@ public class GlobalExceptionHandler {
                 message = fieldError.getField() + fieldError.getDefaultMessage();
             }
         }
-        return MxResult.create(Code.INVALID_PARAMETER.getCode()).msg(message);
+        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
     }
 
     @ResponseBody
     @ExceptionHandler(value = ConstraintViolationException.class)
-    public MxResult handleValidException(ConstraintViolationException e) {
+    public MxResult<?> handleValidException(ConstraintViolationException e) {
         MxLog.warn("ConstraintViolationException:", e);
         Set<ConstraintViolation<?>> violations = e.getConstraintViolations();
         String message = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(";"));
-        return MxResult.create(Code.INVALID_PARAMETER.getCode()).msg(message);
+        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
     }
 
     @ResponseBody
     @ExceptionHandler(value = BindException.class)
-    public MxResult handleValidException(BindException e) {
+    public MxResult<?> handleValidException(BindException e) {
         BindingResult bindingResult = e.getBindingResult();
         String message = null;
         if (bindingResult.hasErrors()) {
@@ -119,7 +119,7 @@ public class GlobalExceptionHandler {
                 message = fieldError.getField() + fieldError.getDefaultMessage();
             }
         }
-        return MxResult.create(Code.INVALID_PARAMETER.getCode()).msg(message);
+        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
     }
 
 

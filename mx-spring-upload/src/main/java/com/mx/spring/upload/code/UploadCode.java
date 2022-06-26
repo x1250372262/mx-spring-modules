@@ -1,11 +1,13 @@
 package com.mx.spring.upload.code;
 
+import com.mx.spring.dev.code.ICode;
+
 /**
  * @Author: mengxiang.
  * @create: 2021-07-02 16:58
  * @Description:
  */
-public enum UploadCode {
+public enum UploadCode implements ICode {
 
     /**
      * 上传文件错误码
@@ -45,11 +47,11 @@ public enum UploadCode {
         this.msg = msg;
     }
 
-    public String getCode() {
+    public String code() {
         return code;
     }
 
-    public String getMsg() {
+    public String msg() {
         return msg;
     }
 }

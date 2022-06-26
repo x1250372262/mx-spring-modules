@@ -4,7 +4,6 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.format.FormatRequest;
 import com.mx.spring.dev.support.page.PageDTO;
 import com.mx.spring.dev.support.page.Pages;
@@ -54,7 +53,7 @@ public class SecurityMenuController {
     @FormatRequest
     @SaCheckLogin
     @ApiOperation(value = "菜单导航栏")
-    public MxView<List<SecurityMenuNavVO>> nav() throws MxException {
+    public MxResult<List<SecurityMenuNavVO>> nav() throws MxException {
         return iMenuService.nav();
     }
 
@@ -70,7 +69,7 @@ public class SecurityMenuController {
     @SaCheckLogin
     @ApiOperation(value = "菜单列表")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_LIST)
-    public MxView<List<SecurityMenuListVO>> list() throws MxException {
+    public MxResult<List<SecurityMenuListVO>> list() throws MxException {
         return iMenuService.list();
     }
 
@@ -87,7 +86,7 @@ public class SecurityMenuController {
     @ApiOperation(value = "添加菜单")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_CREATE)
     @OperationLog(operationType = OperationType.CREATE, title = "添加菜单")
-    public MxResult create(@Validated SecurityMenuDTO menuDTO) throws MxException {
+    public MxResult<?> create(@Validated SecurityMenuDTO menuDTO) throws MxException {
         return iMenuService.create(menuDTO.toBean());
     }
 
@@ -105,9 +104,9 @@ public class SecurityMenuController {
     @ApiOperation(value = "修改菜单")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_UPDATE)
     @OperationLog(operationType = OperationType.UPDATE, title = "修改菜单")
-    public MxResult update(@ApiParam(name = "id", value = "ID", required = true)
-                           @NotBlank(message = "ID不能为空") String id,
-                           @Validated SecurityMenuDTO menuDTO) throws MxException {
+    public MxResult<?> update(@ApiParam(name = "id", value = "ID", required = true)
+                              @NotBlank(message = "ID不能为空") String id,
+                              @Validated SecurityMenuDTO menuDTO) throws MxException {
         return iMenuService.update(id, menuDTO.toBean());
     }
 
@@ -123,8 +122,8 @@ public class SecurityMenuController {
     @SaCheckLogin
     @ApiOperation(value = "菜单详情")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_DETAIL)
-    public MxView<SecurityMenuVO> detail(@ApiParam(name = "id", value = "ID", required = true)
-                                         @NotBlank(message = "ID不能为空") String id) throws MxException {
+    public MxResult<SecurityMenuVO> detail(@ApiParam(name = "id", value = "ID", required = true)
+                                           @NotBlank(message = "ID不能为空") String id) throws MxException {
         return iMenuService.detail(id);
     }
 
@@ -141,8 +140,8 @@ public class SecurityMenuController {
     @ApiOperation(value = "删除菜单")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_DELETE)
     @OperationLog(operationType = OperationType.DELETE, title = "删除菜单")
-    public MxResult delete(@ApiParam(name = "id", value = "ID", required = true)
-                           @NotBlank(message = "ID不能为空") String id) throws MxException {
+    public MxResult<?> delete(@ApiParam(name = "id", value = "ID", required = true)
+                              @NotBlank(message = "ID不能为空") String id) throws MxException {
         return iMenuService.delete(id);
     }
 
@@ -160,10 +159,10 @@ public class SecurityMenuController {
     @SaCheckLogin
     @ApiOperation(value = "菜单角色列表")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_ROLE_LIST)
-    public MxView<Pages<SecurityMenuRoleVO>> roleList(@ApiParam(name = "menuId", value = "菜单ID", required = true)
-                                                      @NotBlank(message = "菜单ID不能为空") String menuId,
-                                                      @ApiParam(name = "name", value = "角色名称") String name,
-                                                      PageDTO<SecurityMenuRoleVO> pageDTO) throws MxException {
+    public MxResult<Pages<SecurityMenuRoleVO>> roleList(@ApiParam(name = "menuId", value = "菜单ID", required = true)
+                                                        @NotBlank(message = "菜单ID不能为空") String menuId,
+                                                        @ApiParam(name = "name", value = "角色名称") String name,
+                                                        PageDTO<SecurityMenuRoleVO> pageDTO) throws MxException {
         return iMenuService.roleList(menuId, name, pageDTO.toBean());
     }
 
@@ -181,10 +180,10 @@ public class SecurityMenuController {
     @ApiOperation(value = "添加菜单角色")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_ROLE_CREATE)
     @OperationLog(operationType = OperationType.CREATE, title = "添加菜单角色")
-    public MxResult roleCreate(@ApiParam(name = "menuId", value = "菜单ID", required = true)
-                               @NotBlank(message = "菜单ID不能为空") String menuId,
-                               @ApiParam(name = "roleId", value = "角色ID", required = true)
-                               @NotBlank(message = "角色ID不能为空") String roleId) throws MxException {
+    public MxResult<?> roleCreate(@ApiParam(name = "menuId", value = "菜单ID", required = true)
+                                  @NotBlank(message = "菜单ID不能为空") String menuId,
+                                  @ApiParam(name = "roleId", value = "角色ID", required = true)
+                                  @NotBlank(message = "角色ID不能为空") String roleId) throws MxException {
         return iMenuService.roleCreate(menuId, roleId);
     }
 
@@ -201,9 +200,9 @@ public class SecurityMenuController {
     @ApiOperation(value = "删除菜单角色")
     @SaCheckPermission(value = SecurityPermissionConfig.SECURITY_MENU_ROLE_DELETE)
     @OperationLog(operationType = OperationType.DELETE, title = "删除菜单角色")
-    public MxResult roleDelete(@ApiParam(name = "ids", value = "ids", required = true)
-                               @NotNull(message = "ids不能为空")
-                               @RequestParam("ids[]") String[] ids) throws MxException {
+    public MxResult<?> roleDelete(@ApiParam(name = "ids", value = "ids", required = true)
+                                  @NotNull(message = "ids不能为空")
+                                  @RequestParam("ids[]") String[] ids) throws MxException {
         return iMenuService.roleDelete(ids);
     }
 }

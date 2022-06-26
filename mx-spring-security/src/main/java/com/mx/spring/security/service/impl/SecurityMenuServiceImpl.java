@@ -6,7 +6,6 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.dev.util.BeanUtil;
@@ -63,10 +62,10 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
 
     @Override
-    public MxView<List<SecurityMenuNavVO>> nav() throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
+    public MxResult<List<SecurityMenuNavVO>> nav() throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU), config.getClient());
         if (saUtils.isFounder()) {
-            return MxView.ok(iMenuMapper.findAllByType(null, config.getClient(), resourceId));
+            return MxResult.ok(iMenuMapper.findAllByType(null, config.getClient(), resourceId));
         }
         //查询带权限的还有公开的 合并到一起
         List<SecurityMenuNavVO> list = iMenuMapper.findAll(saUtils.loginId(), config.getClient(), userHandler.buildResourceId(ResourceType.ROLE));
@@ -76,7 +75,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
         if (CollUtil.isNotEmpty(list)) {
             list = list.stream().sorted(Comparator.comparing(SecurityMenuNavVO::getSort)).collect(Collectors.toList());
         }
-        return MxView.ok(list);
+        return MxResult.ok(list);
     }
 
     private List<SecurityMenuListVO> createTree(List<SecurityMenuNavVO> resultSet, List<SecurityMenuNavVO> allCategory) {
@@ -106,24 +105,24 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
 
     @Override
-    public MxView<List<SecurityMenuListVO>> list() throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
+    public MxResult<List<SecurityMenuListVO>> list() throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU), config.getClient());
         List<SecurityMenuNavVO> menuNavVOList = iMenuMapper.findAllByType(null, config.getClient(), resourceId);
         List<SecurityMenuListVO> menuListVOList = new ArrayList<>();
         if (CollUtil.isEmpty(menuNavVOList)) {
-            return MxView.ok(menuListVOList);
+            return MxResult.ok(menuListVOList);
         }
         List<SecurityMenuNavVO> topMenuList = menuNavVOList.stream().filter(menuNavVO -> "0".equals(menuNavVO.getPid())).collect(Collectors.toList());
         menuListVOList = createTree(topMenuList, menuNavVOList);
         if (CollUtil.isNotEmpty(menuListVOList)) {
             menuListVOList = menuListVOList.stream().sorted(Comparator.comparing(SecurityMenuListVO::getSort)).collect(Collectors.toList());
         }
-        return MxView.ok(menuListVOList);
+        return MxResult.ok(menuListVOList);
     }
 
     @Override
-    public MxResult create(SecurityMenuBean menuBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU),config.getClient());
+    public MxResult<?> create(SecurityMenuBean menuBean) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.MENU), config.getClient());
         SecurityMenu menu = BeanUtil.copy(menuBean, SecurityMenu::new, (s, t) ->
                 t.bind()
                         .id(IdUtil.fastSimpleUUID())
@@ -133,7 +132,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     }
 
     @Override
-    public MxResult update(String id, SecurityMenuBean menuBean) throws MxException {
+    public MxResult<?> update(String id, SecurityMenuBean menuBean) throws MxException {
         SecurityMenu menu = iMenuMapper.selectById(id);
         if (menu == null) {
             return MxResult.noData();
@@ -143,35 +142,35 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     }
 
     @Override
-    public MxView<SecurityMenuVO> detail(String id) throws MxException {
-        return MxView.ok(BeanUtil.copy(iMenuMapper.selectById(id), SecurityMenuVO::new));
+    public MxResult<SecurityMenuVO> detail(String id) throws MxException {
+        return MxResult.ok(BeanUtil.copy(iMenuMapper.selectById(id), SecurityMenuVO::new));
     }
 
     @Override
-    public MxResult delete(String id) throws MxException {
+    public MxResult<?> delete(String id) throws MxException {
         SecurityMenu menu = iMenuMapper.selectOne(Mp.lqw(SecurityMenu.init()).eq(SecurityMenu::getParentId, id).last("limit 1"));
         if (menu != null) {
-            return MxResult.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE.getCode()).msg(SECURITY_MENU_HAS_CHILD_NOT_DELETE.getMsg());
+            return MxResult.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
         }
         return MxResult.result(iMenuMapper.deleteById(id));
     }
 
     @Override
-    public MxView<Pages<SecurityMenuRoleVO>> roleList(String menuId, String name, PageBean<SecurityMenuRoleVO> pageBean) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE),config.getClient());
-        Page<SecurityMenuRoleVO> resultData = iMenuRoleMapper.findAll(menuId,resourceId, name, PageHelper.in(pageBean));
-        return MxView.list(PageHelper.out(resultData, SecurityMenuRoleVO::new));
+    public MxResult<Pages<SecurityMenuRoleVO>> roleList(String menuId, String name, PageBean<SecurityMenuRoleVO> pageBean) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
+        Page<SecurityMenuRoleVO> resultData = iMenuRoleMapper.findAll(menuId, resourceId, name, PageHelper.in(pageBean));
+        return MxResult.ok(PageHelper.out(resultData, SecurityMenuRoleVO::new));
     }
 
     @Override
-    public MxResult roleCreate(String menuId, String roleId) throws MxException {
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE),config.getClient());
+    public MxResult<?> roleCreate(String menuId, String roleId) throws MxException {
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         SecurityMenuRole menuRole = iMenuRoleMapper.selectOne(Mp.lqw(SecurityMenuRole.init())
                 .eq(SecurityMenuRole::getMenuId, menuId)
                 .eq(SecurityMenuRole::getRoleId, roleId)
                 .eq(SecurityMenuRole::getClient, config.getClient()));
         if (menuRole != null) {
-            return MxResult.create(SECURITY_MENU_ROLE_EXISTS.getCode()).msg(SECURITY_MENU_ROLE_EXISTS.getMsg());
+            return MxResult.create(SECURITY_MENU_ROLE_EXISTS);
         }
         menuRole = SecurityMenuRole.builder()
                 .id(IdUtil.fastSimpleUUID())
@@ -186,7 +185,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     }
 
     @Override
-    public MxResult roleDelete(String[] ids) throws MxException {
+    public MxResult<?> roleDelete(String[] ids) throws MxException {
         return MxResult.result(iMenuRoleMapper.deleteBatchIds(Arrays.asList(ids)));
     }
 }

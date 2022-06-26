@@ -21,7 +21,7 @@ public interface ISmsService {
      * @return
      * @throws MxException
      */
-    MxResult send(String mobile, Map<String, String> params) throws MxException;
+    MxResult<?> send(String mobile, Map<String, String> params) throws MxException;
 
 
     /**
@@ -31,7 +31,7 @@ public interface ISmsService {
      * @return
      * @throws MxException
      */
-    MxResult sendMultiple(String mobileJson, Map<String, String> params) throws MxException;
+    MxResult<?> sendMultiple(String mobileJson, Map<String, String> params) throws MxException;
 
 
     default ISmsHandler getHander(Class<? extends ISmsHandler> handlerClass) {
@@ -45,7 +45,7 @@ public interface ISmsService {
     }
 
     default ISmsProvider getProvider(Class<? extends ISmsProvider> providerClass) {
-        ISmsProvider iSmsProvider = null;
+        ISmsProvider iSmsProvider;
         try {
             iSmsProvider = providerClass.newInstance();
         } catch (InstantiationException | IllegalAccessException e) {

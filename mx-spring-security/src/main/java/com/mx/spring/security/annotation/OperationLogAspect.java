@@ -7,13 +7,10 @@ import cn.hutool.http.useragent.UserAgentUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.log.MxLog;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.SaUtil;
-import com.mx.spring.security.base.code.SecurityCode;
 import com.mx.spring.security.base.config.MxSecurityConfig;
-import com.mx.spring.security.base.enums.OperationType;
 import com.mx.spring.security.base.enums.ResourceType;
 import com.mx.spring.security.base.model.SecurityOperationLog;
 import com.mx.spring.security.base.model.SecurityUser;
@@ -62,7 +59,7 @@ public class OperationLogAspect {
      */
     @AfterReturning(value = "operationLog()", returning = "ret")
     public void doAfter(JoinPoint joinPoint, Object ret) {
-        if(config.isOpenLog()){
+        if (config.isOpenLog()) {
             handlerLog(joinPoint, ret, null);
         }
     }
@@ -72,7 +69,7 @@ public class OperationLogAspect {
      */
     @AfterThrowing(value = "operationLog()", throwing = "e")
     public void doAfterThrowable(JoinPoint joinPoint, Throwable e) {
-        if(config.isOpenLog()){
+        if (config.isOpenLog()) {
             handlerLog(joinPoint, null, e);
         }
     }
@@ -94,24 +91,17 @@ public class OperationLogAspect {
             if (securityUser == null) {
                 return;
             }
-            String code = SecurityCode.SECURITY_CHECK_ERROR.getCode();
-            String msg = OperationType.UNKNOWN.name();
-            if (ret instanceof MxResult) {
-                code = ((MxResult) ret).getCode();
-                msg = ((MxResult) ret).getMsg();
-            } else if (ret instanceof MxView) {
-                code = ((MxView<?>) ret).getCode();
-                msg = ((MxView<?>) ret).getMsg();
-            }
+            String code = ((MxResult<?>) ret).code();
+            String msg = ((MxResult<?>) ret).msg();
             if (e != null) {
-                code = Code.SYSTEM_ERROR.getCode();
+                code = Code.SYSTEM_ERROR.code();
                 msg = e.getMessage();
             }
             HttpServletRequest request = WebUtil.request();
             String userAgentStr = request.getHeader("user-agent");
             // *========数据库日志=========*//
             IUserHandler userHandler = Handler.userHandler();
-            String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.LOG),config.getClient());
+            String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.LOG), config.getClient());
             SecurityOperationLog securityOperationLog = SecurityOperationLog.builder()
                     .id(IdUtil.fastSimpleUUID())
                     .title(operationLog.title())

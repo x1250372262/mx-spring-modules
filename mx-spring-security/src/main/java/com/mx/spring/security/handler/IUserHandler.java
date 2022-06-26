@@ -21,7 +21,7 @@ public interface IUserHandler {
      * @return
      * @throws MxException
      */
-    MxResult createBefore(Map<String, String> params) throws MxException;
+    MxResult<?> createBefore(Map<String, String> params) throws MxException;
 
     /**
      * 添加用户之后
@@ -30,10 +30,11 @@ public interface IUserHandler {
      * @return
      * @throws MxException
      */
-    MxResult createAfter(Map<String, String> params) throws MxException;
+    MxResult<?> createAfter(Map<String, String> params) throws MxException;
 
     /**
      * 构建resourceId
+     *
      * @param resourceType
      * @return
      * @throws MxException
@@ -45,12 +46,12 @@ public interface IUserHandler {
 
 
         @Override
-        public MxResult createBefore(Map<String, String> params) throws MxException {
+        public MxResult<?> createBefore(Map<String, String> params) throws MxException {
             return MxResult.ok();
         }
 
         @Override
-        public MxResult createAfter(Map<String, String> params) throws MxException {
+        public MxResult<?> createAfter(Map<String, String> params) throws MxException {
             return MxResult.ok();
         }
 

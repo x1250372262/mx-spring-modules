@@ -3,7 +3,6 @@ package com.mx.spring.security.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.dev.util.BeanUtil;
@@ -41,9 +40,9 @@ public class SecurityOperationLogServiceImpl implements ISecurityOperationLogSer
     private MxSecurityConfig config;
 
     @Override
-    public MxView<Pages<SecurityOperationLogListVO>> list(String title, Long startTime, Long endTime, PageBean<SecurityOperationLog> pageBean) throws MxException {
+    public MxResult<Pages<SecurityOperationLogListVO>> list(String title, Long startTime, Long endTime, PageBean<SecurityOperationLog> pageBean) throws MxException {
         IUserHandler userHandler = Handler.userHandler();
-        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.LOG),config.getClient());
+        String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.LOG), config.getClient());
         LambdaQueryWrapper<SecurityOperationLog> queryWrapper = Mp.lqw(SecurityOperationLog.init())
                 .eq(SecurityOperationLog::getResourceId, resourceId)
                 .eq(SecurityOperationLog::getClient, config.getClient())
@@ -51,16 +50,16 @@ public class SecurityOperationLogServiceImpl implements ISecurityOperationLogSer
                 .ge(Objects.nonNull(startTime), SecurityOperationLog::getCreateTime, startTime)
                 .le(Objects.nonNull(endTime), SecurityOperationLog::getCreateTime, endTime)
                 .orderByDesc(SecurityOperationLog::getCreateTime);
-        return MxView.list(MpBeanUtils.copyPage(iSecurityOperationLogMapper.selectPage(PageHelper.in(pageBean), queryWrapper), SecurityOperationLogListVO::new));
+        return MxResult.ok(MpBeanUtils.copyPage(iSecurityOperationLogMapper.selectPage(PageHelper.in(pageBean), queryWrapper), SecurityOperationLogListVO::new));
     }
 
     @Override
-    public MxView<SecurityOperationLogVO> detail(String id) throws MxException {
-        return MxView.ok(BeanUtil.copy(iSecurityOperationLogMapper.selectById(id), SecurityOperationLogVO::new));
+    public MxResult<SecurityOperationLogVO> detail(String id) throws MxException {
+        return MxResult.ok(BeanUtil.copy(iSecurityOperationLogMapper.selectById(id), SecurityOperationLogVO::new));
     }
 
     @Override
-    public MxResult delete(String[] ids) throws MxException {
+    public MxResult<?> delete(String[] ids) throws MxException {
         return MxResult.result(iSecurityOperationLogMapper.deleteBatchIds(Arrays.asList(ids)));
     }
 }

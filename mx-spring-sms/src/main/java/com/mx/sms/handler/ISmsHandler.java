@@ -19,7 +19,7 @@ public interface ISmsHandler {
      * @return
      * @throws MxException
      */
-    MxResult sendBefore(String mobile, Map<String, String> params) throws MxException;
+    MxResult<?> sendBefore(String mobile, Map<String, String> params) throws MxException;
 
     /**
      * 存储内容 主要用于验证码

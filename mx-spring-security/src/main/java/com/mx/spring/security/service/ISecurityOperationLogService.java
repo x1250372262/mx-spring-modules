@@ -3,7 +3,6 @@ package com.mx.spring.security.service;
 
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.model.SecurityOperationLog;
@@ -28,7 +27,7 @@ public interface ISecurityOperationLogService {
      * @return
      * @throws MxException
      */
-    MxView<Pages<SecurityOperationLogListVO>> list(String title, Long startTime, Long endTime, PageBean<SecurityOperationLog> pageBean) throws MxException;
+    MxResult<Pages<SecurityOperationLogListVO>> list(String title, Long startTime, Long endTime, PageBean<SecurityOperationLog> pageBean) throws MxException;
 
     /**
      * 详情
@@ -37,7 +36,7 @@ public interface ISecurityOperationLogService {
      * @return
      * @throws MxException
      */
-    MxView<SecurityOperationLogVO> detail(String id) throws MxException;
+    MxResult<SecurityOperationLogVO> detail(String id) throws MxException;
 
     /**
      * 删除日志
@@ -46,5 +45,5 @@ public interface ISecurityOperationLogService {
      * @return
      * @throws MxException
      */
-    MxResult delete(String[] ids) throws MxException;
+    MxResult<?> delete(String[] ids) throws MxException;
 }

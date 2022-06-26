@@ -3,7 +3,6 @@ package com.mx.spring.security.controller;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.format.FormatRequest;
 import com.mx.spring.security.annotation.OperationLog;
 import com.mx.spring.security.base.bean.LoginResult;
@@ -49,10 +48,10 @@ public class SecurityLoginController {
     @PostMapping("/login")
     @FormatRequest
     @ApiOperation(value = "管理员登录")
-    public MxView<LoginResult> login(@ApiParam(name = "userName", value = "用户名", required = true)
-                                   @NotBlank(message = "用户名不能为空") String userName,
-                                     @ApiParam(name = "password", value = "密码(前端需要自行MD5加密一次)", required = true)
-                                   @NotBlank(message = "密码不能为空") String password) throws MxException {
+    public MxResult<LoginResult> login(@ApiParam(name = "userName", value = "用户名", required = true)
+                                       @NotBlank(message = "用户名不能为空") String userName,
+                                       @ApiParam(name = "password", value = "密码(前端需要自行MD5加密一次)", required = true)
+                                       @NotBlank(message = "密码不能为空") String password) throws MxException {
         return iSecurityLoginService.login(userName, password);
     }
 
@@ -65,7 +64,7 @@ public class SecurityLoginController {
     @PostMapping("/logout")
     @FormatRequest
     @ApiOperation(value = "管理员退出")
-    public MxResult logout() throws MxException {
+    public MxResult<?> logout() throws MxException {
         return iSecurityLoginService.logout();
     }
 
@@ -79,8 +78,8 @@ public class SecurityLoginController {
     @FormatRequest
     @SaCheckLogin
     @ApiOperation(value = "管理员信息")
-    public MxView<SecurityLoginVO> info() throws MxException {
-        return MxView.ok(iSecurityLoginService.info());
+    public MxResult<SecurityLoginVO> info() throws MxException {
+        return MxResult.ok(iSecurityLoginService.info());
     }
 
     @SaCheckLogin
@@ -88,7 +87,7 @@ public class SecurityLoginController {
     @PostMapping("/update")
     @ApiOperation(value = "修改管理员信息")
     @OperationLog(operationType = OperationType.UPDATE, title = "修改管理员信息")
-    public MxResult update(@Validated SecurityLoginInfoDTO securityLoginInfoDTO) throws Exception {
+    public MxResult<?> update(@Validated SecurityLoginInfoDTO securityLoginInfoDTO) throws Exception {
         return iSecurityLoginService.update(securityLoginInfoDTO.toBean());
     }
 
@@ -107,7 +106,7 @@ public class SecurityLoginController {
     @PostMapping("/password")
     @ApiOperation(value = "修改管理员密码")
     @OperationLog(operationType = OperationType.UPDATE, title = "修改管理员密码")
-    public MxResult password(@ApiParam(name = "oldPassword", value = "旧密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "旧密码不能为空") String oldPassword, @ApiParam(name = "newPassword", value = "新密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "新密码不能为空") String newPassword, @ApiParam(name = "rePassword", value = "确认密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "确认密码不能为空") String rePassword) throws Exception {
+    public MxResult<?> password(@ApiParam(name = "oldPassword", value = "旧密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "旧密码不能为空") String oldPassword, @ApiParam(name = "newPassword", value = "新密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "新密码不能为空") String newPassword, @ApiParam(name = "rePassword", value = "确认密码(前端需要自行MD5加密一次)", required = true) @NotBlank(message = "确认密码不能为空") String rePassword) throws Exception {
         return iSecurityLoginService.password(oldPassword, newPassword, rePassword);
     }
 

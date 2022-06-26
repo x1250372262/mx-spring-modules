@@ -6,7 +6,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.result.MxView;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.dev.util.BeanUtil;
@@ -66,17 +65,17 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
     private final IUserHandler userHandler = Handler.userHandler();
 
     @Override
-    public MxView<Pages<SecurityRoleListVO>> list(String name, PageBean<SecurityRole> pageBean) throws MxException {
+    public MxResult<Pages<SecurityRoleListVO>> list(String name, PageBean<SecurityRole> pageBean) throws MxException {
         String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         LambdaQueryWrapper<SecurityRole> lambdaQueryWrapper = Mp.lqw(findRole)
                 .like(StringUtils.isNotBlank(name), SecurityRole::getName, name)
                 .eq(SecurityRole::getClient, config.getClient())
                 .eq(SecurityRole::getResourceId, resourceId);
-        return MxView.list(MpBeanUtils.copyPage(iRoleMapper.selectPage(PageHelper.in(pageBean), lambdaQueryWrapper), SecurityRoleListVO::new));
+        return MxResult.ok(MpBeanUtils.copyPage(iRoleMapper.selectPage(PageHelper.in(pageBean), lambdaQueryWrapper), SecurityRoleListVO::new));
     }
 
     @Override
-    public MxResult create(SecurityRoleBean roleBean) throws MxException {
+    public MxResult<?> create(SecurityRoleBean roleBean) throws MxException {
         String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.ROLE), config.getClient());
         SecurityRole role = iRoleMapper.selectOne(Mp.lqw(findRole)
                 .eq(SecurityRole::getClient, config.getClient())
@@ -99,7 +98,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
     }
 
     @Override
-    public MxResult update(String id, Long lastModifyTime, SecurityRoleBean roleBean) throws MxException {
+    public MxResult<?> update(String id, Long lastModifyTime, SecurityRoleBean roleBean) throws MxException {
         SecurityRole role = iRoleMapper.selectOne(Mp.lqw(findRole).eq(SecurityRole::getName, roleBean.getName()).ne(SecurityRole::getId, id));
         if (role != null) {
             return MxResult.sameName();
@@ -120,19 +119,19 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
     }
 
     @Override
-    public MxView<SecurityRoleVO> detail(String id) throws MxException {
-        return MxView.ok(BeanUtil.copy(iRoleMapper.selectById(id), SecurityRoleVO::new));
+    public MxResult<SecurityRoleVO> detail(String id) throws MxException {
+        return MxResult.ok(BeanUtil.copy(iRoleMapper.selectById(id), SecurityRoleVO::new));
     }
 
     @Override
     @Transactional(isolation = Isolation.DEFAULT, propagation = Propagation.REQUIRED, rollbackFor = {MxException.class, Exception.class})
-    public MxResult delete(String[] ids) throws MxException {
+    public MxResult<?> delete(String[] ids) throws MxException {
         iSecurityUserRoleMapper.delete(Mp.lqw(SecurityUserRole.init()).in(SecurityUserRole::getRoleId, Arrays.asList(ids)));
         return MxResult.result(iRoleMapper.deleteBatchIds(Arrays.asList(ids)));
     }
 
     @Override
-    public MxResult permissionList(String id) throws MxException {
+    public MxResult<?> permissionList(String id) throws MxException {
         JSONObject jsonObject = new JSONObject();
         SecurityRole role = iRoleMapper.selectById(id);
         if (role == null) {
@@ -155,7 +154,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
 
     @Override
     @Transactional(isolation = Isolation.DEFAULT, propagation = Propagation.REQUIRED, rollbackFor = {MxException.class, Exception.class})
-    public MxResult permissionBind(String id, String[] permissions) throws MxException {
+    public MxResult<?> permissionBind(String id, String[] permissions) throws MxException {
         SecurityRole role = iRoleMapper.selectById(id);
         if (role == null) {
             return MxResult.noData();

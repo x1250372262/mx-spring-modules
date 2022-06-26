@@ -12,5 +12,5 @@ import java.util.List;
  */
 public interface ISmsProvider {
 
-    MxResult send(List<String> mobileList, List<String> params) throws MxException;
+    MxResult<?> send(List<String> mobileList, List<String> params) throws MxException;
 }

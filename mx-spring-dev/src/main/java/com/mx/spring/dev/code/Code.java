@@ -5,7 +5,7 @@ package com.mx.spring.dev.code;
  * @create: 2021-07-02 16:58
  * @Description: 错误码枚举
  */
-public enum Code {
+public enum Code implements ICode {
 
     /**
      * 通用错误码
@@ -30,11 +30,11 @@ public enum Code {
         this.msg = msg;
     }
 
-    public String getCode() {
+    public String code() {
         return code;
     }
 
-    public String getMsg() {
+    public String msg() {
         return msg;
     }
 }

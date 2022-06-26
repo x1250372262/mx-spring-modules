@@ -2,7 +2,7 @@ package com.mx.spring.security.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.result.MxView;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.jdbc.mybatis.plus.Mp;
 import com.mx.spring.security.base.config.MxSecurityConfig;
@@ -38,14 +38,14 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
     private final IUserHandler userHandler = Handler.userHandler();
 
     @Override
-    public MxView<List<SecurityPermissionSelectVO>> list() throws MxException {
+    public MxResult<List<SecurityPermissionSelectVO>> list() throws MxException {
         String resourceId = StringUtils.defaultIfBlank(userHandler.buildResourceId(ResourceType.PERMISSION),config.getClient());
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
         List<SecurityPermission> permissionList = iPermissionMapper.selectList(Mp.lqw(SecurityPermission.init())
                 .eq(SecurityPermission::getClient, config.getClient())
                 .eq(SecurityPermission::getResourceId,resourceId));
         if (CollUtil.isEmpty(permissionList)) {
-            return MxView.ok(permissionSelectVOList);
+            return MxResult.ok(permissionSelectVOList);
         }
         Map<String, List<SecurityPermission>> permissionMap = permissionList.stream().collect(Collectors.groupingBy(SecurityPermission::getGroupName));
         for (Map.Entry<String, List<SecurityPermission>> entry : permissionMap.entrySet()) {
@@ -58,6 +58,6 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
             permissionGroupVO.setPermissionVOList(permissionVOList);
             permissionSelectVOList.add(permissionGroupVO);
         }
-        return MxView.ok(permissionSelectVOList);
+        return MxResult.ok(permissionSelectVOList);
     }
 }

@@ -3,6 +3,7 @@ package com.mx.spring.security.handler;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.security.base.bean.LoginResult;
 import com.mx.spring.security.base.model.SecurityUser;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +23,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginBefore(Map<String, String> params) throws MxException;
+    MxResult<LoginResult> loginBefore(Map<String, String> params) throws MxException;
 
     /**
      * 登录成功
@@ -32,7 +33,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    MxResult<LoginResult> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录失败
@@ -42,11 +43,12 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    MxResult<LoginResult> loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
 
     /**
      * 登录完成事件
+     *
      * @param params
      * @param securityUser
      * @param saTokenInfo
@@ -62,7 +64,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult logoutBefore(Map<String, String> params) throws MxException;
+    MxResult<LoginResult> logoutBefore(Map<String, String> params) throws MxException;
 
     /**
      * 退出之后
@@ -71,24 +73,24 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult logoutAfter(Map<String, String> params) throws MxException;
+    MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException;
 
 
     @Component
     class DefaultLoginHandler implements ILoginHandler {
 
         @Override
-        public MxResult loginBefore(Map<String, String> params) throws MxException {
+        public MxResult<LoginResult> loginBefore(Map<String, String> params) throws MxException {
             return MxResult.ok();
         }
 
         @Override
-        public MxResult loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
+        public MxResult<LoginResult> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
             return MxResult.ok();
         }
 
         @Override
-        public MxResult loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException {
+        public MxResult<LoginResult> loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException {
             return MxResult.ok();
         }
 
@@ -97,12 +99,12 @@ public interface ILoginHandler {
         }
 
         @Override
-        public MxResult logoutBefore(Map<String, String> params) throws MxException {
+        public MxResult<LoginResult> logoutBefore(Map<String, String> params) throws MxException {
             return MxResult.ok();
         }
 
         @Override
-        public MxResult logoutAfter(Map<String, String> params) throws MxException {
+        public MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException {
             return MxResult.ok();
         }
     }

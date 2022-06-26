@@ -1,11 +1,13 @@
 package com.mx.sms.code;
 
+import com.mx.spring.dev.code.ICode;
+
 /**
  * @Author: mengxiang.
  * @create: 2021-07-02 16:58
  * @Description:
  */
-public enum SmsCode {
+public enum SmsCode implements ICode {
 
     /**
      * 发送短信错误码
@@ -23,11 +25,11 @@ public enum SmsCode {
         this.msg = msg;
     }
 
-    public String getCode() {
+    public String code() {
         return code;
     }
 
-    public String getMsg() {
+    public String msg() {
         return msg;
     }
 }

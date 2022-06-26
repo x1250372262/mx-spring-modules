@@ -2,7 +2,7 @@ package com.mx.spring.upload.handler;
 
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.result.MxView;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.util.TimeUtil;
 import com.mx.spring.upload.bean.Upload;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,7 +21,7 @@ public interface IUploadHandler {
      * @return
      * @throws MxException
      */
-    MxView<Upload> handle(MultipartFile file) throws MxException;
+    MxResult<Upload> handle(MultipartFile file) throws MxException;
 
 
     /**
