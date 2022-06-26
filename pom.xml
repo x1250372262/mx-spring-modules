@@ -17,7 +17,6 @@
         <module>mx-spring-upload</module>
         <module>mx-spring-jdbc-clickhouse</module>
         <module>mx-spring-netty</module>
-        <module>mx-spring-jdbc-jdbctemplate</module>
         <module>mx-spring-sms</module>
         <module>mx-spring-redisson</module>
         <module>mx-spring-jdbc-ymate</module>
