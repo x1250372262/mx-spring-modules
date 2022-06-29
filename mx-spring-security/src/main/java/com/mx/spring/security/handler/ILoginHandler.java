@@ -75,6 +75,14 @@ public interface ILoginHandler {
      */
     MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException;
 
+    /**
+     * 自定义检查登录逻辑 默认不处理 验证失败抛出notLogin异常
+     *
+     * @param securityUser
+     * @throws MxException
+     */
+    void checkLoginCustom(SecurityUser securityUser) throws MxException;
+
 
     @Component
     class DefaultLoginHandler implements ILoginHandler {
@@ -106,6 +114,11 @@ public interface ILoginHandler {
         @Override
         public MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException {
             return MxResult.ok();
+        }
+
+        @Override
+        public void checkLoginCustom(SecurityUser securityUser) throws MxException {
+
         }
     }
 }
