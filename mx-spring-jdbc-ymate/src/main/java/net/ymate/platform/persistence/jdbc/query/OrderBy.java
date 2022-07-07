@@ -15,6 +15,7 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IFunction;
@@ -38,11 +39,11 @@ public final class OrderBy extends Query<OrderBy> {
     private final Params params;
 
     public static OrderBy create() {
-        return create(JDBC.get());
+        return create(Jdbc.jdbc);
     }
 
     public static OrderBy create(IDatabase owner) {
-        return new OrderBy(owner, owner.getConfig().getDefaultDataSourceName());
+        return new OrderBy(owner, Jdbc.jdbcProperties.getDsDefaultName());
     }
 
     public static OrderBy create(IDatabase owner, String dataSourceName) {

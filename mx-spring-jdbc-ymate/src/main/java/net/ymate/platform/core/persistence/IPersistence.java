@@ -15,35 +15,15 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.IApplication;
-import net.ymate.platform.core.beans.annotation.Ignored;
-import net.ymate.platform.core.support.IDestroyable;
-import net.ymate.platform.core.support.IInitialization;
-
 /**
  * @param <SESSION>           会话类型
- * @param <CONFIG>            配置类型
  * @param <CONNECTION_HOLDER> 连接持有者类型
  * @author 刘镇 (suninformation@163.com) on 2019-05-16 02:02
  * @since 2.1.0
  */
-@Ignored
 @SuppressWarnings("rawtypes")
-public interface IPersistence<SESSION, CONFIG, CONNECTION_HOLDER extends IConnectionHolder> extends IInitialization<IApplication>, IDestroyable {
+public interface IPersistence<SESSION, CONNECTION_HOLDER extends IConnectionHolder> {
 
-    /**
-     * 获取所属应用容器
-     *
-     * @return 返回所属应用容器实例
-     */
-    IApplication getOwner();
-
-    /**
-     * 获取持久化配置对象
-     *
-     * @return 返回持久化配置对象
-     */
-    CONFIG getConfig();
 
     /**
      * 获取默认数据源连接持有者对象

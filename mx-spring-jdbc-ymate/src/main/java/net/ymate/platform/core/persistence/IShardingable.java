@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 数据分片(表)能力接口, 用于返回分片(表)辅助计算参数对象
  *
  * @author 刘镇 (suninformation@163.com) on 16/7/4 上午1:12
  */
-@Ignored
 public interface IShardingable {
 
     /**

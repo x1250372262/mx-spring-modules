@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.core.persistence.ISessionExecutor;
 
 /**
@@ -23,6 +22,5 @@ import net.ymate.platform.core.persistence.ISessionExecutor;
  *
  * @author 刘镇 (suninformation@163.com) on 2014年5月19日 上午12:36:25
  */
-@Ignored
 public interface IDatabaseSessionExecutor<T> extends ISessionExecutor<T, IDatabaseSession> {
 }

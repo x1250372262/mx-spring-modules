@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpRequestMethodNotSupportedException.class})
     public MxResult<?> handleException(HttpRequestMethodNotSupportedException e) {
         MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_SUPPORT_REQUEST.code(), StrUtil.format(Code.NOT_SUPPORT_REQUEST.code(), e.getMethod()));
+        return MxResult.create(Code.NOT_SUPPORT_REQUEST.code(), StrUtil.format(Code.NOT_SUPPORT_REQUEST.msg(), e.getMethod()));
     }
 
     /**

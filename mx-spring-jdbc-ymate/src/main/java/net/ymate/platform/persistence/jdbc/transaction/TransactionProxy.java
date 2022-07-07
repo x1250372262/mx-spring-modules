@@ -16,33 +16,44 @@
 package net.ymate.platform.persistence.jdbc.transaction;
 
 import net.ymate.platform.commons.util.ClassUtils;
-import net.ymate.platform.core.beans.annotation.Order;
-import net.ymate.platform.core.beans.proxy.IProxy;
-import net.ymate.platform.core.beans.proxy.IProxyChain;
 import net.ymate.platform.core.persistence.AbstractTrade;
 import net.ymate.platform.core.persistence.annotation.Transaction;
 import net.ymate.platform.core.persistence.base.Type;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.stereotype.Component;
+
+import java.lang.reflect.Method;
 
 /**
  * JDBC数据库事务代理
  *
  * @author 刘镇 (suninformation@163.com) on 15/4/29 上午10:07
  */
-@Order(60000)
-public class TransactionProxy implements IProxy {
+@Aspect
+@Component
+public class TransactionProxy {
 
-    @Override
-    public Object doProxy(final IProxyChain proxyChain) throws Throwable {
+    @Pointcut("@annotation(net.ymate.platform.core.persistence.annotation.Transaction)")
+    public void pointCut() {
+    }
+
+    @Around("pointCut()")
+    public Object doProxy(ProceedingJoinPoint pjp) throws Throwable {
         Type.TRANSACTION currentLevel = null;
-        if (ClassUtils.isNormalMethod(proxyChain.getTargetMethod())) {
+        Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+        if (ClassUtils.isNormalMethod(method)) {
             // 判断方法对象是否被声明@Transaction注解，否则忽略
-            Transaction methodTransAnn = proxyChain.getTargetMethod().getAnnotation(Transaction.class);
+            Transaction methodTransAnn = method.getAnnotation(Transaction.class);
             if (methodTransAnn != null) {
                 currentLevel = methodTransAnn.value();
                 // 如果事务级别为NONE，则分析targetClass是否存在@Transaction注解声明并尝试获取其事务级别设置
                 if (Type.TRANSACTION.NONE.equals(currentLevel)) {
                     // 获取当前类声明的全局事务级别参数
-                    Transaction classTransAnn = proxyChain.getTargetClass().getAnnotation(Transaction.class);
+                    Transaction classTransAnn = method.getDeclaringClass().getAnnotation(Transaction.class);
                     if (classTransAnn != null) {
                         currentLevel = classTransAnn.value();
                     }
@@ -54,11 +65,11 @@ public class TransactionProxy implements IProxy {
             return Transactions.execute(currentLevel, new AbstractTrade<Object>() {
                 @Override
                 public Object dealing() throws Throwable {
-                    return proxyChain.doProxyChain();
+                    return pjp.proceed();
                 }
             });
         } else {
-            return proxyChain.doProxyChain();
+            return pjp.proceed();
         }
     }
 }

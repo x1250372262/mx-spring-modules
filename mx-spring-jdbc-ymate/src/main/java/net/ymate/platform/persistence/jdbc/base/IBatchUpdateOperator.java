@@ -15,8 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
-
 import java.util.List;
 
 /**
@@ -24,7 +22,6 @@ import java.util.List;
  *
  * @author 刘镇 (suninformation@163.com) on 2010-12-27 下午12:02:56
  */
-@Ignored
 public interface IBatchUpdateOperator extends IOperator {
 
     /**

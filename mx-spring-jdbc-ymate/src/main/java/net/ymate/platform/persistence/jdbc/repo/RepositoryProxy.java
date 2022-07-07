@@ -15,28 +15,35 @@
  */
 package net.ymate.platform.persistence.jdbc.repo;
 
+import com.mx.jdbc.ymate.config.JdbcProperties;
+import com.mx.jdbc.ymate.xml.IConfigFileParser;
+import com.mx.jdbc.ymate.xml.XMLConfigFileParser;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.RuntimeUtils;
-import net.ymate.platform.configuration.Cfgs;
-import net.ymate.platform.core.beans.annotation.Order;
-import net.ymate.platform.core.beans.proxy.IProxy;
-import net.ymate.platform.core.beans.proxy.IProxyChain;
-import net.ymate.platform.core.configuration.IConfiguration;
 import net.ymate.platform.core.persistence.Page;
 import net.ymate.platform.core.persistence.base.IEntity;
-import net.ymate.platform.persistence.jdbc.IDatabase;
 import net.ymate.platform.persistence.jdbc.IDatabaseSession;
+import net.ymate.platform.persistence.jdbc.JDBC;
 import net.ymate.platform.persistence.jdbc.base.IResultSetHandler;
 import net.ymate.platform.persistence.jdbc.base.impl.ArrayResultSetHandler;
 import net.ymate.platform.persistence.jdbc.base.impl.BeanResultSetHandler;
 import net.ymate.platform.persistence.jdbc.base.impl.EntityResultSetHandler;
 import net.ymate.platform.persistence.jdbc.query.SQL;
 import net.ymate.platform.persistence.jdbc.repo.annotation.Repository;
+import org.apache.commons.lang.NullArgumentException;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.*;
 
@@ -45,29 +52,29 @@ import java.util.*;
  *
  * @author 刘镇 (suninformation@163.com) on 16/4/22 下午2:06
  */
-@Order(80000)
-public class RepositoryProxy implements IProxy {
+@Aspect
+@Component
+public class RepositoryProxy {
 
     private static final Log LOG = LogFactory.getLog(RepositoryProxy.class);
 
-    private final IDatabase owner;
+    @Autowired
+    private JDBC jdbc;
+    @Autowired
+    private JdbcProperties jdbcProperties;
 
-    public RepositoryProxy(IDatabase owner) {
-        this.owner = owner;
-    }
-
-    private IDatabaseSession doOpenSession(IProxyChain proxyChain, Repository repositoryAnn) throws Exception {
+    private IDatabaseSession doOpenSession(Class<?> classes, Repository repositoryAnn) throws Exception {
         IDatabaseSession session = null;
         if (repositoryAnn != null) {
             if (StringUtils.isNotBlank(repositoryAnn.dsName())) {
-                session = owner.openSession(repositoryAnn.dsName());
+                session = jdbc.openSession(repositoryAnn.dsName());
             } else {
-                repositoryAnn = proxyChain.getTargetClass().getAnnotation(Repository.class);
+                repositoryAnn = classes.getAnnotation(Repository.class);
                 if (repositoryAnn != null) {
                     if (StringUtils.isNotBlank(repositoryAnn.dsName())) {
-                        session = owner.openSession(repositoryAnn.dsName());
+                        session = jdbc.openSession(repositoryAnn.dsName());
                     } else {
-                        session = owner.openSession();
+                        session = jdbc.openSession();
                     }
                 }
             }
@@ -83,56 +90,59 @@ public class RepositoryProxy implements IProxy {
                 paramMap.put(paramNames[idx], params[idx]);
             }
         }
-        return SQL.create(owner, targetSql, paramMap);
+        return SQL.create(jdbc, targetSql, paramMap);
     }
 
-    @Override
-    public Object doProxy(IProxyChain proxyChain) throws Throwable {
-        Repository repositoryAnn = proxyChain.getTargetMethod().getAnnotation(Repository.class);
-        if (repositoryAnn != null && ClassUtils.isNormalMethod(proxyChain.getTargetMethod())) {
-            try (IDatabaseSession session = doOpenSession(proxyChain, repositoryAnn)) {
+    @Pointcut("@annotation(net.ymate.platform.persistence.jdbc.repo.annotation.Repository)")
+    public void pointCut() {
+    }
+
+    private String configFile(Method method) {
+        Repository repositoryAnn = method.getAnnotation(Repository.class);
+        if (StringUtils.isBlank(repositoryAnn.configFile())) {
+            repositoryAnn = method.getDeclaringClass().getAnnotation(Repository.class);
+            if (repositoryAnn != null && StringUtils.isNotBlank(repositoryAnn.configFile())) {
+                return repositoryAnn.configFile();
+            }
+        }
+        return null;
+    }
+
+    @Around("pointCut()")
+    public Object doProxy(ProceedingJoinPoint pjp) throws Throwable {
+        Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+        Repository repositoryAnn = method.getAnnotation(Repository.class);
+        if (repositoryAnn != null && ClassUtils.isNormalMethod(method)) {
+            try (IDatabaseSession session = doOpenSession(method.getDeclaringClass(), repositoryAnn)) {
                 IRepositoryScriptProcessor processor = null;
-                ParamsWrapper paramsWrapper = new ParamsWrapper(repositoryAnn, proxyChain.getMethodParams());
+                ParamsWrapper paramsWrapper = new ParamsWrapper(repositoryAnn, pjp.getArgs());
                 String sqlStr = repositoryAnn.value();
-                if (StringUtils.isBlank(sqlStr) && proxyChain.getTargetObject() instanceof IRepository) {
+                if (StringUtils.isBlank(sqlStr)) {
+                    String configFile = configFile(method);
+                    if (StringUtils.isBlank(configFile)) {
+                        throw new RuntimeException("value和configFile不能同时为空");
+                    }
                     try {
-                        IConfiguration configuration = ((IRepository) proxyChain.getTargetObject()).getConfig();
-                        if (configuration == null) {
-                            String configFile = repositoryAnn.configFile();
-                            if (StringUtils.isBlank(configFile)) {
-                                Repository classRepoAnn = proxyChain.getTargetClass().getAnnotation(Repository.class);
-                                if (classRepoAnn != null) {
-                                    configFile = classRepoAnn.configFile();
-                                }
-                            }
-                            if (StringUtils.isNotBlank(configFile)) {
-                                try {
-                                    configuration = Cfgs.get().loadCfg(configFile);
-                                } catch (NoClassDefFoundError ignored) {
-                                }
-                            }
+                        String keyStr = repositoryAnn.item();
+                        InputStream inputStream = this.getClass().getResourceAsStream(jdbcProperties.getRepositoryXmlPath() + configFile + ".xml");
+                        XMLConfigFileParser configFileParser = new XMLConfigFileParser(inputStream);
+                        configFileParser.load(true);
+                        IConfigFileParser.Category category = configFileParser.getDefaultCategory();
+                        if (category == null) {
+                            throw new NullArgumentException(keyStr);
                         }
-                        if (configuration != null) {
-                            String keyStr = StringUtils.lowerCase(String.format("%s_%s", repositoryAnn.item(), session.getConnectionHolder().getDialect().getName()));
-                            if (!configuration.contains(keyStr)) {
-                                keyStr = StringUtils.lowerCase(repositoryAnn.item());
-                            }
-                            Map<String, String> attributeMap = configuration.getMap(keyStr);
-                            if (attributeMap != null && !attributeMap.isEmpty()) {
-                                String languageType = StringUtils.trimToNull(attributeMap.get("language"));
-                                if (StringUtils.isNotBlank(languageType)) {
-                                    String scriptStatement = configuration.getString(keyStr);
-                                    if (StringUtils.isNotBlank(scriptStatement)) {
-                                        processor = IRepositoryScriptProcessor.Manager.getScriptProcessor(languageType);
-                                        if (processor != null) {
-                                            processor.initialize(scriptStatement);
-                                            sqlStr = processor.process(repositoryAnn.item(), paramsWrapper.getParams());
-                                        }
-                                    }
-                                }
-                            }
-                            if (StringUtils.isBlank(sqlStr)) {
-                                sqlStr = configuration.getString(keyStr);
+                        IConfigFileParser.Property property = category.getProperty(keyStr);
+                        if (property == null) {
+                            throw new NullArgumentException(keyStr);
+                        } else {
+                            sqlStr = property.getContent();
+                        }
+                        String languageType = property.getAttribute("language").getValue();
+                        if (StringUtils.isNotBlank(languageType)) {
+                            processor = IRepositoryScriptProcessor.Manager.getScriptProcessor(languageType);
+                            if (processor != null) {
+                                processor.initialize(sqlStr);
+                                sqlStr = processor.process(repositoryAnn.item(), paramsWrapper.getParams());
                             }
                         }
                     } catch (Exception e) {
@@ -143,14 +153,14 @@ public class RepositoryProxy implements IProxy {
                 }
                 if (StringUtils.isNotBlank(sqlStr)) {
                     if (repositoryAnn.update()) {
-                        return session.executeForUpdate(doCreateSQL(sqlStr, proxyChain.getTargetMethod(), proxyChain.getMethodParams(), repositoryAnn.page(), repositoryAnn.useFilter()));
+                        return session.executeForUpdate(doCreateSQL(sqlStr, method, pjp.getArgs(), repositoryAnn.page(), repositoryAnn.useFilter()));
                     } else {
-                        Object result = session.find(doCreateSQL(sqlStr, proxyChain.getTargetMethod(), proxyChain.getMethodParams(), repositoryAnn.page(), repositoryAnn.useFilter()), paramsWrapper.getResultSetHandler(), paramsWrapper.getPage());
+                        Object result = session.find(doCreateSQL(sqlStr, method, pjp.getArgs(), repositoryAnn.page(), repositoryAnn.useFilter()), paramsWrapper.getResultSetHandler(), paramsWrapper.getPage());
                         if (processor != null && processor.isFilterable()) {
                             result = processor.filter(result);
                         }
                         if (repositoryAnn.useFilter()) {
-                            paramsWrapper.doSetResultParam(proxyChain.getMethodParams(), result);
+                            paramsWrapper.doSetResultParam(pjp.getArgs(), result);
                         } else {
                             return result;
                         }
@@ -158,7 +168,7 @@ public class RepositoryProxy implements IProxy {
                 }
             }
         }
-        return proxyChain.doProxyChain();
+        return pjp.proceed();
     }
 
     static class ParamsWrapper {

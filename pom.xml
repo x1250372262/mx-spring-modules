@@ -47,6 +47,7 @@
         <druid.version>1.2.9</druid.version>
         <HikariCP.version>4.0.3</HikariCP.version>
         <jsqlparser.version>4.4</jsqlparser.version>
+        <ymate-platform-commons.version>2.1.2-dev</ymate-platform-commons.version>
     </properties>
 
     <distributionManagement>
@@ -205,6 +206,11 @@
                 <groupId>com.github.jsqlparser</groupId>
                 <artifactId>jsqlparser</artifactId>
                 <version>${jsqlparser.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.ymate.platform</groupId>
+                <artifactId>ymate-platform-commons</artifactId>
+                <version>${ymate-platform-commons.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

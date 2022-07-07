@@ -15,14 +15,11 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
-
 /**
  * 数据库更新操作器接口定义
  *
  * @author 刘镇 (suninformation@163.com) on 2010-12-25 下午02:39:48
  */
-@Ignored
 public interface IUpdateOperator extends IOperator {
 
     /**

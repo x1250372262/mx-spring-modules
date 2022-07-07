@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IResultSet;
 import net.ymate.platform.core.persistence.IShardingable;
@@ -52,7 +54,7 @@ public final class EntitySQL<T extends IEntity> {
     private IDBLocker dbLocker;
 
     public static <T extends IEntity> EntitySQL<T> create(Class<T> entityClass) {
-        return new EntitySQL<>(JDBC.get(), entityClass);
+        return new EntitySQL<>(Jdbc.jdbc, entityClass);
     }
 
     public static <T extends IEntity> EntitySQL<T> create(IDatabase owner, Class<T> entityClass) {

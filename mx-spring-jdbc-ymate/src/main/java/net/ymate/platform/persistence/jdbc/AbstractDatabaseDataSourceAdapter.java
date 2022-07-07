@@ -15,6 +15,7 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.FileUtils;
 import net.ymate.platform.commons.util.ResourceUtils;
@@ -28,7 +29,6 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 import java.io.*;
-import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -40,7 +40,7 @@ import java.util.Properties;
  *
  * @author 刘镇 (suninformation@163.com) on 2013年8月1日 下午8:30:34
  */
-public abstract class AbstractDatabaseDataSourceAdapter extends AbstractDataSourceAdapter<IDatabase, IDatabaseDataSourceConfig, Connection> implements IDatabaseDataSourceAdapter {
+public abstract class AbstractDatabaseDataSourceAdapter extends AbstractDataSourceAdapter implements IDatabaseDataSourceAdapter {
 
     private static final Log LOG = LogFactory.getLog(AbstractDatabaseDataSourceAdapter.class);
 
@@ -51,8 +51,8 @@ public abstract class AbstractDatabaseDataSourceAdapter extends AbstractDataSour
             throw new NullArgumentException("dataSourceName");
         }
         InputStream inputStream = null;
-        File configFile = getDataSourceConfig().getConfigFile();
-        if (configFile != null) {
+        File configFile = new File(getDataSourceConfig().getConfigFilePath());
+        if (configFile.exists()) {
             try {
                 inputStream = new FileInputStream(configFile);
                 if (LOG.isInfoEnabled()) {
@@ -124,7 +124,7 @@ public abstract class AbstractDatabaseDataSourceAdapter extends AbstractDataSour
     }
 
     @Override
-    protected void doInitialize(IDatabase owner, IDatabaseDataSourceConfig dataSourceConfig) throws Exception {
+    protected void doInitialize(DataSourceConfig dataSourceConfig) throws Exception {
         if (StringUtils.isNotBlank(dataSourceConfig.getDialectClass())) {
             dialect = ClassUtils.impl(dataSourceConfig.getDialectClass(), IDialect.class, this.getClass());
         }

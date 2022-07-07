@@ -15,35 +15,27 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
+import com.mx.jdbc.ymate.config.DataSourceConfig;
+import com.mx.jdbc.ymate.config.JdbcProperties;
+import com.mx.jdbc.ymate.contants.JdbcContants;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.RuntimeUtils;
-import net.ymate.platform.core.IApplication;
-import net.ymate.platform.core.IApplicationConfigureFactory;
-import net.ymate.platform.core.IApplicationConfigurer;
-import net.ymate.platform.core.YMP;
-import net.ymate.platform.core.beans.IBeanLoadFactory;
-import net.ymate.platform.core.beans.IBeanLoader;
-import net.ymate.platform.core.beans.proxy.IProxyFactory;
-import net.ymate.platform.core.module.IModule;
-import net.ymate.platform.core.module.IModuleConfigurer;
-import net.ymate.platform.core.module.impl.DefaultModuleConfigurer;
 import net.ymate.platform.core.persistence.IDataSourceRouter;
 import net.ymate.platform.persistence.jdbc.annotation.DataSourceAdapter;
 import net.ymate.platform.persistence.jdbc.annotation.Dialect;
 import net.ymate.platform.persistence.jdbc.dialect.IDialect;
-import net.ymate.platform.persistence.jdbc.impl.DefaultDatabaseConfig;
 import net.ymate.platform.persistence.jdbc.impl.DefaultDatabaseConnectionHolder;
 import net.ymate.platform.persistence.jdbc.impl.DefaultDatabaseSession;
-import net.ymate.platform.persistence.jdbc.repo.RepositoryProxy;
-import net.ymate.platform.persistence.jdbc.repo.annotation.Repository;
-import net.ymate.platform.persistence.jdbc.repo.handle.RepositoryHandler;
 import net.ymate.platform.persistence.jdbc.transaction.ITransaction;
-import net.ymate.platform.persistence.jdbc.transaction.TransactionProxy;
 import net.ymate.platform.persistence.jdbc.transaction.Transactions;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
+import javax.annotation.PreDestroy;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -52,11 +44,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * @author 刘镇 (suninformation@163.com) on 2011-9-10 下午11:45:25
  */
-public final class JDBC implements IModule, IDatabase {
+@Component
+public final class JDBC implements IDatabase {
+
+
+    @Autowired
+    private JdbcProperties jdbcProperties;
 
     private static final Log LOG = LogFactory.getLog(JDBC.class);
-
-    private static volatile IDatabase instance;
 
     /**
      * 框架提供的已知数据源适配器名称映射
@@ -72,6 +67,12 @@ public final class JDBC implements IModule, IDatabase {
      * 提供的已知数据库方言
      */
     public static final Map<String, Class<? extends IDialect>> DB_DIALECTS;
+
+    private static Map<String, IDatabaseDataSourceAdapter> dataSourceCaches = new ConcurrentHashMap<>();
+
+    private static final Map<String, DataSourceConfig> DATA_SOURCE_CONFIG_MAP = new ConcurrentHashMap<>();
+
+    private static boolean initialized;
 
     static {
         Map<String, Class<? extends IDialect>> dbDialects = new HashMap<>();
@@ -103,125 +104,39 @@ public final class JDBC implements IModule, IDatabase {
         DS_ADAPTERS = Collections.unmodifiableMap(dbAdapters);
     }
 
-    public static IDatabase get() {
-        IDatabase inst = instance;
-        if (inst == null) {
-            synchronized (JDBC.class) {
-                inst = instance;
-                if (inst == null) {
-                    instance = inst = YMP.get().getModuleManager().getModule(JDBC.class);
-                }
-            }
-        }
-        return inst;
-    }
-
-    private IApplication owner;
-
-    private IDatabaseConfig config;
-
-    private Map<String, IDatabaseDataSourceAdapter> dataSourceCaches = new ConcurrentHashMap<>();
-
-    private boolean initialized;
-
-    public JDBC() {
-    }
-
-    public JDBC(IDatabaseConfig config) {
-        this.config = config;
-    }
-
-    @Override
-    public String getName() {
-        return MODULE_NAME;
-    }
-
-    @Override
-    public void initialize(IApplication owner) throws Exception {
+    @PostConstruct
+    public void initialize() throws Exception {
         if (!initialized) {
-            //
-            YMP.showModuleVersion("ymate-platform-persistence-jdbc", this);
-            //
-            this.owner = owner;
-            this.owner.getEvents().registerEvent(DatabaseEvent.class);
-            //
-            IApplicationConfigureFactory configureFactory = owner.getConfigureFactory();
-            if (configureFactory != null) {
-                IApplicationConfigurer configurer = configureFactory.getConfigurer();
-                if (configurer != null) {
-                    IBeanLoadFactory beanLoaderFactory = configurer.getBeanLoadFactory();
-                    if (beanLoaderFactory != null) {
-                        IBeanLoader beanLoader = beanLoaderFactory.getBeanLoader();
-                        if (beanLoader != null) {
-                            beanLoader.registerHandler(Repository.class, new RepositoryHandler(this));
-                        }
-                    }
+            String[] dsNameList = StringUtils.split(jdbcProperties.getDsNamelist(), "|");
+            jdbcProperties.getDatasources().forEach(dataSourceConfig -> DATA_SOURCE_CONFIG_MAP.put(dataSourceConfig.getName(), dataSourceConfig));
+            for (String dsName : dsNameList) {
+                if (DS_ADAPTERS.containsKey(dsName)) {
+                    IDatabaseDataSourceAdapter dataSourceAdapter = ClassUtils.impl(DS_ADAPTERS.get(dsName), IDatabaseDataSourceAdapter.class, JDBC.class);
+                    dataSourceAdapter.initialize(DATA_SOURCE_CONFIG_MAP.get(dsName));
+                    dataSourceCaches.put(dsName, dataSourceAdapter);
                 }
-                if (config == null) {
-                    IModuleConfigurer moduleConfigurer = configurer == null ? null : configurer.getModuleConfigurer(MODULE_NAME);
-                    if (moduleConfigurer != null) {
-                        config = DefaultDatabaseConfig.create(configureFactory.getMainClass(), moduleConfigurer);
-                    } else {
-                        config = DefaultDatabaseConfig.create(configureFactory.getMainClass(), DefaultModuleConfigurer.createEmpty(MODULE_NAME));
-                    }
-                }
-            }
-            if (config == null) {
-                config = DefaultDatabaseConfig.defaultConfig();
-            }
-            //
-            if (!config.isInitialized()) {
-                config.initialize(this);
-            }
-            //
-            IProxyFactory proxyFactory = owner.getBeanFactory().getProxyFactory();
-            if (proxyFactory != null) {
-                proxyFactory.registerProxy(new TransactionProxy());
-                proxyFactory.registerProxy(new RepositoryProxy(this));
-            }
-            //
-            for (Map.Entry<String, IDatabaseDataSourceConfig> entry : config.getDataSourceConfigs().entrySet()) {
-                IDatabaseDataSourceAdapter dataSourceAdapter = entry.getValue().getAdapterClass().newInstance();
-                dataSourceAdapter.initialize(this, entry.getValue());
-                // 将数据源适配器放入缓存
-                dataSourceCaches.put(entry.getKey(), dataSourceAdapter);
             }
             initialized = true;
         }
     }
 
-    @Override
-    public boolean isInitialized() {
-        return initialized;
+    public JDBC() {
     }
 
-    @Override
+    @PreDestroy
     public void close() throws Exception {
         if (initialized) {
             initialized = false;
-            //
             for (IDatabaseDataSourceAdapter adapter : dataSourceCaches.values()) {
                 adapter.close();
             }
             dataSourceCaches = null;
-            config = null;
-            owner = null;
         }
     }
 
     @Override
-    public IApplication getOwner() {
-        return owner;
-    }
-
-    @Override
-    public IDatabaseConfig getConfig() {
-        return config;
-    }
-
-    @Override
     public IDatabaseConnectionHolder getDefaultConnectionHolder() throws Exception {
-        return getConnectionHolder(config.getDefaultDataSourceName());
+        return getConnectionHolder(jdbcProperties.getDsDefaultName());
     }
 
     private IDatabaseDataSourceAdapter doSafeGetDataSourceAdapter(String dataSourceName) {
@@ -259,8 +174,18 @@ public final class JDBC implements IModule, IDatabase {
     }
 
     @Override
+    public DataSourceConfig getDefaultDataSourceConfig() {
+        return DATA_SOURCE_CONFIG_MAP.get(JdbcContants.DEFAULT_DS);
+    }
+
+    @Override
+    public DataSourceConfig getDataSourceConfig(String dataSourceName) {
+        return DATA_SOURCE_CONFIG_MAP.get(dataSourceName);
+    }
+
+    @Override
     public IDatabaseDataSourceAdapter getDefaultDataSourceAdapter() {
-        return getDataSourceAdapter(config.getDefaultDataSourceName());
+        return getDataSourceAdapter(jdbcProperties.getDsDefaultName());
     }
 
     @Override
@@ -279,14 +204,16 @@ public final class JDBC implements IModule, IDatabase {
     }
 
     @Override
-    public <T> T openSession(IDatabaseConnectionHolder connectionHolder, IDatabaseSessionExecutor<T> executor) throws Exception {
+    public <T> T openSession(IDatabaseConnectionHolder connectionHolder, IDatabaseSessionExecutor<T> executor) throws
+            Exception {
         try (IDatabaseSession session = new DefaultDatabaseSession(this, connectionHolder)) {
             return executor.execute(session);
         }
     }
 
     @Override
-    public <T> T openSession(IDataSourceRouter dataSourceRouter, IDatabaseSessionExecutor<T> executor) throws Exception {
+    public <T> T openSession(IDataSourceRouter dataSourceRouter, IDatabaseSessionExecutor<T> executor) throws
+            Exception {
         return openSession(getConnectionHolder(dataSourceRouter.getDataSourceName()), executor);
     }
 

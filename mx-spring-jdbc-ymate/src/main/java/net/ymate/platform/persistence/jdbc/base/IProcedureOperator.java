@@ -15,8 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
-
 import java.util.List;
 
 /**
@@ -25,7 +23,6 @@ import java.util.List;
  * @param <T> 元素类型
  * @author 刘镇 (suninformation@163.com) on 2010-12-25 下午02:40:48
  */
-@Ignored
 public interface IProcedureOperator<T> extends IOperator {
 
     /**

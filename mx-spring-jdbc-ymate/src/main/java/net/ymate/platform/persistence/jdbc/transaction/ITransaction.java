@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.transaction;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.core.persistence.base.Type;
 import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
 
@@ -26,7 +25,6 @@ import java.sql.SQLException;
  *
  * @author 刘镇 (suninformation@163.com) on 2011-9-6 下午03:59:38
  */
-@Ignored
 public interface ITransaction {
 
     /**

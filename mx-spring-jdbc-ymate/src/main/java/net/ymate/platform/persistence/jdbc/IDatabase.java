@@ -15,7 +15,7 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.core.persistence.IDataSourceRouter;
 import net.ymate.platform.core.persistence.IPersistence;
 
@@ -24,10 +24,24 @@ import net.ymate.platform.core.persistence.IPersistence;
  *
  * @author 刘镇 (suninformation@163.com) on 15/3/29 下午7:06
  */
-@Ignored
-public interface IDatabase extends IPersistence<IDatabaseSession, IDatabaseConfig, IDatabaseConnectionHolder> {
+public interface IDatabase extends IPersistence<IDatabaseSession, IDatabaseConnectionHolder> {
 
-    String MODULE_NAME = "persistence.jdbc";
+    /**
+     * 获取默认数据源配置
+     *
+     * @return
+     * @throws Exception
+     */
+    DataSourceConfig getDefaultDataSourceConfig();
+
+    /**
+     * 获取指定数据源配置
+     *
+     * @param dsName
+     * @return
+     * @throws Exception
+     */
+    DataSourceConfig getDataSourceConfig(String dsName);
 
     /**
      * 获取默认数据源适配器

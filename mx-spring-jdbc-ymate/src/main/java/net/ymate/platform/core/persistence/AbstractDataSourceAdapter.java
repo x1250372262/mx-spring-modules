@@ -15,67 +15,52 @@
  */
 package net.ymate.platform.core.persistence;
 
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.commons.IPasswordProcessor;
 import net.ymate.platform.commons.impl.DefaultPasswordProcessor;
+import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.RuntimeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * @param <OWNER>             所属持久化容器类型
- * @param <DATASOURCE_CONFIG> 数据源配置类型
- * @param <CONNECTION>        连接类型
  * @author 刘镇 (suninformation@163.com) on 2019-08-01 10:51
  * @since 2.1.0
  */
 @SuppressWarnings("rawtypes")
-public abstract class AbstractDataSourceAdapter<OWNER extends IPersistence, DATASOURCE_CONFIG extends IDataSourceConfig, CONNECTION> implements IDataSourceAdapter<OWNER, DATASOURCE_CONFIG, CONNECTION> {
+public abstract class AbstractDataSourceAdapter implements IDataSourceAdapter {
 
     private static final Log LOG = LogFactory.getLog(AbstractDataSourceAdapter.class);
 
-    private OWNER owner;
-
-    private DATASOURCE_CONFIG dataSourceConfig;
+    private DataSourceConfig dataSourceConfig;
 
     private boolean initialized;
 
     @Override
     @SuppressWarnings("unchecked")
-    public void initialize(OWNER owner, DATASOURCE_CONFIG dataSourceConfig) throws Exception {
+    public void initialize(DataSourceConfig dataSourceConfig) throws Exception {
         if (!initialized) {
-            if (!dataSourceConfig.isInitialized()) {
-                dataSourceConfig.initialize(owner);
-            }
-            //
-            this.owner = owner;
             this.dataSourceConfig = dataSourceConfig;
-            //
-            doInitialize(owner, dataSourceConfig);
+            doInitialize(dataSourceConfig);
             //
             initialized = true;
         }
     }
 
-    @Override
-    public OWNER getOwner() {
-        return owner;
-    }
-
     /**
      * 由子类实现具体初始化逻辑
      *
-     * @param owner            所属容器参数对象
      * @param dataSourceConfig 数据源配置对象
      * @throws Exception 可能产生的任何异常
      */
-    protected abstract void doInitialize(OWNER owner, DATASOURCE_CONFIG dataSourceConfig) throws Exception;
+    protected abstract void doInitialize(DataSourceConfig dataSourceConfig) throws Exception;
 
     @Override
     public boolean initializeIfNeed() throws Exception {
         if (!initialized) {
             try {
-                doInitialize(owner, dataSourceConfig);
+                doInitialize(dataSourceConfig);
                 initialized = true;
             } catch (Exception e) {
                 if (LOG.isWarnEnabled()) {
@@ -87,7 +72,7 @@ public abstract class AbstractDataSourceAdapter<OWNER extends IPersistence, DATA
     }
 
     @Override
-    public DATASOURCE_CONFIG getDataSourceConfig() {
+    public DataSourceConfig getDataSourceConfig() {
         return dataSourceConfig;
     }
 
@@ -95,11 +80,8 @@ public abstract class AbstractDataSourceAdapter<OWNER extends IPersistence, DATA
     public void close() throws Exception {
         if (initialized) {
             initialized = false;
-            //
             doClose();
-            //
             dataSourceConfig = null;
-            owner = null;
         }
     }
 
@@ -120,10 +102,10 @@ public abstract class AbstractDataSourceAdapter<OWNER extends IPersistence, DATA
 
     protected String decryptPasswordIfNeed(String password) throws Exception {
         if (StringUtils.isNotBlank(password) && dataSourceConfig.isPasswordEncrypted()) {
-            if (dataSourceConfig.getPasswordClass() != null) {
-                return ((IPasswordProcessor) dataSourceConfig.getPasswordClass().newInstance()).decrypt(password);
+            IPasswordProcessor passwordProcessor = null;
+            if (StringUtils.isNotBlank(dataSourceConfig.getPasswordClass())) {
+                passwordProcessor = ClassUtils.impl(dataSourceConfig.getPasswordClass(), IPasswordProcessor.class, this.getClass());
             }
-            IPasswordProcessor passwordProcessor = owner.getOwner().getConfigureFactory().getConfigurer().getPasswordProcessor();
             if (passwordProcessor == null) {
                 passwordProcessor = new DefaultPasswordProcessor();
             }

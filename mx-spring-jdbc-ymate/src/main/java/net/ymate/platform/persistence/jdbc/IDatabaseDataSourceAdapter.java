@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.core.persistence.IDataSourceAdapter;
 import net.ymate.platform.persistence.jdbc.dialect.IDialect;
 
@@ -27,8 +26,7 @@ import java.sql.Connection;
  *
  * @author 刘镇 (suninformation@163.com) on 2012-12-29 上午12:28:41
  */
-@Ignored
-public interface IDatabaseDataSourceAdapter extends IDataSourceAdapter<IDatabase, IDatabaseDataSourceConfig, Connection> {
+public interface IDatabaseDataSourceAdapter extends IDataSourceAdapter {
 
     /**
      * 获取数据库方言

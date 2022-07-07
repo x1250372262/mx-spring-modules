@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.lang.BlurObject;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.RuntimeUtils;
@@ -56,9 +58,14 @@ public class Query<T> extends QueryHandleAdapter<T> {
 
     private IShardingable shardingable;
 
+
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
+
     public static <T> Executor<T> build(Class<T> queryClass) {
-        IDatabase owner = JDBC.get();
-        return build(owner, owner.getConfig().getDefaultDataSourceName(), queryClass);
+        return build(I_DATABASE,JDBC_PROPERTIES.getDsDefaultName(), queryClass);
     }
 
     public static <T> Executor<T> build(IDatabase owner, String dataSourceName, Class<T> queryClass) {
@@ -75,7 +82,7 @@ public class Query<T> extends QueryHandleAdapter<T> {
     }
 
     public String dataSourceName() {
-        return StringUtils.isNotBlank(dataSourceName) ? dataSourceName : owner.getConfig().getDefaultDataSourceName();
+        return StringUtils.isNotBlank(dataSourceName) ? dataSourceName :JDBC_PROPERTIES.getDsDefaultName();
     }
 
     @SuppressWarnings("unchecked")
@@ -118,7 +125,7 @@ public class Query<T> extends QueryHandleAdapter<T> {
 
     public String defaultTablePrefix() {
         if (defaultTablePrefix == null) {
-            defaultTablePrefix = StringUtils.defaultIfBlank(owner.getConfig().getDataSourceConfig(dataSourceName()).getTablePrefix(), StringUtils.EMPTY);
+            defaultTablePrefix = StringUtils.defaultIfBlank(I_DATABASE.getDataSourceConfig(dataSourceName()).getTablePrefix(), StringUtils.EMPTY);
         }
         return StringUtils.trimToEmpty(defaultTablePrefix);
     }

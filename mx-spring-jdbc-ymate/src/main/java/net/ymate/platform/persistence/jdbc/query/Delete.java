@@ -15,6 +15,9 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.Params;
@@ -43,9 +46,12 @@ public final class Delete extends Query<Delete> {
 
     private Where where;
 
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
     public static Delete create() {
-        IDatabase owner = JDBC.get();
-        return new Delete(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Delete(I_DATABASE,JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Delete create(Class<? extends IEntity> entityClass) {
@@ -61,13 +67,11 @@ public final class Delete extends Query<Delete> {
     }
 
     public static Delete create(String prefix, Class<? extends IEntity> entityClass, String alias) {
-        IDatabase owner = JDBC.get();
-        return new Delete(owner, owner.getConfig().getDefaultDataSourceName()).from(prefix, entityClass, alias);
+        return new Delete(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName()).from(prefix, entityClass, alias);
     }
 
     public static Delete create(String prefix, String tableName, String alias) {
-        IDatabase owner = JDBC.get();
-        return new Delete(owner, owner.getConfig().getDefaultDataSourceName(), prefix, tableName, alias, true);
+        return new Delete(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), prefix, tableName, alias, true);
     }
 
     public static Delete create(String tableName, String alias) {
@@ -75,8 +79,7 @@ public final class Delete extends Query<Delete> {
     }
 
     public static Delete create(String tableName, String alias, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Delete(owner, owner.getConfig().getDefaultDataSourceName(), null, tableName, alias, safePrefix);
+        return new Delete(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), null, tableName, alias, safePrefix);
     }
 
     public static Delete create(String tableName) {
@@ -94,7 +97,7 @@ public final class Delete extends Query<Delete> {
     }
 
     public static Delete create(IDatabase owner) {
-        return new Delete(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Delete(owner, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Delete create(IDatabase owner, String dataSourceName) {

@@ -15,6 +15,9 @@
   */
  package net.ymate.platform.persistence.jdbc.query;
 
+ import cn.hutool.extra.spring.SpringUtil;
+ import com.mx.jdbc.ymate.Jdbc;
+ import com.mx.jdbc.ymate.config.JdbcProperties;
  import net.ymate.platform.core.persistence.Fields;
  import net.ymate.platform.core.persistence.IFunction;
  import net.ymate.platform.core.persistence.Page;
@@ -35,14 +38,17 @@
  @SuppressWarnings("rawtypes")
  public abstract class AbstractQueryBuilder<RESULT, QUERY_BUILDER extends AbstractQueryBuilder> extends Query<QUERY_BUILDER> {
 
+
+
+
      private RESULT result;
 
      public AbstractQueryBuilder() {
-         this(JDBC.get());
+         this(Jdbc.jdbc);
      }
 
      public AbstractQueryBuilder(IDatabase owner) {
-         super(owner, owner.getConfig().getDefaultDataSourceName());
+         super(owner, Jdbc.jdbcProperties.getDsDefaultName());
      }
 
      public AbstractQueryBuilder(IDatabase owner, String dataSourceName) {

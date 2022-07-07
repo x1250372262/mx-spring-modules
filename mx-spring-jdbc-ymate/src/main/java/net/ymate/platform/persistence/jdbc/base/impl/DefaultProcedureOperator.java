@@ -15,10 +15,10 @@
  */
 package net.ymate.platform.persistence.jdbc.base.impl;
 
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.base.Type;
 import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
-import net.ymate.platform.persistence.jdbc.IDatabaseDataSourceConfig;
 import net.ymate.platform.persistence.jdbc.base.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.StopWatch;
@@ -75,7 +75,7 @@ public class DefaultProcedureOperator<T> extends AbstractOperator implements IPr
                 this.expenseTime = time.getTime();
                 //
                 if (LOG.isInfoEnabled()) {
-                    IDatabaseDataSourceConfig dataSourceConfig = this.getConnectionHolder().getDataSourceConfig();
+                    DataSourceConfig dataSourceConfig = this.getConnectionHolder().getDataSourceConfig();
                     if (dataSourceConfig.isShowSql()) {
                         String logStr = ExpressionUtils.bind("[${sql}]${param}[${count}][${time}]")
                                 .set("sql", StringUtils.defaultIfBlank(this.sql, "@NULL"))

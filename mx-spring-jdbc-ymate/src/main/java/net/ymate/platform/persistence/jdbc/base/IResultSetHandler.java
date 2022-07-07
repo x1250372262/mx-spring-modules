@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.persistence.jdbc.base.impl.ArrayResultSetHandler;
 import net.ymate.platform.persistence.jdbc.base.impl.MapResultSetHandler;
 
@@ -29,7 +28,6 @@ import java.util.Map;
  * @param <T> 元素类型
  * @author 刘镇 (suninformation@163.com) on 2010-6-2 下午02:16:09
  */
-@Ignored
 public interface IResultSetHandler<T> {
 
     IResultSetHandlerFactory<Object[]> ARRAY = ArrayResultSetHandler::new;

@@ -84,7 +84,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         }
         //锁住了
         if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() < securityUser.getLoginLockEndTime()) {
-            String msg = SECURITY_LOGIN_USER_LOCKED.code();
+            String msg = SECURITY_LOGIN_USER_LOCKED.msg();
             msg = StrUtil.format(msg, TimeUtil.formatTime(securityUser.getLoginLockEndTime()));
             return MxResult.create(SECURITY_LOGIN_USER_LOCKED.code(), msg);
         } else if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() > securityUser.getLoginLockEndTime()) {

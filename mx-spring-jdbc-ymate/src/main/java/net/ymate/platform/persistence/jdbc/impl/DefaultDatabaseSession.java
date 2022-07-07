@@ -21,7 +21,10 @@ import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.*;
 import net.ymate.platform.core.persistence.base.*;
 import net.ymate.platform.core.persistence.impl.DefaultResultSet;
-import net.ymate.platform.persistence.jdbc.*;
+import net.ymate.platform.persistence.jdbc.IDBLocker;
+import net.ymate.platform.persistence.jdbc.IDatabase;
+import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
+import net.ymate.platform.persistence.jdbc.IDatabaseSession;
 import net.ymate.platform.persistence.jdbc.base.*;
 import net.ymate.platform.persistence.jdbc.base.impl.*;
 import net.ymate.platform.persistence.jdbc.dialect.IDialect;
@@ -91,7 +94,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         }
     }
 
-    private void doOperator(Type.OPT opt, DatabaseEvent.EVENT event, Params params, IOperator operator) throws Exception {
+    private void doOperator(Type.OPT opt, Params params, IOperator operator) throws Exception {
         if (params != null && !params.params().isEmpty()) {
             params.params().forEach(operator::addParameter);
         }
@@ -124,7 +127,6 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
             }
         }
         //
-        owner.getOwner().getEvents().fireEvent(new DatabaseEvent(owner, event).setEventSource(eventContext));
     }
 
     private String doForUpdateIfNeed(String sqlStr, IDBLocker dbLocker) {
@@ -137,7 +139,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
     @Override
     public <T> IResultSet<T> find(SQL sql, IResultSetHandler<T> handler) throws Exception {
         IQueryOperator<T> queryOperator = new DefaultQueryOperator<>(sql.toString(), connectionHolder, handler);
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, sql.params(), queryOperator);
+        doOperator(Type.OPT.QUERY, sql.params(), queryOperator);
         //
         return new DefaultResultSet<>(queryOperator.getResultSet());
     }
@@ -158,7 +160,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         }
         //
         IQueryOperator<T> queryOperator = new DefaultQueryOperator<>(sqlStr, this.connectionHolder, handler);
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, sql.params(), queryOperator);
+        doOperator(Type.OPT.QUERY, sql.params(), queryOperator);
         //
         if (page != null) {
             return new DefaultResultSet<>(queryOperator.getResultSet(), page.page(), page.pageSize(), count);
@@ -260,7 +262,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         }
         //
         IQueryOperator<T> queryOperator = new DefaultQueryOperator<>(doForUpdateIfNeed(sqlStr, entity.forUpdate()), this.connectionHolder, new EntityResultSetHandler<>(entity.entityClass()));
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, where != null ? where.params() : null, queryOperator);
+        doOperator(Type.OPT.QUERY, where != null ? where.params() : null, queryOperator);
         //
         if (page != null) {
             return new DefaultResultSet<>(queryOperator.getResultSet(), page.page(), page.pageSize(), count);
@@ -285,7 +287,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         } else {
             queryOperator.addParameter(id);
         }
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, null, queryOperator);
+        doOperator(Type.OPT.QUERY, null, queryOperator);
         //
         return queryOperator.getResultSet().isEmpty() ? null : queryOperator.getResultSet().get(0);
     }
@@ -294,7 +296,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
     public <T> T findFirst(SQL sql, IResultSetHandler<T> handler) throws Exception {
         String sqlStr = dialect.buildPagedQuerySql(sql.toString(), 1, 1);
         IQueryOperator<T> queryOperator = new DefaultQueryOperator<>(sqlStr, this.connectionHolder, handler);
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, sql.params(), queryOperator);
+        doOperator(Type.OPT.QUERY, sql.params(), queryOperator);
         //
         return queryOperator.getResultSet().isEmpty() ? null : queryOperator.getResultSet().get(0);
     }
@@ -323,7 +325,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         sqlStr = dialect.buildPagedQuerySql(sqlStr, 1, 1);
         //
         IQueryOperator<T> queryOperator = new DefaultQueryOperator<>(doForUpdateIfNeed(sqlStr, entity.forUpdate()), this.connectionHolder, new EntityResultSetHandler<>(entity.entityClass()));
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, where != null ? where.params() : null, queryOperator);
+        doOperator(Type.OPT.QUERY, where != null ? where.params() : null, queryOperator);
         //
         return queryOperator.getResultSet().isEmpty() ? null : queryOperator.getResultSet().get(0);
     }
@@ -331,7 +333,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
     @Override
     public int executeForUpdate(SQL sql) throws Exception {
         IUpdateOperator updateOperator = new DefaultUpdateOperator(sql.toString(), this.getConnectionHolder());
-        doOperator(Type.OPT.UPDATE, DatabaseEvent.EVENT.UPDATE_AFTER, sql.params(), updateOperator);
+        doOperator(Type.OPT.UPDATE, sql.params(), updateOperator);
         //
         return updateOperator.getEffectCounts();
     }
@@ -350,7 +352,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
             updateOperator = new BatchUpdateOperator(this.getConnectionHolder());
         }
         sql.getSQLs().forEach(updateOperator::addBatchSQL);
-        doOperator(Type.OPT.BATCH_UPDATE, DatabaseEvent.EVENT.UPDATE_AFTER, null, updateOperator);
+        doOperator(Type.OPT.BATCH_UPDATE, null, updateOperator);
         //
         return updateOperator.getEffectCounts();
     }
@@ -374,7 +376,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         IUpdateOperator updateOperator = new DefaultUpdateOperator(sqlStr, this.connectionHolder);
         // 先获取并添加需要更新的字段值
         doGetEntityFieldAndValues(entityMeta, entity, filter, false).getValue().params().forEach(updateOperator::addParameter);
-        doOperator(Type.OPT.UPDATE, DatabaseEvent.EVENT.UPDATE_AFTER, entityPrimaryKeyValues.getValue(), updateOperator);
+        doOperator(Type.OPT.UPDATE, entityPrimaryKeyValues.getValue(), updateOperator);
         //
         if (updateOperator.getEffectCounts() > 0) {
             return entity;
@@ -399,7 +401,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
                 doGetPrimaryKeyFieldAndValues(entityMeta, entity, null).getValue().params().forEach(batchParameter::addParameter);
                 updateOperator.addBatchParameter(batchParameter);
             }
-            doOperator(Type.OPT.BATCH_UPDATE, DatabaseEvent.EVENT.UPDATE_AFTER, null, updateOperator);
+            doOperator(Type.OPT.BATCH_UPDATE, null, updateOperator);
         }
         return entities;
     }
@@ -454,7 +456,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
                 updateOperator.setAccessorConfig(new EntityAccessorConfig(entityMeta, connectionHolder, entity));
             }
         }
-        doOperator(Type.OPT.UPDATE, DatabaseEvent.EVENT.INSERT_AFTER, entityFieldAndValues.getValue(), updateOperator);
+        doOperator(Type.OPT.UPDATE, entityFieldAndValues.getValue(), updateOperator);
         //
         if (updateOperator.getEffectCounts() > 0) {
             return entity;
@@ -502,7 +504,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
             doGetEntityFieldAndValues(entityMeta, entity, filter, true).getValue().params().forEach(batchParameter::addParameter);
             updateOperator.addBatchParameter(batchParameter);
         }
-        doOperator(Type.OPT.BATCH_UPDATE, DatabaseEvent.EVENT.INSERT_AFTER, null, updateOperator);
+        doOperator(Type.OPT.BATCH_UPDATE, null, updateOperator);
         //
         return entities;
     }
@@ -543,7 +545,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
         PairObject<Fields, Params> entityPrimaryKeyValues = doGetPrimaryKeyFieldAndValues(entityMeta, id, null);
         String sqlStr = dialect.buildDeleteByPkSql(entityClass, tablePrefix, shardingable, entityPrimaryKeyValues.getKey());
         IUpdateOperator updateOperator = new DefaultUpdateOperator(sqlStr, this.connectionHolder);
-        doOperator(Type.OPT.UPDATE, DatabaseEvent.EVENT.REMOVE_AFTER, entityPrimaryKeyValues.getValue(), updateOperator);
+        doOperator(Type.OPT.UPDATE, entityPrimaryKeyValues.getValue(), updateOperator);
         //
         return updateOperator.getEffectCounts();
     }
@@ -559,7 +561,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
             doGetPrimaryKeyFieldAndValues(entityMeta, entity, null).getValue().params().forEach(batchParameter::addParameter);
             updateOperator.addBatchParameter(batchParameter);
         }
-        doOperator(Type.OPT.BATCH_UPDATE, DatabaseEvent.EVENT.REMOVE_AFTER, null, updateOperator);
+        doOperator(Type.OPT.BATCH_UPDATE, null, updateOperator);
         //
         return entities;
     }
@@ -587,7 +589,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
             doGetPrimaryKeyFieldAndValues(entityMeta, id, null).getValue().params().forEach(batchParameter::addParameter);
             updateOperator.addBatchParameter(batchParameter);
         }
-        doOperator(Type.OPT.BATCH_UPDATE, DatabaseEvent.EVENT.REMOVE_AFTER, null, updateOperator);
+        doOperator(Type.OPT.BATCH_UPDATE, null, updateOperator);
         //
         return updateOperator.getEffectCounts();
     }
@@ -618,7 +620,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
                 .set("table_name", dialect.buildTableName(tablePrefix, entityMeta, shardingable))
                 .set("where", where == null ? StringUtils.EMPTY : where.toSQL());
         IQueryOperator<Object[]> queryOperator = new DefaultQueryOperator<>(exp.getResult(), this.getConnectionHolder(), new ArrayResultSetHandler());
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, where != null ? where.params() : null, queryOperator);
+        doOperator(Type.OPT.QUERY, where != null ? where.params() : null, queryOperator);
         //
         return BlurObject.bind(((Object[]) queryOperator.getResultSet().get(0)[0])[1]).toLongValue();
     }
@@ -627,7 +629,7 @@ public class DefaultDatabaseSession extends AbstractSession<IDatabaseConnectionH
     public long count(SQL sql) throws Exception {
         String sqlStr = dialect.buildCountSQL(sql.toString());
         IQueryOperator<Object[]> queryOperator = new DefaultQueryOperator<>(sqlStr, this.getConnectionHolder(), new ArrayResultSetHandler());
-        doOperator(Type.OPT.QUERY, DatabaseEvent.EVENT.QUERY_AFTER, sql.params(), queryOperator);
+        doOperator(Type.OPT.QUERY, sql.params(), queryOperator);
         //
         return BlurObject.bind(((Object[]) queryOperator.getResultSet().get(0)[0])[1]).toLongValue();
     }

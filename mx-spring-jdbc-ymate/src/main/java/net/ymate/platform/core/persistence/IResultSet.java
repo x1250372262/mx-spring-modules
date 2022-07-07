@@ -15,8 +15,6 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
-
 import java.io.Serializable;
 import java.util.List;
 
@@ -26,7 +24,6 @@ import java.util.List;
  * @param <T> 元素类型
  * @author 刘镇 (suninformation@163.com) on 2011-9-24 下午08:32:02
  */
-@Ignored
 public interface IResultSet<T> extends Serializable {
 
     /**

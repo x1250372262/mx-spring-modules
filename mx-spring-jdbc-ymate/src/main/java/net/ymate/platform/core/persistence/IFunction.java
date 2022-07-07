@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 函数接口
  *
  * @author 刘镇 (suninformation@163.com) on 17/6/22 上午2:14
  */
-@Ignored
 public interface IFunction {
 
     /**

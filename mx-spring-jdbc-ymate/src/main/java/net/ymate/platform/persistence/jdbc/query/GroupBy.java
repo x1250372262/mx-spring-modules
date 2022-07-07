@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IFunction;
@@ -41,7 +43,7 @@ public final class GroupBy extends Query<GroupBy> {
     private boolean rollup;
 
     public static GroupBy create() {
-        return create(JDBC.get());
+        return create(Jdbc.jdbc);
     }
 
     public static GroupBy create(Cond having) {
@@ -79,7 +81,7 @@ public final class GroupBy extends Query<GroupBy> {
     //
 
     public static GroupBy create(IDatabase owner) {
-        return new GroupBy(owner, owner.getConfig().getDefaultDataSourceName());
+        return new GroupBy(owner, Jdbc.jdbcProperties.getDsDefaultName());
     }
 
     public static GroupBy create(IDatabase owner, String dataSourceName) {

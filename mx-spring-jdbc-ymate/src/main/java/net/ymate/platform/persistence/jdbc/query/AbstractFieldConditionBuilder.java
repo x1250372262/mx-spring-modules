@@ -15,8 +15,8 @@
   */
  package net.ymate.platform.persistence.jdbc.query;
 
+ import com.mx.jdbc.ymate.Jdbc;
  import net.ymate.platform.persistence.jdbc.IDatabase;
- import net.ymate.platform.persistence.jdbc.JDBC;
  import org.apache.commons.lang3.StringUtils;
 
  /**
@@ -25,25 +25,20 @@
   */
  public abstract class AbstractFieldConditionBuilder {
 
-     protected final IDatabase owner;
-
      protected final String dataSourceName;
 
      protected final String prefix;
 
+
      public AbstractFieldConditionBuilder(IDatabase owner, String dataSourceName, String prefix) {
-         if (owner == null) {
-             owner = JDBC.get();
-         }
          if (StringUtils.isBlank(dataSourceName)) {
-             dataSourceName = owner.getConfig().getDefaultDataSourceName();
+             dataSourceName = Jdbc.jdbcProperties.getDsDefaultName();
          }
-         this.owner = owner;
          this.dataSourceName = dataSourceName;
          this.prefix = prefix;
      }
 
      protected FieldCondition createFieldCondition(String fieldName) {
-         return new FieldCondition(owner, dataSourceName, prefix, fieldName);
+         return new FieldCondition(Jdbc.jdbc, dataSourceName, prefix, fieldName);
      }
  }

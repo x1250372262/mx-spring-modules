@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.dialect;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IShardingRule;
 import net.ymate.platform.core.persistence.IShardingable;
@@ -32,7 +31,6 @@ import java.util.Map;
  *
  * @author 刘镇 (suninformation@163.com) on 2011-8-30 下午01:02:44
  */
-@Ignored
 public interface IDialect {
 
     /**

@@ -43,6 +43,10 @@
             <groupId>com.github.jsqlparser</groupId>
             <artifactId>jsqlparser</artifactId>
         </dependency>
+        <dependency>
+            <groupId>net.ymate.platform</groupId>
+            <artifactId>ymate-platform-commons</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

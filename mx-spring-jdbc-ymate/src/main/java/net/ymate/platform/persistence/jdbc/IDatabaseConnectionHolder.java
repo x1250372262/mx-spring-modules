@@ -15,19 +15,15 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.core.persistence.IConnectionHolder;
 import net.ymate.platform.persistence.jdbc.dialect.IDialect;
-
-import java.sql.Connection;
 
 /**
  * 数据库Connection对象持有者接口，用于记录Connection原始的状态及与数据源对应关系
  *
  * @author 刘镇 (suninformation@163.com) on 2012-12-29 上午12:30:49
  */
-@Ignored
-public interface IDatabaseConnectionHolder extends IConnectionHolder<IDatabase, Connection, IDatabaseDataSourceConfig> {
+public interface IDatabaseConnectionHolder extends IConnectionHolder {
 
     /**
      * 获取数据库方言

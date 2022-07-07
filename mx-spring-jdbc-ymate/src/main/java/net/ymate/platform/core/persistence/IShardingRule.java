@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 数据分片(表)规则计算接口
  *
  * @author 刘镇 (suninformation@163.com) on 16/7/3 下午11:04
  */
-@Ignored
 public interface IShardingRule {
 
     /**

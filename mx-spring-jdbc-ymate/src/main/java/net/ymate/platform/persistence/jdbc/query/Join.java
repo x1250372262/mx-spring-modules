@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.core.persistence.Params;
 import net.ymate.platform.persistence.jdbc.IDatabase;
 import net.ymate.platform.persistence.jdbc.JDBC;
@@ -64,6 +66,11 @@ public final class Join extends Query<Join> {
 
     private final Cond on;
 
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
+
     public static Join inner(String from) {
         return inner((String) null, from, true);
     }
@@ -77,8 +84,7 @@ public final class Join extends Query<Join> {
     }
 
     public static Join inner(String prefix, String from, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Join(owner, owner.getConfig().getDefaultDataSourceName(), Type.INNER.getName(), prefix, from, safePrefix);
+        return new Join(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), Type.INNER.getName(), prefix, from, safePrefix);
     }
 
     public static Join left(String from) {
@@ -94,8 +100,7 @@ public final class Join extends Query<Join> {
     }
 
     public static Join left(String prefix, String from, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Join(owner, owner.getConfig().getDefaultDataSourceName(), Type.LEFT.getName(), prefix, from, safePrefix);
+        return new Join(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), Type.LEFT.getName(), prefix, from, safePrefix);
     }
 
     public static Join right(String from) {
@@ -111,8 +116,7 @@ public final class Join extends Query<Join> {
     }
 
     public static Join right(String prefix, String from, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Join(owner, owner.getConfig().getDefaultDataSourceName(), Type.RIGHT.getName(), prefix, from, safePrefix);
+        return new Join(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), Type.RIGHT.getName(), prefix, from, safePrefix);
     }
 
     //

@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.Params;
@@ -51,9 +53,13 @@ public final class Insert extends Query<Insert> {
 
     private final boolean safePrefix;
 
+
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
     public static Insert create(String prefix, Class<? extends IEntity> entityClass) {
-        IDatabase owner = JDBC.get();
-        return new Insert(owner, owner.getConfig().getDefaultDataSourceName(), prefix, entityClass);
+        return new Insert(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), prefix, entityClass);
     }
 
     public static Insert create(IEntity<?> entity) {
@@ -69,8 +75,7 @@ public final class Insert extends Query<Insert> {
     }
 
     public static Insert create(String tableName, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Insert(owner, owner.getConfig().getDefaultDataSourceName(), null, tableName, safePrefix);
+        return new Insert(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), null, tableName, safePrefix);
     }
 
     public static Insert create(IDatabase owner, String dataSourceName, String prefix, Class<? extends IEntity> entityClass) {

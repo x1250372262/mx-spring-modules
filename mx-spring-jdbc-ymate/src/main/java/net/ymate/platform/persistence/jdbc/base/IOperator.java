@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
 
 import java.util.List;
@@ -25,7 +24,6 @@ import java.util.List;
  *
  * @author 刘镇 (suninformation@163.com) on 2011-9-22 下午03:46:12
  */
-@Ignored
 public interface IOperator {
 
     /**

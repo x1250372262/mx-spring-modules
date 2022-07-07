@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 import java.util.Map;
 
@@ -23,7 +22,6 @@ import java.util.Map;
  * @author 刘镇 (suninformation@163.com) on 2019-08-15 03:52
  * @since 2.1.0
  */
-@Ignored
 public interface IDataSourceConfigurable {
 
     /**

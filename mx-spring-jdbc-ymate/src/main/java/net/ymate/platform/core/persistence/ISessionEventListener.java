@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 会话事件监听器接口
  *
  * @author 刘镇 (suninformation@163.com) on 2011-9-27 下午03:46:08
  */
-@Ignored
 public interface ISessionEventListener {
 
     /**

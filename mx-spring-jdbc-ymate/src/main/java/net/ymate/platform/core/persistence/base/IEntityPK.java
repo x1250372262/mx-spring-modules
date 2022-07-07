@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.core.persistence.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 import java.io.Serializable;
 
@@ -24,6 +23,5 @@ import java.io.Serializable;
  *
  * @author 刘镇 (suninformation@163.com) on 2011-10-19 下午10:16:10
  */
-@Ignored
 public interface IEntityPK extends Serializable {
 }

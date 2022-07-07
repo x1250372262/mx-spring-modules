@@ -15,6 +15,9 @@
   */
  package net.ymate.platform.persistence.jdbc.query;
 
+ import cn.hutool.extra.spring.SpringUtil;
+ import com.mx.jdbc.ymate.Jdbc;
+ import com.mx.jdbc.ymate.config.JdbcProperties;
  import net.ymate.platform.core.persistence.Fields;
  import net.ymate.platform.core.persistence.IFunction;
  import net.ymate.platform.core.persistence.Params;
@@ -33,14 +36,17 @@
 
      private final String fieldName;
 
+     private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+     private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
+
      public static FieldCondition create(String fieldName) {
-         IDatabase database = JDBC.get();
-         return new FieldCondition(database, database.getConfig().getDefaultDataSourceName(), fieldName);
+         return new FieldCondition(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), fieldName);
      }
 
      public static FieldCondition create(String prefix, String fieldName) {
-         IDatabase database = JDBC.get();
-         return new FieldCondition(database, database.getConfig().getDefaultDataSourceName(), prefix, fieldName);
+         return new FieldCondition(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), prefix, fieldName);
      }
 
      public static FieldCondition create(Query<?> query, String fieldName) {

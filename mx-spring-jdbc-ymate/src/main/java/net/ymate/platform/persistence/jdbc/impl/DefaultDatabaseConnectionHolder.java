@@ -15,10 +15,9 @@
  */
 package net.ymate.platform.persistence.jdbc.impl;
 
-import net.ymate.platform.persistence.jdbc.IDatabase;
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
 import net.ymate.platform.persistence.jdbc.IDatabaseDataSourceAdapter;
-import net.ymate.platform.persistence.jdbc.IDatabaseDataSourceConfig;
 import net.ymate.platform.persistence.jdbc.dialect.IDialect;
 
 import java.sql.Connection;
@@ -43,12 +42,7 @@ public class DefaultDatabaseConnectionHolder implements IDatabaseConnectionHolde
     }
 
     @Override
-    public IDatabase getOwner() {
-        return dataSourceAdapter.getOwner();
-    }
-
-    @Override
-    public IDatabaseDataSourceConfig getDataSourceConfig() {
+    public DataSourceConfig getDataSourceConfig() {
         return dataSourceAdapter.getDataSourceConfig();
     }
 

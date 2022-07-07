@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IFunction;
@@ -46,17 +48,22 @@ public final class Where extends QueryHandleAdapter<Where> {
     private final OrderBy orderBy;
 
     private final Slot slot = new Slot();
+    
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+    
 
     public static Where create() {
-        return create(JDBC.get());
+        return create(I_DATABASE);
     }
 
     public static Where create(String whereCond) {
-        return new Where(JDBC.get(), whereCond);
+        return new Where(I_DATABASE, whereCond);
     }
 
     public static Where create(IDatabase owner) {
-        return new Where(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Where(owner, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Where create(IDatabase owner, String whereCond) {

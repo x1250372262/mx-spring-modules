@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.core.persistence;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 数据源路由接口, 用于数据分库操作
  *
  * @author 刘镇 (suninformation@163.com) on 16/7/3 下午10:06
  */
-@Ignored
 public interface IDataSourceRouter {
 
     /**

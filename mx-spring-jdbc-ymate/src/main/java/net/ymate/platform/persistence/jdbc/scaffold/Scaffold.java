@@ -18,12 +18,8 @@ package net.ymate.platform.persistence.jdbc.scaffold;
 import net.ymate.platform.commons.lang.PairObject;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.commons.util.RuntimeUtils;
-import net.ymate.platform.core.IApplication;
-import net.ymate.platform.core.configuration.IConfigReader;
-import net.ymate.platform.core.configuration.impl.MapSafeConfigReader;
 import net.ymate.platform.core.persistence.base.Type;
 import net.ymate.platform.persistence.jdbc.IDatabase;
-import net.ymate.platform.persistence.jdbc.IDatabaseConfig;
 import net.ymate.platform.persistence.jdbc.base.impl.ArrayResultSetHandler;
 import net.ymate.platform.persistence.jdbc.query.SQL;
 import net.ymate.platform.persistence.jdbc.query.Select;
@@ -47,36 +43,6 @@ public final class Scaffold {
         return new Builder();
     }
 
-    public static Builder builder(IApplication owner) {
-        return builder(owner, true);
-    }
-
-    public static Builder builder(IApplication owner, boolean loadNamedFilter) {
-        return builder(MapSafeConfigReader.bind(owner.getParams()), loadNamedFilter);
-    }
-
-    public static Builder builder(IConfigReader configReader) {
-        return builder(configReader, true);
-    }
-
-    public static Builder builder(IConfigReader configReader, boolean loadNamedFilter) {
-        return builder().useBaseEntity(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_USE_BASE_ENTITY))
-                .useClassSuffix(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_USE_CLASS_SUFFIX))
-                .classSuffix(configReader.getString(IDatabaseConfig.PARAMS_JDBC_CLASS_SUFFIX))
-                .useChainMode(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_USE_CHAIN_MODE))
-                .useStateSupport(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_USE_STATE_SUPPORT))
-                .packageName(configReader.getString(IDatabaseConfig.PARAMS_JDBC_PACKAGE_NAME, "packages"))
-                .outputPath(configReader.getString(IDatabaseConfig.PARAMS_JDBC_OUTPUT_PATH, "${root}/src/main/java"))
-                .dbName(configReader.getString(IDatabaseConfig.PARAMS_JDBC_DB_NAME))
-                .dbUserName(configReader.getString(IDatabaseConfig.PARAMS_JDBC_DB_USERNAME))
-                .useRemovePrefix(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_REMOVE_TABLE_PREFIX))
-                .addTablePrefixes(configReader.getList(IDatabaseConfig.PARAMS_JDBC_TABLE_PREFIX))
-                .addExcludedTableNames(configReader.getList(IDatabaseConfig.PARAMS_JDBC_TABLE_EXCLUDE_LIST))
-                .addTableNames(configReader.getList(IDatabaseConfig.PARAMS_JDBC_TABLE_LIST))
-                .addReadonlyColumns(configReader.getList(IDatabaseConfig.PARAMS_JDBC_READONLY_FIELD_LIST))
-                .namedFilter(loadNamedFilter ? configReader.getClassImpl(IDatabaseConfig.PARAMS_JDBC_NAMED_FILTER_CLASS, INamedFilter.class) : null)
-                .keepCase(configReader.getBoolean(IDatabaseConfig.PARAMS_JDBC_KEEP_CASE));
-    }
 
     /**
      * 数据库名称
@@ -240,7 +206,7 @@ public final class Scaffold {
     }
 
     public List<TableInfo> getTables(IDatabase owner, boolean view) throws Exception {
-        return getTables(owner, owner.getConfig().getDefaultDataSourceName(), view);
+        return getTables(owner, owner.getDefaultDataSourceConfig().getName(), view);
     }
 
     public List<TableInfo> getTables(IDatabase owner, String dataSourceName, boolean view) throws Exception {

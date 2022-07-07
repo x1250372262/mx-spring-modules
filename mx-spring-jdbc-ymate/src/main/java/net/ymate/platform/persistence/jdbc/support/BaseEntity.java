@@ -15,6 +15,7 @@
  */
 package net.ymate.platform.persistence.jdbc.support;
 
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.commons.util.ClassUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IResultSet;
@@ -22,7 +23,10 @@ import net.ymate.platform.core.persistence.IShardingable;
 import net.ymate.platform.core.persistence.Page;
 import net.ymate.platform.core.persistence.base.EntityMeta;
 import net.ymate.platform.core.persistence.base.IEntity;
-import net.ymate.platform.persistence.jdbc.*;
+import net.ymate.platform.persistence.jdbc.IDBLocker;
+import net.ymate.platform.persistence.jdbc.IDatabase;
+import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
+import net.ymate.platform.persistence.jdbc.IDatabaseSession;
 import net.ymate.platform.persistence.jdbc.base.impl.BeanResultSetHandler;
 import net.ymate.platform.persistence.jdbc.impl.DefaultDatabaseSession;
 import net.ymate.platform.persistence.jdbc.query.*;
@@ -140,7 +144,7 @@ public abstract class BaseEntity<Entity extends IEntity, PK extends Serializable
 
     protected IDatabase doGetSafeOwner() {
         if (dbOwner == null) {
-            return JDBC.get();
+            return Jdbc.jdbc;
         }
         return dbOwner;
     }
@@ -822,14 +826,6 @@ public abstract class BaseEntity<Entity extends IEntity, PK extends Serializable
         return (Entity) this;
     }
 
-    public EntityStateWrapper<Entity> stateWrapper() throws Exception {
-        return stateWrapper(true);
-    }
-
-    @SuppressWarnings("unchecked")
-    public EntityStateWrapper<Entity> stateWrapper(boolean ignoreNull) throws Exception {
-        return EntityStateWrapper.bind(dbOwner, (Entity) this, ignoreNull);
-    }
 
     @Override
     public boolean equals(Object o) {

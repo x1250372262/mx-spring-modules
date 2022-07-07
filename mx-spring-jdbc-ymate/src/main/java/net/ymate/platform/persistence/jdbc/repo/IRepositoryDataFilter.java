@@ -15,12 +15,10 @@
  */
 package net.ymate.platform.persistence.jdbc.repo;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * @author 刘镇 (suninformation@163.com) on 2017/12/11 上午2:14
  */
-@Ignored
 public interface IRepositoryDataFilter {
 
     /**

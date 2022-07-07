@@ -15,14 +15,12 @@
  */
 package net.ymate.platform.persistence.jdbc;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 /**
  * 数据表/记录锁
  *
  * @author 刘镇 (suninformation@163.com) on 16/1/5 下午1:08
  */
-@Ignored
 public interface IDBLocker {
 
     IDBLocker DEFAULT = () -> " FOR UPDATE";

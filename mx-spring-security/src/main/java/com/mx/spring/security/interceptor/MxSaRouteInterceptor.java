@@ -15,6 +15,7 @@ import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.annotation.NoLogin;
 import com.mx.spring.security.base.code.SecurityCode;
 import com.mx.spring.security.base.model.SecurityUser;
+import com.mx.spring.security.handler.Handler;
 import com.mx.spring.security.mapper.ISecurityUserMapper;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -30,7 +31,17 @@ public class MxSaRouteInterceptor implements HandlerInterceptor {
 
     private final SaUtil saUtil = SpringUtil.getBean(SaUtil.class);
 
-    public SaRouteFunction function = (req, res, handler) -> StpUtil.checkLogin();
+    public SaRouteFunction function = (req, res, handler) -> {
+        StpUtil.checkLogin();
+        SecurityUser securityUser = iSecurityUserMapper.selectById(saUtil.loginId());
+        if (securityUser == null) {
+            throw new NotLoginException(Code.NOT_LOGIN.code(), null, null);
+        }
+        if (Objects.equals(Constants.BOOL_TRUE, securityUser.getDisableStatus())) {
+            throw new NotLoginException(SecurityCode.SECURITY_LOGIN_USER_DISABLE.msg(), null, null);
+        }
+        Handler.loginHandler().checkLoginCustom(securityUser);
+    };
 
     /**
      * 创建一个路由拦截器
@@ -65,13 +76,6 @@ public class MxSaRouteInterceptor implements HandlerInterceptor {
                 }
             }
             function.run(new SaRequestForServlet(request), new SaResponseForServlet(response), handler);
-            SecurityUser securityUser = iSecurityUserMapper.selectById(saUtil.loginId());
-            if (securityUser == null) {
-                throw new NotLoginException(Code.NOT_LOGIN.code(), null, null);
-            }
-            if (Objects.equals(Constants.BOOL_TRUE, securityUser.getDisableStatus())) {
-                throw new NotLoginException(SecurityCode.SECURITY_LOGIN_USER_DISABLE.msg(), null, null);
-            }
         } catch (StopMatchException e) {
             // 停止匹配，进入Controller
         } catch (BackResultException e) {

@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.Params;
@@ -43,14 +45,16 @@ public final class Update extends Query<Update> {
 
     private Where where;
 
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
     public static Update create() {
-        IDatabase owner = JDBC.get();
-        return new Update(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Update(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Update create(String prefix, Class<? extends IEntity> entityClass, String alias) {
-        IDatabase owner = JDBC.get();
-        return new Update(owner, owner.getConfig().getDefaultDataSourceName()).table(prefix, entityClass, alias);
+        return new Update(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName()).table(prefix, entityClass, alias);
     }
 
     public static Update create(String prefix, Class<? extends IEntity> entityClass) {
@@ -66,8 +70,7 @@ public final class Update extends Query<Update> {
     }
 
     public static Update create(String prefix, String tableName, String alias, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Update(owner, owner.getConfig().getDefaultDataSourceName(), prefix, tableName, alias, safePrefix);
+        return new Update(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), prefix, tableName, alias, safePrefix);
     }
 
     public static Update create(String tableName, String alias) {
@@ -87,7 +90,7 @@ public final class Update extends Query<Update> {
     }
 
     public static Update create(IDatabase owner) {
-        return new Update(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Update(owner, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Update create(IDatabase owner, String dataSourceName) {

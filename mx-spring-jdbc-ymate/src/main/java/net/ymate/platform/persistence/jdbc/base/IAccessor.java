@@ -15,7 +15,6 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
-import net.ymate.platform.core.beans.annotation.Ignored;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -27,7 +26,6 @@ import java.sql.Statement;
  *
  * @author 刘镇 (suninformation@163.com) on 2011-8-30 上午09:47:06
  */
-@Ignored
 public interface IAccessor {
 
     /**

@@ -15,6 +15,7 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.IResultSet;
 import net.ymate.platform.core.persistence.Page;
@@ -40,7 +41,7 @@ public final class SQL {
     private final Params params;
 
     public static SQL create(String sql) {
-        return new SQL(JDBC.get(), sql);
+        return new SQL(Jdbc.jdbc, sql);
     }
 
     public static SQL create(IDatabase owner, String sql) {
@@ -64,7 +65,7 @@ public final class SQL {
     }
 
     public static SQL create(String expressionSqlStr, Map<String, Object> params) {
-        return create(JDBC.get(), expressionSqlStr, params);
+        return create(Jdbc.jdbc, expressionSqlStr, params);
     }
 
     public static SQL create(IDatabase owner, String expressionSqlStr, Map<String, Object> params) {

@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.jdbc.ymate.Jdbc;
 import net.ymate.platform.core.persistence.Params;
 import net.ymate.platform.persistence.jdbc.IDatabase;
 import net.ymate.platform.persistence.jdbc.JDBC;
@@ -38,8 +40,11 @@ public final class BatchSQL {
 
     private final List<String> sqls = new ArrayList<>();
 
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+
     public static BatchSQL create(String batchSql) {
-        return new BatchSQL(JDBC.get(), batchSql);
+        return new BatchSQL(I_DATABASE, batchSql);
     }
 
     public static BatchSQL create(IDatabase owner, String batchSql) {
@@ -47,7 +52,7 @@ public final class BatchSQL {
     }
 
     public static BatchSQL create() {
-        return new BatchSQL(JDBC.get(), null);
+        return new BatchSQL(I_DATABASE, null);
     }
 
     public static BatchSQL create(IDatabase owner) {

@@ -15,6 +15,8 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.*;
 import net.ymate.platform.core.persistence.base.EntityMeta;
@@ -54,8 +56,12 @@ public final class Select extends Query<Select> {
 
     private Page page;
 
+    private static final IDatabase I_DATABASE = Jdbc.jdbc;
+
+    private static final JdbcProperties JDBC_PROPERTIES = Jdbc.jdbcProperties;
+
     public static Select create() {
-        return new Select(JDBC.get(), JDBC.get().getConfig().getDefaultDataSourceName());
+        return new Select(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Select create(Class<? extends IEntity> entityClass) {
@@ -71,13 +77,11 @@ public final class Select extends Query<Select> {
     }
 
     public static Select create(String prefix, Class<? extends IEntity> entityClass, String alias) {
-        IDatabase owner = JDBC.get();
-        return new Select(owner, owner.getConfig().getDefaultDataSourceName()).from(prefix, entityClass, alias);
+        return new Select(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName()).from(prefix, entityClass, alias);
     }
 
     public static Select create(String prefix, String from, String alias) {
-        IDatabase owner = JDBC.get();
-        return new Select(owner, owner.getConfig().getDefaultDataSourceName(), prefix, from, alias, true);
+        return new Select(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), prefix, from, alias, true);
     }
 
     public static Select create(String from, String alias) {
@@ -85,8 +89,7 @@ public final class Select extends Query<Select> {
     }
 
     public static Select create(String from, String alias, boolean safePrefix) {
-        IDatabase owner = JDBC.get();
-        return new Select(owner, owner.getConfig().getDefaultDataSourceName(), null, from, alias, safePrefix);
+        return new Select(I_DATABASE, JDBC_PROPERTIES.getDsDefaultName(), null, from, alias, safePrefix);
     }
 
     public static Select create(String from) {
@@ -104,7 +107,7 @@ public final class Select extends Query<Select> {
     }
 
     public static Select create(IDatabase owner) {
-        return new Select(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Select(owner, JDBC_PROPERTIES.getDsDefaultName());
     }
 
     public static Select create(IDatabase owner, String dataSourceName) {

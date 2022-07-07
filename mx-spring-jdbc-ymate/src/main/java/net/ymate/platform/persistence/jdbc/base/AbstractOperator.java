@@ -15,10 +15,10 @@
  */
 package net.ymate.platform.persistence.jdbc.base;
 
+import com.mx.jdbc.ymate.config.DataSourceConfig;
 import net.ymate.platform.commons.util.ExpressionUtils;
 import net.ymate.platform.core.persistence.base.Type;
 import net.ymate.platform.persistence.jdbc.IDatabaseConnectionHolder;
-import net.ymate.platform.persistence.jdbc.IDatabaseDataSourceConfig;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.commons.logging.Log;
@@ -80,7 +80,7 @@ public abstract class AbstractOperator implements IOperator {
                 this.expenseTime = time.getTime();
                 //
                 if (LOG.isInfoEnabled()) {
-                    IDatabaseDataSourceConfig dataSourceConfig = this.connectionHolder.getDataSourceConfig();
+                    DataSourceConfig dataSourceConfig = this.connectionHolder.getDataSourceConfig();
                     if (dataSourceConfig.isShowSql()) {
                         String logStr = ExpressionUtils.bind("[${sql}]${param}[${count}][${time}]")
                                 .set("sql", StringUtils.defaultIfBlank(this.sql, "@NULL"))
@@ -100,7 +100,7 @@ public abstract class AbstractOperator implements IOperator {
         }
     }
 
-    protected void doAppendStackTraces(IDatabaseDataSourceConfig dataSourceConfig, StringBuilder stackBuilder) {
+    protected void doAppendStackTraces(DataSourceConfig dataSourceConfig, StringBuilder stackBuilder) {
         String[] tracePackages = StringUtils.split(dataSourceConfig.getStackTracePackages(), "|");
         StackTraceElement[] stacks = new Throwable().getStackTrace();
         if (stacks != null && stacks.length > 0) {

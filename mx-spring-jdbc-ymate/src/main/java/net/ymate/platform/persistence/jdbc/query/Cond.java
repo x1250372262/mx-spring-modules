@@ -15,6 +15,9 @@
  */
 package net.ymate.platform.persistence.jdbc.query;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.mx.jdbc.ymate.Jdbc;
+import com.mx.jdbc.ymate.config.JdbcProperties;
 import net.ymate.platform.core.persistence.Fields;
 import net.ymate.platform.core.persistence.IFunction;
 import net.ymate.platform.core.persistence.Params;
@@ -112,12 +115,13 @@ public final class Cond extends Query<Cond> {
      */
     private final Params params = Params.create();
 
+
     public static Cond create() {
-        return create(JDBC.get());
+        return create(Jdbc.jdbc);
     }
 
     public static Cond create(IDatabase owner) {
-        return new Cond(owner, owner.getConfig().getDefaultDataSourceName());
+        return new Cond(owner, Jdbc.jdbcProperties.getDsDefaultName());
     }
 
     public static Cond create(IDatabase owner, String dataSourceName) {
