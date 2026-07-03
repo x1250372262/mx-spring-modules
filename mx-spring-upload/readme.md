@@ -16,8 +16,9 @@
 ## 依赖
 
 ```xml
+
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-upload</artifactId>
     <version>1.0.0</version>
 </dependency>

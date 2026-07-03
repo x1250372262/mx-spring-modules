@@ -47,10 +47,11 @@ mx:
 ### 1. 在 pom.xml 中引入插件
 
 ```xml
+
 <build>
     <plugins>
         <plugin>
-            <groupId>com.mx.modules</groupId>
+            <groupId>com.mx.srping</groupId>
             <artifactId>mx-spring-maven-plugin</artifactId>
             <version>1.0.0</version>
         </plugin>

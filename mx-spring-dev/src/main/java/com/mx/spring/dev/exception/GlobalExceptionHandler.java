@@ -14,6 +14,7 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.lang.reflect.Field;
@@ -87,7 +89,7 @@ public class GlobalExceptionHandler {
     public MxResult handleRuntimeException(RuntimeException e) {
         // 优化：部分异常 getMessage() 为 null，统一打印前缀避免日志出现孤立的 null
         log.error("系统发生运行时异常", e);
-        return MxResult.create(Code.SYSTEM_ERROR.code());
+        return MxResult.create(Code.SYSTEM_ERROR);
     }
 
     /**
@@ -107,7 +109,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MxException.class)
     public MxResult businessException(MxException e) {
         log.warn("业务异常: {}", e.getMessage());
-        return MxResult.create(e.getCode()).msg(e.getMessage());
+        return MxResult.create(Code.SYSTEM_ERROR);
     }
 
     /**
@@ -138,6 +140,21 @@ public class GlobalExceptionHandler {
     public MxResult handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         BindingResult bindingResult = e.getBindingResult();
         String message = getFirstValidErrorMessage(bindingResult);
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+    }
+
+    /**
+     * Spring 6.1+ @RequestParam / @PathVariable 方法参数校验异常 → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public MxResult handleHandlerMethodValidationException(HandlerMethodValidationException e) {
+        log.warn("参数校验失败: ", e);
+        String message = e.getAllValidationResults().stream()
+                .flatMap(r -> r.getResolvableErrors().stream())
+                .findFirst()
+                .map(MessageSourceResolvable::getDefaultMessage)
+                .orElse("参数校验失败");
         return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
     }
 

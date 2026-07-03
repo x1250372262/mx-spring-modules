@@ -20,26 +20,26 @@ public class MxResultSerializer extends JsonSerializer<MxResult> {
         gen.writeStartObject();
 
         gen.writeStringField("code", value.code());
+        gen.writeStringField("msg", value.msg());
 
-        // msg: skipNull=true 时跳过 null
-        if (value.msg() != null) {
-            gen.writeStringField("msg", value.msg());
-        } else if (!skipNull) {
-            gen.writeNullField("msg");
-        }
-
-        // attrs: 跳过 null 时 copy 一份 mapper 配置 NON_NULL，保证 entity 内 null 字段不输出
         Map<String, Object> attrs = value.attrs();
         if (attrs != null && !attrs.isEmpty()) {
-            gen.writeFieldName("attrs");
-            if (skipNull) {
-                mapper.copy()
-                        .setSerializationInclusion(JsonInclude.Include.NON_NULL)
-                        .writeValue(gen, attrs);
-            } else {
-                mapper.copy()
-                        .setSerializationInclusion(JsonInclude.Include.ALWAYS)
-                        .writeValue(gen, attrs);
+            ObjectMapper writeMapper = mapper.copy();
+            writeMapper.setSerializationInclusion(skipNull ? JsonInclude.Include.NON_NULL : JsonInclude.Include.ALWAYS);
+
+            // data 提到顶层
+            Object data = attrs.get("data");
+            if (data != null || !skipNull) {
+                gen.writeFieldName("data");
+                writeMapper.writeValue(gen, data);
+            }
+
+            // 其余字段仍放在 attrs 下
+            Map<String, Object> remainingAttrs = new java.util.LinkedHashMap<>(attrs);
+            remainingAttrs.remove("data");
+            if (!remainingAttrs.isEmpty()) {
+                gen.writeFieldName("attrs");
+                writeMapper.writeValue(gen, remainingAttrs);
             }
         }
 

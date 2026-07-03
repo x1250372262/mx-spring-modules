@@ -1,6 +1,7 @@
 package com.ceshi.app.controller;
 
 import com.ceshi.app.service.IProductService;
+import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageDTO;
 import com.mx.spring.security.base.annotation.NoLogin;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
  * @Time: 12:00.
  * @Description: 全局异常处理
  */
-@RestController
+@MxRestController
 @RequestMapping("/product")
 @NoLogin
 @RequiredArgsConstructor
@@ -24,20 +25,20 @@ public class ProductController {
     private final IProductService iProductService;
 
     @GetMapping("/list")
-    public MxResult list(@RequestParam(required = false) String productName, PageDTO pageDTO) {
+    public MxResult list(String productName, PageDTO pageDTO) {
         return iProductService.list(productName, pageDTO.toBean());
     }
 
     @PostMapping("/create")
     public MxResult create(@NotBlank(message = "名称不能为空")
-                           @RequestParam String name) {
+                           String name) {
         return iProductService.create(name);
     }
 
     @PostMapping("/update/{id}")
     public MxResult update(@PathVariable String id,
                            @NotBlank(message = "名称不能为空")
-                           @RequestParam String name) {
+                           String name) {
         return iProductService.update(id, name);
     }
 
@@ -49,7 +50,7 @@ public class ProductController {
 
     @PostMapping("/delete")
     public MxResult delete(@NotNull(message = "ids不能为空")
-                           @RequestParam("ids[]") String[] ids) {
+                           @RequestParam(value = "ids[]", required = false) String[] ids) {
         return iProductService.delete(ids);
     }
 

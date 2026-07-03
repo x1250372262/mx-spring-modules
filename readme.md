@@ -64,7 +64,7 @@ mvn clean install -DskipTests
 ```xml
 <!-- 核心模块（必须） -->
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-dev</artifactId>
     <version>1.0.0</version>
 </dependency>

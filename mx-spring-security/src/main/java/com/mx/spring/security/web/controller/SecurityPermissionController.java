@@ -1,10 +1,10 @@
 package com.mx.spring.security.web.controller;
 
+import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.web.service.ISecurityPermissionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 
 /**
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @Time: 11:00.
  * @Description:
  */
-@RestController
+@MxRestController
 @RequestMapping("/permission")
 @RequiredArgsConstructor
 public class SecurityPermissionController {

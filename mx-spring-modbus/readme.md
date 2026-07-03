@@ -13,8 +13,9 @@ Modbus TCP 从站模块，基于 digitalpetri Modbus，集成 Spring Boot 生命
 ## 依赖
 
 ```xml
+
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-modbus</artifactId>
     <version>1.0.0</version>
 </dependency>

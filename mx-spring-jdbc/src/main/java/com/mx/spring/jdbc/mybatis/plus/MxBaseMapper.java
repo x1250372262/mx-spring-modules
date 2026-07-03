@@ -58,7 +58,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
     /**
      * 查询所有
      */
-    default List<T> selectList(LambdaQueryWrapper<T> lambdaQueryWrapper,List<SFunction<T, ?>> columns) {
+    default List<T> selectList(LambdaQueryWrapper<T> lambdaQueryWrapper, List<SFunction<T, ?>> columns) {
         return this.selectList(lambdaQueryWrapper.select(columns));
     }
 
@@ -73,7 +73,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
     /**
      * 查询所有
      */
-    default Page<T> selectPage(Page<T> page, List<SFunction<T, ?>> columns) {
+    default Page<T> selectPage(List<SFunction<T, ?>> columns, Page<T> page) {
         return this.selectPage(page, lambdaQuery().select(columns));
     }
 
@@ -98,7 +98,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
     /**
      * 查询所有
      */
-    default Pages<T> selectPage(LambdaQueryWrapper<T> wrapper,  List<SFunction<T, ?>> columns,Page<T> page) {
+    default Pages<T> selectPage(LambdaQueryWrapper<T> wrapper, List<SFunction<T, ?>> columns, Page<T> page) {
         wrapper.select(columns);
         Page<T> obj = this.selectPage(page, wrapper);
         if (obj == null) {
@@ -111,7 +111,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
     /**
      * 查询所有
      */
-    default <V> Pages<V> selectVoPage(LambdaQueryWrapper<T> wrapper, Supplier<V> target, List<SFunction<T, ?>> columns,Page<T> page) {
+    default <V> Pages<V> selectVoPage(LambdaQueryWrapper<T> wrapper, Supplier<V> target, List<SFunction<T, ?>> columns, Page<T> page) {
         wrapper.select(columns);
         Page<T> obj = this.selectPage(page, wrapper);
         if (obj == null) {
@@ -173,7 +173,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
      * 更新指定字段（Lambda 方式）
      */
     default int update(T entity, List<SFunction<T, ?>> columns) {
-        return update(entity,pkField(),columns);
+        return update(entity, pkField(), columns);
     }
 
     /**

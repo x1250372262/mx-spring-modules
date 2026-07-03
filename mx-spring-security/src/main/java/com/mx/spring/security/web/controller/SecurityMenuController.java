@@ -1,6 +1,7 @@
 package com.mx.spring.security.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.security.base.dto.SecurityMenuDTO;
@@ -8,7 +9,9 @@ import com.mx.spring.security.web.service.ISecurityMenuService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import static com.mx.spring.security.base.constant.PermissionConstant.*;
 
@@ -19,10 +22,9 @@ import static com.mx.spring.security.base.constant.PermissionConstant.*;
  * @Time: 11:00.
  * @Description:
  */
-@RestController
+@MxRestController
 @RequestMapping("/menu")
 @RequiredArgsConstructor
-@Validated
 public class SecurityMenuController {
 
     private final ISecurityMenuService iMenuService;
@@ -77,7 +79,7 @@ public class SecurityMenuController {
     @SaCheckPermission(value = SECURITY_MENU_UPDATE)
     public MxResult update(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           @RequestParam String id,
+                           String id,
                            @Validated SecurityMenuDTO menuDTO) throws Exception {
         return iMenuService.update(id, menuDTO.toBean());
     }
@@ -93,7 +95,7 @@ public class SecurityMenuController {
     @SaCheckPermission(value = SECURITY_MENU_DETAIL)
     public MxResult detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           @RequestParam String id) throws Exception {
+                           String id) throws Exception {
         return iMenuService.detail(id);
     }
 
@@ -108,7 +110,7 @@ public class SecurityMenuController {
     @SaCheckPermission(value = SECURITY_MENU_DELETE)
     public MxResult delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           @RequestParam String id) throws Exception {
+                           String id) throws Exception {
         return iMenuService.delete(id);
     }
 

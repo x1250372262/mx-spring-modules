@@ -13,8 +13,9 @@ Excel 导入导出模块，基于 EasyExcel 和 Jxls 模板引擎。
 ## 依赖
 
 ```xml
+
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-excel</artifactId>
     <version>1.0.0</version>
 </dependency>

@@ -1,6 +1,7 @@
 package com.mx.spring.security.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.support.page.PageDTO;
@@ -18,7 +19,7 @@ import static com.mx.spring.security.base.constant.PermissionConstant.*;
  * @Time: 11:00.
  * @Description:
  */
-@RestController
+@MxRestController
 @RequestMapping("/log")
 @RequiredArgsConstructor
 public class SecurityOperationLogController {
@@ -38,10 +39,7 @@ public class SecurityOperationLogController {
      */
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_LOG_LIST)
-    public MxResult list(@RequestParam(required = false) String title,
-                         @RequestParam(required = false) Long startTime,
-                         @RequestParam(required = false) Long endTime,
-                         PageDTO pageDTO) throws Exception {
+    public MxResult list(String title, Long startTime, Long endTime, PageDTO pageDTO) throws Exception {
         return iLogService.list(title, startTime, endTime, pageDTO.toBean());
     }
 
@@ -70,7 +68,7 @@ public class SecurityOperationLogController {
     @SaCheckPermission(value = SECURITY_LOG_DELETE)
     public MxResult delete(@NotBlank(message = IDS_NOT_EMPTY_MSG)
                            @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
-                           @RequestParam("ids[]") String[] ids) throws Exception {
+                           @RequestParam(value = "ids[]", required = false) String[] ids) throws Exception {
         return iLogService.delete(ids);
     }
 }

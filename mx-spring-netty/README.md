@@ -15,8 +15,9 @@ Netty 网络通信模块，支持 TCP Server/Client 和 WebSocket。
 ## 依赖
 
 ```xml
+
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-netty</artifactId>
     <version>1.0.0</version>
 </dependency>

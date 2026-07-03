@@ -17,8 +17,9 @@ MQTT 客户端模块，基于 Eclipse Paho，支持多实例客户端管理和 S
 ## 依赖
 
 ```xml
+
 <dependency>
-    <groupId>com.mx.modules</groupId>
+    <groupId>com.mx.srping</groupId>
     <artifactId>mx-spring-mqtt</artifactId>
     <version>1.0.0</version>
 </dependency>
