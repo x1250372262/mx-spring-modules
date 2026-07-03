@@ -2,10 +2,12 @@ package com.mx.spring.netty.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.netty.INetty;
-import com.mx.spring.netty.config.NettyClientConfig;
-import com.mx.spring.netty.handler.HeartBeatServerHandler;
+import cn.hutool.core.thread.ThreadUtil;
+import cn.hutool.core.util.StrUtil;
+import com.mx.spring.netty.bean.ClientContext;
+import com.mx.spring.netty.bean.RemoteAddress;
+import com.mx.spring.netty.config.RuntimeClientConfig;
+import com.mx.spring.netty.connection.ReconnectManager;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -14,31 +16,45 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.timeout.IdleStateHandler;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
+
+import static com.mx.spring.netty.config.RuntimeClientConfig.CLIENT_CTX_KEY;
+import static com.mx.spring.netty.config.RuntimeClientConfig.REMOTE_ADDRESS_KEY;
 
 /**
  * @Author: mengxiang.
- * @create: 2022-04-22 15:27
- * @Description: netty服务类
+ * @Date 2026/06/26.
+ * @Time: 12:00.
+ * @description: netty客户端
  */
-@Component
-public class NettyClient implements INetty {
+@Slf4j
+public class NettyClient {
 
-    @Autowired
-    private NettyClientConfig config;
+    private final RuntimeClientConfig config;
 
-    private final EventLoopGroup WORK_GROUP = new NioEventLoopGroup();
+    private final EventLoopGroup workGroup = new NioEventLoopGroup();
+    private volatile Bootstrap clientBootstrap;
+    private List<RemoteAddress> remoteAddressesList;
+    private volatile boolean connected = false;
+    private volatile Channel currentChannel;
+    private final ReconnectManager reconnectManager;
+    @Getter
+    private boolean isReconnect = false;
 
+    public NettyClient(RuntimeClientConfig config) {
+        this.config = config;
+        this.reconnectManager = new ReconnectManager(config.getReconnect().getInterval(), config.getReconnect().getMaxAttempts());
+    }
 
     private List<RemoteAddress> getRemoteAddressList(List<String> remoteAddressStrList) {
+        if (CollUtil.isEmpty(remoteAddressStrList)) {
+            throw new IllegalArgumentException("请指定需要连接的服务地址（mx.netty.client.remoteAddress）");
+        }
         List<RemoteAddress> list = new ArrayList<>();
         for (String remoteAddressStr : remoteAddressStrList) {
             String[] remoteAddressArr = remoteAddressStr.split(":");
@@ -50,91 +66,107 @@ public class NettyClient implements INetty {
     }
 
 
-    public void run() throws Exception {
-        if (StringUtils.isBlank(config.getRemoteAddress())) {
-            throw new MxException("请指定需要连接的服务地址");
+    public synchronized void init() {
+        if (clientBootstrap != null) {
+            return;
         }
-        List<String> remoteAddressStrList = Arrays.asList(config.getRemoteAddress().split(","));
-        if (CollUtil.isEmpty(remoteAddressStrList)) {
-            throw new MxException("请指定需要连接的服务地址");
-        }
-        List<RemoteAddress> remoteAddressList = getRemoteAddressList(remoteAddressStrList);
-        if (CollUtil.isEmpty(remoteAddressList)) {
-            throw new MxException("请指定需要连接的服务地址");
-        }
-        if (StringUtils.isBlank(config.getHandlerClassName())) {
-            throw new MxException("请指定handler处理类");
-        }
-        List<Class<? extends ChannelInboundHandlerAdapter>> handlerAdapterList = getHandlerList(config.getHandlerClassName());
-        if (CollUtil.isEmpty(handlerAdapterList)) {
-            throw new MxException("请指定handler处理类");
-        }
-        Bootstrap bootstrap = new Bootstrap();
-        bootstrap.group(WORK_GROUP)
-                .channel(NioSocketChannel.class)
-                .option(ChannelOption.SO_BACKLOG, 100)
-                .handler(new ChannelInitializer<SocketChannel>() {
-                    @Override
-                    protected void initChannel(SocketChannel ch) throws Exception {
-                        ChannelPipeline channelPipeline = ch.pipeline();
-                        channelPipeline.addLast(new LoggingHandler(LogLevel.INFO));
-                        if (Objects.nonNull(config.getHeartBeatTime())) {
-                            channelPipeline.addLast(new IdleStateHandler(config.getHeartBeatTime(), 0, 0, TimeUnit.SECONDS));
-                        }
-                        if (StringUtils.isNotBlank(config.getDecoderClassName())) {
-                            channelPipeline.addLast(getDecoder(config.getDecoderClassName()));
-                        }
-                        for (Class<? extends ChannelInboundHandlerAdapter> clazz : handlerAdapterList) {
-                            channelPipeline.addLast(clazz.newInstance());
-                        }
-                        if (Objects.nonNull(config.getHeartBeatTime())) {
-                            channelPipeline.addLast(new HeartBeatServerHandler());
-                        }
-                    }
-                });
-        for (RemoteAddress remoteAddress : remoteAddressList) {
-            bootstrap.connect(remoteAddress.getHost(), remoteAddress.getPort()).sync();
-//            bootstrap.connect(remoteAddress.getHost(), remoteAddress.getPort()).addListener((ChannelFutureListener) future -> {
-//                if (!future.isSuccess()) {
-//                    MxLog.error("连接创建失败");
-//                }
-//            }).get();
-        }
-
+        String name = config.getName();
+        clientBootstrap = new Bootstrap();
+        clientBootstrap.group(workGroup).channel(NioSocketChannel.class);
+        config.getOptionConfig().clientOptionConfig(name, clientBootstrap);
+        clientBootstrap.handler(new ChannelInitializer<SocketChannel>() {
+            @Override
+            protected void initChannel(SocketChannel ch) {
+                ChannelPipeline channelPipeline = ch.pipeline();
+                channelPipeline.addLast(new LoggingHandler(LogLevel.INFO));
+                config.getHandlerConfig().clientHandlerConfig(name, channelPipeline);
+                if (config.getReaderIdleTime() != null && config.getWriterIdleTime() != null && config.getAllIdleTime() != null && config.getHeartHandler() != null) {
+                    channelPipeline.addLast(new IdleStateHandler(config.getReaderIdleTime(), config.getWriterIdleTime(), config.getAllIdleTime()));
+                    channelPipeline.addLast(config.getHeartHandler());
+                }
+            }
+        });
+        isReconnect = config.getReconnect().isEnabled();
+        log.info("Netty client init success: {}", name);
     }
 
-    public void stop() {
+    private synchronized void doConnect(RemoteAddress remoteAddress, Map<String, Object> extras) {
+        if (connected) {
+            log.warn("Netty Client 已连接，忽略重复连接");
+            return;
+        }
+        log.info(StrUtil.format("和ip:{},端口:{}服务进行连接", remoteAddress.getHost(), remoteAddress.getPort()));
+        ChannelFuture cf = clientBootstrap.connect(remoteAddress.getHost(), remoteAddress.getPort());
+        cf.addListener((ChannelFutureListener) future -> {
+            if (!future.isSuccess()) {
+                reconnect(remoteAddress, extras);
+            } else {
+                log.info("服务端连接成功...");
+                currentChannel = future.channel();
+                ClientContext clientContext = ClientContext.builder()
+                        .clientId(config.getName())
+                        .putExtras(extras)
+                        .putExtra(REMOTE_ADDRESS_KEY, remoteAddress)
+                        .build();
+                future.channel().attr(CLIENT_CTX_KEY).set(clientContext);
+                reconnectManager.reset();
+                connected = true;
+            }
+        });
+    }
+
+    public void reconnect(RemoteAddress remoteAddress, Map<String, Object> extras) {
+        if (reconnectManager.canReconnect()) {
+            log.warn("连接失败，尝试重连...");
+            reconnectManager.scheduleReconnect(workGroup.next(), () -> doConnect(remoteAddress, extras));
+        } else {
+            log.error("连接失败，且已达最大重试次数，停止重连");
+        }
+    }
+
+    public void connect(Map<String, Object> extras) {
+        if (CollUtil.isEmpty(remoteAddressesList)) {
+            remoteAddressesList = getRemoteAddressList(config.getRemoteAddressList());
+        }
+        //启动客户端去连接服务器端
+        for (RemoteAddress remoteAddress : remoteAddressesList) {
+            ThreadUtil.execAsync(() -> doConnect(remoteAddress, extras));
+        }
+    }
+
+    public void connect(RemoteAddress remoteAddress, Map<String, Object> extras) {
+        ThreadUtil.execAsync(() -> doConnect(remoteAddress, extras));
+    }
+
+    public void connect() {
+        if (CollUtil.isEmpty(remoteAddressesList)) {
+            remoteAddressesList = getRemoteAddressList(config.getRemoteAddressList());
+        }
+        //启动客户端去连接服务器端
+        for (RemoteAddress remoteAddress : remoteAddressesList) {
+            ThreadUtil.execAsync(() -> doConnect(remoteAddress, null));
+        }
+    }
+
+    public void connect(RemoteAddress remoteAddress) {
+        ThreadUtil.execAsync(() -> doConnect(remoteAddress, null));
+    }
+
+    public void disconnect() {
+        connected = false;
+        if (currentChannel != null) {
+            currentChannel.disconnect();
+            currentChannel.close();
+        }
+        log.info(StrUtil.format("NettyClient[{}]已断开连接", config.getName()));
+    }
+
+    public void destroy() {
         //优雅退出，释放线程池
-        WORK_GROUP.shutdownGracefully();
-    }
-
-
-    public class RemoteAddress {
-
-        public RemoteAddress(String host, int port) {
-            this.host = host;
-            this.port = port;
-        }
-
-        private String host;
-
-        private int port;
-
-        public String getHost() {
-            return host;
-        }
-
-        public void setHost(String host) {
-            this.host = host;
-        }
-
-        public int getPort() {
-            return port;
-        }
-
-        public void setPort(int port) {
-            this.port = port;
-        }
+        workGroup.shutdownGracefully();
+        clientBootstrap = null;
+        connected = false;
+        log.info("Netty Client 已停止");
     }
 
 }

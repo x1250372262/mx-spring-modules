@@ -1,36 +1,79 @@
-#mx:
-#  #安全模块配置
-#  security:
-#    #客户端名称 默认default
-#    client:
-#    #登录前后处理实现类
-#    login-handler-class:
-#    #用户操作前后处理实现类
-#    user-handler-class:
-#    #是否执行跨域
-#    cross: true
-#    #验证错误N次后锁定账户  默认不锁定  0不锁定
-#    error-count:
-#    #是否开启日志记录 默认false
-#    open_log: false
-#    # 登录拦截排除的路径用|分割
-#    exclude_path_patterns:
-#
-#sa-token:
-#  # token名称 (同时也是cookie名称)
-#  token-name: mxToken
-#  # token有效期，单位s 默认30天, -1代表永不过期
-#  timeout: 2592000
-#  # token临时有效期 (指定时间内无操作就视为token过期) 单位: 秒
-#  activity-timeout: -1
-#  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
-#  is-concurrent: true
-#  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
-#  is-share: true
-#  # token风格
-#  token-style: uuid
-#  # 是否输出操作日志
-#  is-log: false
-#  #打印banner
-#  is-print: false
-#
+mx:
+  # ---------- 数据库连接（必填）----------
+  datasource:
+    # JDBC 驱动类名
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址，注意指定 serverTimezone
+    url: jdbc:mysql://10.10.10.170:3306/sft_ras_prod?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+    # 数据库用户名
+    username: sft
+    # 数据库密码
+    password: aaaaaa123
+  # ---------- 实体生成（必填项已标注）----------
+  entity:
+    # 数据库名称（必填）
+    db-name: sft_ras_prod
+    # 实体类包名（必填），如 com.example.model
+    package-name: com.mx.spring.security.base.model2
+    # 主键生成策略（可选），默认 INPUT
+    # 可选值：AUTO / ASSIGN_ID / ASSIGN_UUID / INPUT / NONE
+    id-type: INPUT
+    # 表名前缀（可选），多个用 | 分隔，如 t_|sys_
+    # 生成实体类名时会自动去掉前缀，例如 t_user → User
+    table-prefix: sft_
+    # 要生成的表（可选），多个用 | 分隔，留空 = 全部表
+    table-list: sft_security_menu|sft_security_menu_role|sft_security_operation_log|sft_security_permission|sft_security_role|sft_security_role_permission|sft_security_user|sft_security_user_role
+    # 排除的表（可选），多个用 | 分隔
+    table-exclude-list:
+    # 默认 false，只生成实体类
+    generate-mapper: true
+
+  mapper:
+    # 映射器接口包名（必填），如 com.example.mapper
+    package-name: com.mx.spring.security.base.mapper2
+    # 可选，默认输出到 src/main/resources/mybatis/mapper/
+    xml-path: mybatis/mapper2/
+
+  security:
+    # 项目名称，默认default
+    project:
+    # 客户端名称，默认default
+    client:
+    # 设备类型，默认pc
+    device:
+    # 验证错误N次后锁定账户，0=不锁定
+    error-count: 0
+    # 是否开启日志记录，默认false
+    open-log: false
+    # 是否检查挂机锁定，默认false
+    check-lock: false
+    # 是否检查需不需要修改默认密码，默认false
+    check-default-password: false
+    # 登录拦截排除的路径，用|分割
+    exclude-path-patterns:
+    # 缓存类型 default/redis，默认default
+    cache-store: local
+    # 扫码登录配置
+    scan-login:
+      # 二维码有效期 单位秒，默认180s
+      qr-code-expire: 180
+      # 缓存存储类型 default/redis，默认default
+      cache-store: local
+      # 是否开启每天0点清理过期二维码，默认false
+      open-clear-expire: false
+
+sa-token:
+  # token 名称（同时也是 cookie 名称）
+  token-name: satoken
+  # token 有效期（单位：秒） 默认30天，-1 代表永久有效
+  timeout: 2592000
+  # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
+  active-timeout: -1
+  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
+  is-share: true
+  # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: false

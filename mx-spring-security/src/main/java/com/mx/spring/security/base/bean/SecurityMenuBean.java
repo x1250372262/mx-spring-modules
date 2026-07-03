@@ -1,5 +1,10 @@
 package com.mx.spring.security.base.bean;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -7,11 +12,19 @@ import java.io.Serializable;
  * @create: 2022-04-20 00:00
  * @Description: 菜单bean
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class SecurityMenuBean implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private String parentId;
 
     private String name;
+
+    private String i18nKey;
 
     private String icon;
 
@@ -23,65 +36,8 @@ public class SecurityMenuBean implements Serializable {
 
     private Integer type;
 
+    private Integer hideStatus;
 
-    public String getParentId() {
-        return parentId;
-    }
+    private String permission;
 
-    public void setParentId(String parentId) {
-        this.parentId = parentId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public void setIcon(String icon) {
-        this.icon = icon;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public Integer getSort() {
-        return sort;
-    }
-
-    public void setSort(Integer sort) {
-        this.sort = sort;
-    }
-
-    public Integer getType() {
-        return type;
-    }
-
-    public void setType(Integer type) {
-        this.type = type;
-    }
-
-    @Override
-    public String toString() {
-        return "SecurityMenuBean{" + "parentId='" + parentId + '\'' + ", name='" + name + '\'' + ", icon='" + icon + '\'' + ", path='" + path + '\'' + ", url='" + url + '\'' + ", sort=" + sort + ", type=" + type + '}';
-    }
 }

@@ -1,43 +1,49 @@
 package com.mx.spring.security.base.config;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
-import com.mx.spring.security.interceptor.MxSaRouteInterceptor;
+import com.mx.spring.dev.config.MxConfig;
+import com.mx.spring.dev.support.format.FormatRequestInterceptor;
+import com.mx.spring.dev.annotation.MxRequestMapping;
+import com.mx.spring.security.interceptor.SecurityUserInterceptor;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.*;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.core.type.classreading.MetadataReader;
+import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
-/**
- * @Author: mengxiang.
- * @create: 2021-09-05 07:01
- * @Description:
- */
 @Configuration
+@RequiredArgsConstructor
+@Slf4j
+@EnableConfigurationProperties({MxSecurityConfig.class, MxConfig.class})
 public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
 
-    @Autowired
-    private MxSecurityConfig mxSecurityConfig;
+    private final MxSecurityConfig mxSecurityConfig;
 
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/doc.html").addResourceLocations("classpath:/META-INF/resources/");
-        registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
-    }
+    private final SecurityUserInterceptor securityUserInterceptor;  // 构造器注入
+
+    private final FormatRequestInterceptor formatRequestInterceptor;
+
+    private final MxConfig mxConfig;
+
 
     private List<String> excludePathPatterns() {
         List<String> excludePathPatternList = ListUtil.toList("/mx/security/login/login",
                 "/mx/security/login/logout",
-                "/mx/upload/**",
-                "/doc.html",
-                "/swagger-resources/**",
-                "/v2/**",
-                "/favicon.ico",
-                "/swagger-ui.html/**",
-                "/error",
-                "/webjars/**");
+                "/mx/security/scan/login/**",
+                "/mx/upload/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();
         if (StringUtils.isNotBlank(excludePathPatterns)) {
             excludePathPatternList.addAll(Arrays.asList(excludePathPatterns.split("\\|")));
@@ -46,36 +52,45 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
     }
 
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new MxSaRouteInterceptor())
-                .addPathPatterns("/**")
-                .excludePathPatterns(excludePathPatterns());
-
-        // 注册注解拦截器，并排除不需要注解鉴权的接口地址
-    }
-
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        if (mxSecurityConfig.isCross()) {
-            //添加映射路径
-            registry.addMapping("/**");
+    public void configurePathMatch(@NonNull PathMatchConfigurer configurer) {
+        PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+        SimpleMetadataReaderFactory readerFactory = new SimpleMetadataReaderFactory();
+        String[] basePackages = mxConfig.getBasePackages();
+        for (String basePackage : basePackages) {
+            String pattern = "classpath*:" + basePackage.replace('.', '/') + "/**/package-info.class";
+            try {
+                Resource[] resources = resolver.getResources(pattern);
+                for (Resource resource : resources) {
+                    try {
+                        MetadataReader metadataReader = readerFactory.getMetadataReader(resource);
+                        if (metadataReader.getAnnotationMetadata().hasAnnotation(MxRequestMapping.class.getName())) {
+                            Map<String, Object> annotationMap = metadataReader.getAnnotationMetadata().getAnnotationAttributes(MxRequestMapping.class.getName());
+                            if (CollUtil.isEmpty(annotationMap)) {
+                                continue;
+                            }
+                            String prefix = (String) annotationMap.get("value");
+                            String className = metadataReader.getClassMetadata().getClassName();
+                            String packageName = className.substring(0, className.lastIndexOf('.'));
+                            configurer.addPathPrefix(prefix, clazz -> clazz.getName().startsWith(packageName));
+                            log.info("MxRequestMapping: [{}] -> {}", prefix, packageName);
+                        }
+                    } catch (Exception e) {
+                        log.debug("解析异常: {}", e.getMessage());
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("No package-info files found: {}", e.getMessage());
+            }
         }
     }
 
-
-    //    @Override
-//    public void addCorsMappings(CorsRegistry registry) {
-//        if (mxSecurityConfig.isCross()) {
-//            //添加映射路径
-//            registry.addMapping("/**")
-//                    //放行哪些原始域
-//                    .allowedOriginPatterns("*")
-//                    //是否发送Cookie信息
-//                    .allowCredentials(true)
-//                    //放行哪些原始域(请求方式)
-//                    .allowedMethods("*")
-//                    //放行哪些原始域(头部信息)
-//                    .allowedHeaders("*");
-//        }
-//    }
+    @Override
+    public void addInterceptors(@NonNull InterceptorRegistry registry) {
+        if (mxConfig.isFormatRequest()) {
+            registry.addInterceptor(formatRequestInterceptor).addPathPatterns("/**");
+        }
+        registry.addInterceptor(securityUserInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns(excludePathPatterns());
+    }
 }

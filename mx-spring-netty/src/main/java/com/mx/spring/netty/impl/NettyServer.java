@@ -1,86 +1,102 @@
 package com.mx.spring.netty.impl;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.netty.INetty;
-import com.mx.spring.netty.config.NettyServerConfig;
-import com.mx.spring.netty.handler.HeartBeatServerHandler;
+import com.mx.spring.netty.config.RuntimeServerConfig;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
-import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.timeout.IdleStateHandler;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.TimeUnit;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @Author: mengxiang.
- * @create: 2022-04-22 15:27
- * @Description: netty服务类
+ * @Date 2026/06/26.
+ * @Time: 12:00.
+ * @description: netty服务端
  */
-@Component
-public class NettyServer implements INetty {
+@Slf4j
+public class NettyServer {
 
-    @Autowired
-    private NettyServerConfig config;
+    private final RuntimeServerConfig config;
 
-    private final EventLoopGroup BOSS_GROUP = new NioEventLoopGroup();
-    private final EventLoopGroup WORK_GROUP = new NioEventLoopGroup();
+    private final EventLoopGroup bossGroup = new NioEventLoopGroup();
+    private final EventLoopGroup workerGroup = new NioEventLoopGroup();
 
-    public void run() throws Exception {
-        if (StringUtils.isBlank(config.getHandlerClassName())) {
-            throw new MxException("请指定handler处理类");
-        }
-        List<Class<? extends ChannelInboundHandlerAdapter>> handlerAdapterList = getHandlerList(config.getHandlerClassName());
-        if (CollUtil.isEmpty(handlerAdapterList)) {
-            throw new MxException("请指定handler处理类");
-        }
-        ServerBootstrap serverBootstrap = new ServerBootstrap();
-        serverBootstrap.group(BOSS_GROUP, WORK_GROUP).channel(NioServerSocketChannel.class).option(ChannelOption.SO_BACKLOG, 100).childOption(ChannelOption.SO_REUSEADDR, true).handler(new LoggingHandler(LogLevel.INFO)).childHandler(new ChannelInitializer<SocketChannel>() {
-            @Override
-            protected void initChannel(SocketChannel ch) throws Exception {
-                ChannelPipeline channelPipeline = ch.pipeline();
-                if (Objects.nonNull(config.getHeartBeatTime())) {
-                    channelPipeline.addLast(new IdleStateHandler(config.getHeartBeatTime(), 0, 0, TimeUnit.SECONDS));
-                }
-                if (StringUtils.isNotBlank(config.getDecoderClassName())) {
-                    channelPipeline.addLast(getDecoder(config.getDecoderClassName()));
-                }
-                for (Class<? extends ChannelInboundHandlerAdapter> clazz : handlerAdapterList) {
-                    channelPipeline.addLast(clazz.newInstance());
-                }
-                if (Objects.nonNull(config.getHeartBeatTime())) {
-                    channelPipeline.addLast(new HeartBeatServerHandler());
-                }
-            }
-        });
-        if (Objects.nonNull(config.getPort())) {
-//            //绑定端口，同步等待成功
-            serverBootstrap.bind(config.getPort()).sync();
-        } else if (Objects.nonNull(config.getStartPort()) && Objects.nonNull(config.getEndPort())) {
-            int startPort = config.getStartPort();
-            int endPort = config.getEndPort();
-            for (; startPort < endPort; startPort++) {
-                //绑定端口，同步等待成功
-                serverBootstrap.bind(startPort).sync();
-            }
-        }
+    private volatile ServerBootstrap serverBootstrap;
+    private volatile Channel serverChannel;
 
+
+    public NettyServer(RuntimeServerConfig config) {
+        this.config = config;
     }
+
+    // ================= INIT =================
+
+    public synchronized void init() {
+        if (serverBootstrap != null) {
+            return;
+        }
+        String name = config.getName();
+        serverBootstrap = new ServerBootstrap();
+
+        serverBootstrap.group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class);
+        config.getOptionConfig().serverOptionConfig(name, serverBootstrap);
+
+        serverBootstrap.handler(new LoggingHandler(LogLevel.INFO))
+                .childHandler(new ChannelInitializer<SocketChannel>() {
+                    @Override
+                    protected void initChannel(SocketChannel ch) {
+                        ChannelPipeline channelPipeline = ch.pipeline();
+                        channelPipeline.addLast(new LoggingHandler(LogLevel.INFO));
+                        config.getHandlerConfig().serverHandlerConfig(name, channelPipeline);
+                        if (config.getReaderIdleTime() != null && config.getWriterIdleTime() != null && config.getAllIdleTime() != null && config.getHeartHandler() != null) {
+                            channelPipeline.addLast(new IdleStateHandler(config.getReaderIdleTime(), config.getWriterIdleTime(), config.getAllIdleTime()));
+                            channelPipeline.addLast(config.getHeartHandler());
+                        }
+                    }
+                });
+
+        log.info("Netty server init success: {}", name);
+    }
+
+    // ================= START =================
+
+    public void start() throws Exception {
+        if (serverBootstrap == null) {
+            throw new MxException("Netty server not init");
+        }
+        int port = config.getPort();
+
+        ChannelFuture future = serverBootstrap.bind(port).sync();
+        serverChannel = future.channel();
+
+        log.info(StrUtil.format("Server [{}] started on port [{}]",
+                config.getName(), port));
+    }
+
+    // ================= STOP =================
 
     public void stop() {
-        //优雅退出，释放线程池
-        BOSS_GROUP.shutdownGracefully();
-        WORK_GROUP.shutdownGracefully();
-    }
 
+        try {
+            if (serverChannel != null) {
+                serverChannel.close();
+            }
+
+            bossGroup.shutdownGracefully();
+            workerGroup.shutdownGracefully();
+
+            serverBootstrap = null;
+
+            log.info("Netty Server stopped: {}", config.getName());
+        } catch (Exception e) {
+            log.error("stop error: {}", config.getName(), e);
+        }
+    }
 }

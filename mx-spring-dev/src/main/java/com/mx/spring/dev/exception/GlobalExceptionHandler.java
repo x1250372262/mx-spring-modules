@@ -6,121 +6,210 @@ import cn.dev33.satoken.exception.NotRoleException;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.support.log.MxLog;
+import com.mx.spring.dev.support.i18n.I18nHelper;
+import com.mx.spring.dev.support.i18n.I18nKey;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.ConstraintViolation;
-import javax.validation.ConstraintViolationException;
-import java.util.Set;
+import java.lang.reflect.Field;
 import java.util.stream.Collectors;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
+ * @Date 2026/06/26.
+ * @Time: 12:00.
  * @Description: 全局异常处理
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     /**
-     * 请求方式不支持
+     * 请求方式不支持 → 405
      */
-    @ExceptionHandler({HttpRequestMethodNotSupportedException.class})
-    public MxResult<?> handleException(HttpRequestMethodNotSupportedException e) {
-        MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_SUPPORT_REQUEST.code(), StrUtil.format(Code.NOT_SUPPORT_REQUEST.msg(), e.getMethod()));
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public MxResult handleException(HttpRequestMethodNotSupportedException e) {
+        log.error(e.getMessage(), e);
+        return MxResult.create(Code.NOT_SUPPORT_REQUEST.code()).msg(StrUtil.format(Code.NOT_SUPPORT_REQUEST.msg(), e.getMethod()));
     }
 
     /**
-     * 拦截未知的运行时异常
+     * 静态资源不存在 → 404（不打印日志，避免浏览器探测请求刷屏）
      */
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(NoResourceFoundException.class)
+    public MxResult handleNoResourceFoundException(NoResourceFoundException e) {
+        log.warn("请求的资源不存在: {}", e.getMessage());
+        return MxResult.create(Code.ERROR.code()).msg("请求的资源不存在");
+    }
+
+    /**
+     * 缺少必填参数 → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public MxResult handleMissingServletRequestParameterException(MissingServletRequestParameterException e) {
+        log.warn("缺少请求参数: {}", e.getMessage());
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg("参数[" + e.getParameterName() + "]不能为空");
+    }
+
+    /**
+     * 请求参数解析失败（如 JSON 格式错误、类型不匹配） → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public MxResult handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+        log.warn("请求参数解析失败: {}", e.getMessage());
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg("请求参数格式错误");
+    }
+
+    /**
+     * 未知运行时异常 → 500
+     */
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(RuntimeException.class)
-    public MxResult<?> notFount(RuntimeException e) {
-        MxLog.error("运行时异常:", e);
-        return MxResult.create(Code.SYSTEM_ERROR.code(), "运行时异常:" + e.getMessage());
+    public MxResult handleRuntimeException(RuntimeException e) {
+        // 优化：部分异常 getMessage() 为 null，统一打印前缀避免日志出现孤立的 null
+        log.error("系统发生运行时异常", e);
+        return MxResult.create(Code.SYSTEM_ERROR.code());
     }
 
     /**
-     * 系统异常
+     * 系统异常 → 500
      */
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
-    public MxResult<?> handleException(Exception e) {
-        MxLog.error(e.getMessage(), e);
+    public MxResult handleException(Exception e) {
+        log.error("系统发生未知异常", e);
         return MxResult.create(Code.SYSTEM_ERROR);
     }
 
     /**
-     * 业务异常
+     * 业务异常 → 400
      */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MxException.class)
-    public MxResult<?> businessException(MxException e) {
-        MxLog.error(e.getMessage(), e);
-        return MxResult.create(Code.SYSTEM_ERROR.code(), e.getMessage());
+    public MxResult businessException(MxException e) {
+        log.warn("业务异常: {}", e.getMessage());
+        return MxResult.create(e.getCode()).msg(e.getMessage());
     }
 
     /**
-     * 登录异常
+     * 登录异常 → 401
      */
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler(NotLoginException.class)
-    public MxResult<?> notLoginException(HttpServletRequest request, NotLoginException e) {
-        MxLog.error(e.getMessage(), e);
+    public MxResult notLoginException(HttpServletRequest request, NotLoginException e) {
+        log.error(e.getMessage(), e);
         return MxResult.create(Code.NOT_LOGIN);
     }
 
     /**
-     * 权限
+     * 权限异常 → 403
      */
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
-    public MxResult<?> notPermissionException(HttpServletRequest request, Exception e) {
-        MxLog.error(e.getMessage(), e);
+    public MxResult notPermissionException(HttpServletRequest request, Exception e) {
+        log.error(e.getMessage(), e);
         return MxResult.create(Code.NOT_PERMISSION);
     }
 
-
-    @ResponseBody
-    @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    public MxResult<?> handleValidException(MethodArgumentNotValidException e) {
+    /**
+     * @RequestBody 参数校验异常 → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public MxResult handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         BindingResult bindingResult = e.getBindingResult();
-        String message = null;
+        String message = getFirstValidErrorMessage(bindingResult);
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+    }
+
+    /**
+     * @RequestParam / @PathVariable 参数校验异常 → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(ConstraintViolationException.class)
+    public MxResult handleConstraintViolationException(ConstraintViolationException e) {
+        log.warn("ConstraintViolationException:", e);
+        // 优化：只取第一条错误信息返回给前端，避免拼接冗长或敏感信息
+        String message = e.getConstraintViolations().stream()
+                .findFirst()
+                .map(v -> I18nHelper.getMsg(getI18nKey(v), v.getMessage()))
+                .orElse("参数校验失败");
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+    }
+
+    /**
+     * 表单参数绑定异常 → 400
+     */
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(BindException.class)
+    public MxResult handleBindException(BindException e) {
+        BindingResult bindingResult = e.getBindingResult();
+        String message = getFirstValidErrorMessage(bindingResult);
+        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+    }
+
+    // ==================== 内部辅助方法 ====================
+
+    /**
+     * 提取 BindingResult 中的第一条错误信息
+     */
+    private String getFirstValidErrorMessage(BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             FieldError fieldError = bindingResult.getFieldError();
             if (fieldError != null) {
-                message = fieldError.getField() + fieldError.getDefaultMessage();
+                String i18nKey = getI18nKey(bindingResult, fieldError.getField());
+                return I18nHelper.getMsg(i18nKey, fieldError.getDefaultMessage());
             }
         }
-        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
+        return "参数校验失败";
     }
 
-    @ResponseBody
-    @ExceptionHandler(value = ConstraintViolationException.class)
-    public MxResult<?> handleValidException(ConstraintViolationException e) {
-        MxLog.warn("ConstraintViolationException:", e);
-        Set<ConstraintViolation<?>> violations = e.getConstraintViolations();
-        String message = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(";"));
-        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
-    }
-
-    @ResponseBody
-    @ExceptionHandler(value = BindException.class)
-    public MxResult<?> handleValidException(BindException e) {
-        BindingResult bindingResult = e.getBindingResult();
-        String message = null;
-        if (bindingResult.hasErrors()) {
-            FieldError fieldError = bindingResult.getFieldError();
-            if (fieldError != null) {
-                message = fieldError.getField() + fieldError.getDefaultMessage();
-            }
+    /**
+     * 从 BindingResult 中提取 I18nKey
+     * 优化：使用 ReflectionUtils 兼容父类字段查找
+     */
+    private String getI18nKey(BindingResult bindingResult, String fieldName) {
+        Object target = bindingResult.getTarget();
+        if (target == null) {
+            return null;
         }
-        return MxResult.create(Code.INVALID_PARAMETER.code(), message);
+        Field field = ReflectionUtils.findField(target.getClass(), fieldName);
+        if (field != null) {
+            I18nKey annotation = field.getAnnotation(I18nKey.class);
+            return annotation != null ? annotation.value() : null;
+        }
+        return null;
     }
 
-
+    /**
+     * 从 ConstraintViolation 中提取 I18nKey
+     * 优化：使用 ReflectionUtils 兼容父类字段查找
+     */
+    private String getI18nKey(ConstraintViolation<?> v) {
+        Field field = ReflectionUtils.findField(v.getRootBeanClass(), v.getPropertyPath().toString());
+        if (field != null) {
+            I18nKey annotation = field.getAnnotation(I18nKey.class);
+            return annotation != null ? annotation.value() : null;
+        }
+        return null;
+    }
 }

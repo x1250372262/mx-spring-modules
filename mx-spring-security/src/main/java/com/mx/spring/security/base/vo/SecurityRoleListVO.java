@@ -1,31 +1,24 @@
 package com.mx.spring.security.base.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-
-import java.io.Serializable;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-09-24 10:42
+ * @Date 2025/04/24.
+ * @Time: 11:00.
  * @Description:
  */
-@ApiModel(value = "角色信息", description = "角色信息")
-public class SecurityRoleListVO extends SecurityRoleVO implements Serializable {
+@EqualsAndHashCode(callSuper = true)
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@SuperBuilder
+public class SecurityRoleListVO extends SecurityRoleVO {
 
-    @ApiModelProperty(value = "创建时间", required = true)
     private Long createTime;
 
-    public Long getCreateTime() {
-        return createTime;
-    }
-
-    public void setCreateTime(Long createTime) {
-        this.createTime = createTime;
-    }
-
-    @Override
-    public String toString() {
-        return "SecurityRoleListVO{" + "createTime=" + createTime + "} " + super.toString();
-    }
 }

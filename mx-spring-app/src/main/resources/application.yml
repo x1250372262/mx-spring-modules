@@ -1,0 +1,162 @@
+server:
+  port: 8080
+
+# -------- 日志 --------
+logging:
+  config: classpath:log4j2-spring.xml
+
+spring:
+  application:
+    name: mx-spring-app
+
+  # -------- 动态数据源 --------
+  datasource:
+    dynamic:
+      primary: mysql
+      strict: true
+      datasource:
+        mysql:
+          url: jdbc:mysql://localhost:3306/mx_demo?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+          username: root
+          password: aaaaaa123
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          druid:
+            # ===== 基础连接 =====
+            initial-size: 10                             # 初始化连接数
+            min-idle: 10                                # 最小空闲连接数
+            max-active: 20                              # 最大活跃连接数
+            max-wait: 60000                             # 获取连接最大等待时间（毫秒）
+            validation-query: SELECT 1                  # 检测连接有效性的 SQL
+            validation-query-timeout: 3                 # 检测超时（秒）
+            test-while-idle: true                       # 空闲时检测连接
+            test-on-borrow: false                       # 获取连接时检测（影响性能，不推荐）
+            test-on-return: false                       # 归还连接时检测
+            # ===== 连接回收与保活 =====
+            time-between-eviction-runs-millis: 60000    # 检测空闲连接的间隔（毫秒）
+            min-evictable-idle-time-millis: 300000     # 连接空闲超过此时间被回收（毫秒）
+            max-evictable-idle-time-millis: 25200000   # 连接最大空闲时间（毫秒），超时强制回收
+            keep-alive: true                            # 保活检测，防止数据库主动断开
+            keep-alive-between-time-millis: 120000     # 保活检测间隔（毫秒）
+            # ===== 连接泄漏检测 =====
+            remove-abandoned: true                     # 是否回收泄露连接（生产建议 true）
+            remove-abandoned-timeout-millis: 600000               # 泄露超时（秒），超过视为泄露
+            log-abandoned: true                         # 泄露时记录日志
+            # ===== PSCache（MySQL 不建议开启）=====
+            pool-prepared-statements: false             # 是否缓存 PreparedStatement
+            max-pool-prepared-statement-per-connection-size: 20  # 每个连接最大 PSCache 数
+            # ===== 过滤器 =====
+            filters: stat,slf4j,wall                   # stat=监控, slf4j=日志, wall=防火墙
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
+            use-global-data-source-stat: true           # 全局数据源统计
+          type: com.alibaba.druid.pool.DruidDataSource
+      druid:
+        # Web 关联监控
+        web-stat-filter:
+          enabled: true
+          url-pattern: /*
+          exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+          session-stat-enable: true
+          session-stat-max-count: 1000
+          profile-enable: true
+        # 监控页面 — 访问 /druid/ 查看
+        stat-view-servlet:
+          enabled: true
+          url-pattern: /druid/*
+          login-username: admin
+          login-password: admin
+          allow: 127.0.0.1                             # IP 白名单，空=所有
+          deny:                                         # IP 黑名单
+          reset-enable: true
+        # 内置过滤器配置
+        filter:
+          stat:
+            enabled: true
+            db-type: mysql
+            log-slow-sql: true
+            slow-sql-millis: 3000
+            merge-sql: true
+          wall:
+            enabled: true
+            db-type: mysql
+            config:
+              multi-statement-allow: false
+              delete-allow: true
+              drop-table-allow: false
+              truncate-allow: false
+
+  # -------- Redis --------
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password:
+      database: 0
+      timeout: 3000
+
+# -------- MyBatis-Plus --------
+mybatis-plus:
+  mapper-locations: classpath*:mybatis/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.log4j2.Log4j2Impl
+  global-config:
+    banner: false
+
+# -------- 核心配置 --------
+mx:
+  config:
+    format-request: true
+    base-packages:
+      - com.ceshi
+  # ============================================================================
+  # 5.8 mx-spring-maven-plugin 代码生成插件配置
+  #    前缀: mx.plugin
+  # ============================================================================
+  plugin:
+    # 数据库连接
+    datasource:
+      url: jdbc:mysql://localhost:3306/mx_demo?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+      username: root
+      password: aaaaaa123
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
+    # 实体生成配置
+    entity:
+      db-name: mx_demo                               # 数据库名称（必填）
+      package-name: com.ceshi.app.model               # 实体类包名（必填）
+      id-type: INPUT                                 # 主键策略：AUTO/ASSIGN_ID/ASSIGN_UUID/INPUT/NONE
+      table-prefix: mx_                         # 表名前缀，| 分割
+      table-list: mx_product|mx_order                   # 要生成的表，| 分割，留空=全部
+      table-exclude-list:                    # 排除的表，| 分割
+      generate-mapper: true                         # 是否同时生成 Mapper 和 XML
+
+    # Mapper 生成配置（generate-mapper=true 时必填）
+    mapper:
+      package-name: com.ceshi.app.mapper              # Mapper 接口包名
+      xml-path: mybatis/mapper/                     # XML 输出路径
+  # -------- 安全模块 --------
+  security:
+    project: mx-spring-app
+    client: default
+    device: pc
+    error-count: 0
+    open-log: true
+    check-lock: false
+    check-default-password: false
+    cache-store: local
+    scan-login:
+      qr-code-expire: 180
+      cache-store: local
+      open-clear-expire: false
+
+# -------- Sa-Token --------
+sa-token:
+  token-name: satoken
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: true
+  token-style: uuid
+  is-log: false
+  is-print: false
+

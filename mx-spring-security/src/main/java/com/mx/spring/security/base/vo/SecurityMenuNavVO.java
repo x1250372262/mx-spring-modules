@@ -1,8 +1,11 @@
 package com.mx.spring.security.base.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -10,99 +13,35 @@ import java.io.Serializable;
  * @create: 2022-04-20 00:00
  * @Description: 菜单信息
  */
-@ApiModel(value = "菜单信息", description = "菜单信息")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class SecurityMenuNavVO implements Serializable {
 
-    @ApiModelProperty(value = "菜单ID", required = true)
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private String id;
 
-    @ApiModelProperty(value = "菜单父ID", required = true)
     private String pid;
 
-    @ApiModelProperty(value = "菜单名称", required = true)
     private String name;
 
-    @ApiModelProperty(value = "菜单名称", required = true)
+    private String i18nKey;
+
     private String value;
 
-    @ApiModelProperty(value = "菜单图标")
     private String icon;
 
-    @ApiModelProperty(value = "菜单路径")
     private String path;
 
-    @ApiModelProperty(value = "菜单跳转路径")
     private String url;
 
-    @ApiModelProperty(value = "菜单排序", required = true)
     private Integer sort;
 
-    public String getId() {
-        return id;
-    }
+    private Integer type;
 
-    public void setId(String id) {
-        this.id = id;
-    }
+    private String permission;
 
-    public String getPid() {
-        return pid;
-    }
-
-    public void setPid(String pid) {
-        this.pid = pid;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
-    public void setValue(String value) {
-        this.value = value;
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public void setIcon(String icon) {
-        this.icon = icon;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public Integer getSort() {
-        return sort;
-    }
-
-    public void setSort(Integer sort) {
-        this.sort = sort;
-    }
-
-    @Override
-    public String toString() {
-        return "SecurityMenuNavVO{" + "id='" + id + '\'' + ", pid='" + pid + '\'' + ", name='" + name + '\'' + ", value='" + value + '\'' + ", icon='" + icon + '\'' + ", path='" + path + '\'' + ", url='" + url + '\'' + ", sort=" + sort + '}';
-    }
 }

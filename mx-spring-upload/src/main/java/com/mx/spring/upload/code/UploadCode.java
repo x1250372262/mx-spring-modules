@@ -1,56 +1,51 @@
 package com.mx.spring.upload.code;
 
+
 import com.mx.spring.dev.code.ICode;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
- * @Description:
+ * @Date 2026/06/26.
+ * @Time: 12:00.
+ * @description: 上传错误码
  */
 public enum UploadCode implements ICode {
 
     /**
-     * 上传文件错误码
+     * 文件上传
      */
-    UPLOAD_CONTENT_TYPE_NOT_ALLOW("MUB00", "不允许的contentType"),
-    UPLOAD_SIZE_ERROR("MUB01", "文件大小不能超过{}M"),
-    UPLOAD_LOCAL_FILE_STORAGE_PATH_ERROR("MUL00", "文件保存路径未配置"),
-    UPLOAD_LOCAL_URL_ERROR("MUL01", "请求域名未配置"),
+    UPLOAD_ERROR("MUP00", "MX.CODE.UPLOAD.UPLOAD_ERROR", "文件上传失败:{}"),
+    UPLOAD_SIZE_ERROR("MUP01", "MX.CODE.UPLOAD.UPLOAD_SIZE_ERROR", "文件太大"),
+    UPLOAD_CONTENT_TYPE_ERROR("MUP03", "MX.CODE.UPLOAD.UPLOAD_CONTENT_TYPE_ERROR", "不允许的文件类型"),
+    UPLOAD_LOCAL_CONFIG_ERROR("MUP04", "MX.CODE.UPLOAD.UPLOAD_LOCAL_CONFIG_ERROR", "请检查本地参数配置"),
+    UPLOAD_MINIO_CONFIG_ERROR("MUP05", "MX.CODE.UPLOAD.UPLOAD_MINIO_CONFIG_ERROR", "请检查minio参数配置"),
+    UPLOAD_QINIU_CONFIG_ERROR("MUP06", "MX.CODE.UPLOAD.UPLOAD_QINIU_CONFIG_ERROR", "请检查七牛参数配置"),
+    UPLOAD_TX_CONFIG_ERROR("MUP07", "MX.CODE.UPLOAD.UPLOAD_TX_CONFIG_ERROR", "请检查腾讯参数配置"),
+    UPLOAD_ALI_CONFIG_ERROR("MUP08", "MX.CODE.UPLOAD.UPLOAD_ALI_CONFIG_ERROR", "请检查阿里参数配置"),
+    UPLOAD_FILE_NOT_EXIST("MUP09", "MX.CODE.UPLOAD.UPLOAD_FILE_NOT_EXIST", "文件不存在");
 
-    UPLOAD_MINIO_URL_ERROR("MUM01", "Minio请求域名未配置"),
-    UPLOAD_MINIO_ACCESS_KEY_ERROR("MUM02", "Minio公钥未配置"),
-    UPLOAD_MINIO_SECRET_KEY_ERROR("MUM03", "Minio私钥未配置"),
-    UPLOAD_MINIO_BUCKET_ERROR("MUM04", "Minio桶未配置"),
-
-    UPLOAD_QINIU_URL_ERROR("MUQ00", "七牛外链地址未配置"),
-    UPLOAD_QINIU_ACCESS_KEY_ERROR("MUQ01", "七牛公钥ak未配置"),
-    UPLOAD_QINIU_SECRET_KEY_ERROR("MUQ02", "七牛私钥sk未配置"),
-    UPLOAD_QINIU_BUCKET_ERROR("MUQ03", "七牛空间名称未配置"),
-
-    UPLOAD_TX_URL_ERROR("MUT00", "腾讯地址未配置"),
-    UPLOAD_TX_ACCESS_KEY_ERROR("MUT01", "腾讯secretId未配置"),
-    UPLOAD_TX_SECRET_KEY_ERROR("MUT02", "腾讯secretKey未配置"),
-    UPLOAD_TX_BUCKET_ERROR("MUT03", "腾讯存储桶未配置"),
-    UPLOAD_TX_REGION_ERROR("MUT04", "腾讯地域未配置"),
-
-    UPLOAD_ALI_URL_ERROR("MUA00", "阿里地址未配置"),
-    UPLOAD_ALI_ACCESS_KEY_ID_ERROR("MUA01", "阿里accessKeyId未配置"),
-    UPLOAD_ALI_ACCESS_KEY_SECRET_ERROR("MUA02", "阿里accessKeySecret未配置"),
-    UPLOAD_ALI_BUCKET_ERROR("MUA03", "阿里存储桶未配置"),
-    UPLOAD_ALI_ENDPOINT_ERROR("MUA04", "阿里endpoint未配置");
 
     private final String code;
+    private final String i18nKey;
     private final String msg;
 
-    UploadCode(String code, String msg) {
+    UploadCode(String code, String i18nKey, String msg) {
         this.code = code;
+        this.i18nKey = i18nKey;
         this.msg = msg;
     }
 
+    @Override
     public String code() {
         return code;
     }
 
+    @Override
+    public String i18nKey() {
+        return i18nKey;
+    }
+
+    @Override
     public String msg() {
         return msg;
     }

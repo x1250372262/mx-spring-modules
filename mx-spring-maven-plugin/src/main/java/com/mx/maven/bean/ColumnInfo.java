@@ -1,7 +1,7 @@
 package com.mx.maven.bean;
 
-import com.mx.maven.util.JdbcTypeUtils;
-import com.mx.maven.util.ModelUtils;
+import com.mx.maven.util.ModelUtil;
+import lombok.*;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -9,6 +9,9 @@ import org.apache.commons.lang3.StringUtils;
  * @create: 2021-09-30 09:21
  * @Description: 列对象
  */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ColumnInfo {
 
     private String columnName;
@@ -17,55 +20,7 @@ public class ColumnInfo {
     private String comment;
     private boolean nullable;
 
-    public ColumnInfo(String columnName, String columnType, String jdbcType, String comment, boolean nullable) {
-        this.columnName = columnName;
-        this.columnType = columnType;
-        this.jdbcType = JdbcTypeUtils.getJdbcType(jdbcType);
-        this.comment = comment;
-        this.nullable = nullable;
-    }
-
-    public String getColumnName() {
-        return columnName;
-    }
-
-    public void setColumnName(String columnName) {
-        this.columnName = columnName;
-    }
-
-    public String getColumnType() {
-        return columnType;
-    }
-
-    public void setColumnType(String columnType) {
-        this.columnType = columnType;
-    }
-
-    public String getJdbcType() {
-        return jdbcType;
-    }
-
-    public void setJdbcType(String jdbcType) {
-        this.jdbcType = jdbcType;
-    }
-
-    public String getComment() {
-        return comment;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
-
-    public boolean isNullable() {
-        return nullable;
-    }
-
-    public void setNullable(boolean nullable) {
-        this.nullable = nullable;
-    }
-
     public Attr toAttr() {
-        return new Attr(getColumnType(), StringUtils.uncapitalize(ModelUtils.propertyNameToFieldName(getColumnName().toLowerCase())), getColumnName(), getJdbcType(), getComment(), isNullable());
+        return new Attr(getColumnType(), StringUtils.uncapitalize(ModelUtil.propertyNameToFieldName(getColumnName().toLowerCase())), getColumnName(), getJdbcType(), getComment(), isNullable());
     }
 }

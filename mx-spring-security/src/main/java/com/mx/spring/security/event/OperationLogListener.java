@@ -1,8 +1,8 @@
 package com.mx.spring.security.event;
 
 import com.mx.spring.security.base.model.SecurityOperationLog;
-import com.mx.spring.security.mapper.ISecurityOperationLogMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.mx.spring.security.web.mapper.ISecurityOperationLogMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.scheduling.annotation.Async;
@@ -14,16 +14,18 @@ import org.springframework.stereotype.Component;
  * @Description:
  */
 @Component
+@RequiredArgsConstructor
 public class OperationLogListener {
 
-    @Autowired
-    private ISecurityOperationLogMapper iSecurityOperationLogMapper;
+    private final ISecurityOperationLogMapper iSecurityOperationLogMapper;
 
     @Async
     @Order
     @EventListener(OperationLogEvent.class)
     public void saveSysLog(OperationLogEvent event) {
         SecurityOperationLog securityOperationLog = (SecurityOperationLog) event.getSource();
-        iSecurityOperationLogMapper.insert(securityOperationLog);
+        if (securityOperationLog != null) {
+            iSecurityOperationLogMapper.insert(securityOperationLog);
+        }
     }
 }

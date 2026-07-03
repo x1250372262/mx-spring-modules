@@ -1,40 +1,31 @@
 package com.mx.spring.security.base.vo;
 
-import io.swagger.annotations.ApiModel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-09-24 10:42
+ * @Date 2025/04/24.
+ * @Time: 11:00.
  * @Description:
  */
-@ApiModel(value = "权限信息", description = "权限信息")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class SecurityPermissionSelectVO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private String groupName;
 
     private List<SecurityPermissionVO> permissionVOList;
 
-    public String getGroupName() {
-        return groupName;
-    }
-
-    public void setGroupName(String groupName) {
-        this.groupName = groupName;
-    }
-
-    public List<SecurityPermissionVO> getPermissionVOList() {
-        return permissionVOList;
-    }
-
-    public void setPermissionVOList(List<SecurityPermissionVO> permissionVOList) {
-        this.permissionVOList = permissionVOList;
-    }
-
-    @Override
-    public String toString() {
-        return "SecurityPermissionSelectVO{" + "groupName='" + groupName + '\'' + ", permissionVOList=" + permissionVOList + '}';
-    }
 }

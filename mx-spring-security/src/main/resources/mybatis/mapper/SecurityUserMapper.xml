@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.mx.spring.security.mapper.ISecurityUserMapper">
+<mapper namespace="com.mx.spring.security.web.mapper.ISecurityUserMapper">
 
     <resultMap id="BaseResultMap" type="com.mx.spring.security.base.model.SecurityUser">
         <id property="id" column="id" jdbcType="VARCHAR"/>
@@ -23,17 +23,19 @@
         <result property="loginLockStatus" column="login_lock_status" jdbcType="SMALLINT"/>
         <result property="loginLockStartTime" column="login_lock_start_time" jdbcType="BIGINT"/>
         <result property="loginLockEndTime" column="login_lock_end_time" jdbcType="BIGINT"/>
+        <result property="loginTime" column="login_time" jdbcType="BIGINT"/>
+        <result property="loginIp" column="login_ip" jdbcType="VARCHAR"/>
+        <result property="defaultPasswordStatus" column="default_password_status" jdbcType="SMALLINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, resource_id, client, user_name, real_name, photo_uri, password, mobile, gender, create_user, create_time, last_modify_time, last_modify_user, salt, disable_status, founder, login_error_count, login_lock_status, login_lock_start_time, login_lock_end_time
+        id, resource_id, client, user_name, real_name, photo_uri, password, mobile, gender, create_user, create_time, last_modify_time, last_modify_user, salt, disable_status, founder, login_error_count, login_lock_status, login_lock_start_time, login_lock_end_time, login_time, login_ip, default_password_status
     </sql>
 
     <select id="findAll" resultType="com.mx.spring.security.base.vo.SecurityUserListVO">
         SELECT
         su.id,su.user_name,su.real_name,su.photo_uri,su.create_time,su.last_modify_time,su.disable_status,
-        su.login_lock_status,su.gender,GROUP_CONCAT(sr.name)
-        roleName
+        su.login_lock_status,su.gender,GROUP_CONCAT(sr.name) role_name
         FROM mx_security_user su
         LEFT JOIN mx_security_user_role sur on sur.user_id = su.id
         LEFT JOIN mx_security_role sr on sr.id = sur.role_id

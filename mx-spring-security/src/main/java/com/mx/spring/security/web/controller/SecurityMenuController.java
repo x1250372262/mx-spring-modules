@@ -1,0 +1,115 @@
+package com.mx.spring.security.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.security.base.dto.SecurityMenuDTO;
+import com.mx.spring.security.web.service.ISecurityMenuService;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import static com.mx.spring.security.base.constant.PermissionConstant.*;
+
+
+/**
+ * @Author: mengxiang.
+ * @Date 2025/04/24.
+ * @Time: 11:00.
+ * @Description:
+ */
+@RestController
+@RequestMapping("/menu")
+@RequiredArgsConstructor
+@Validated
+public class SecurityMenuController {
+
+    private final ISecurityMenuService iMenuService;
+
+
+    /**
+     * 左侧导航栏
+     *
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/nav")
+    public MxResult nav() throws Exception {
+        return iMenuService.nav();
+    }
+
+
+    /**
+     * 菜单列表
+     *
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/list")
+    @SaCheckPermission(value = SECURITY_MENU_LIST)
+    public MxResult list() throws Exception {
+        return iMenuService.list();
+    }
+
+    /**
+     * 添加菜单
+     *
+     * @param menuDTO
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/create")
+    @SaCheckPermission(value = SECURITY_MENU_CREATE)
+    public MxResult create(@Validated SecurityMenuDTO menuDTO) throws Exception {
+        return iMenuService.create(menuDTO.toBean());
+    }
+
+    /**
+     * 修改菜单
+     *
+     * @param id
+     * @param menuDTO
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/update")
+    @SaCheckPermission(value = SECURITY_MENU_UPDATE)
+    public MxResult update(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @RequestParam String id,
+                           @Validated SecurityMenuDTO menuDTO) throws Exception {
+        return iMenuService.update(id, menuDTO.toBean());
+    }
+
+    /**
+     * 菜单详情
+     *
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/detail")
+    @SaCheckPermission(value = SECURITY_MENU_DETAIL)
+    public MxResult detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @RequestParam String id) throws Exception {
+        return iMenuService.detail(id);
+    }
+
+    /**
+     * 删除菜单
+     *
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/delete")
+    @SaCheckPermission(value = SECURITY_MENU_DELETE)
+    public MxResult delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @RequestParam String id) throws Exception {
+        return iMenuService.delete(id);
+    }
+
+}

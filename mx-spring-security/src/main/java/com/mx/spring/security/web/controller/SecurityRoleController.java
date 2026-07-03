@@ -1,0 +1,141 @@
+package com.mx.spring.security.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.page.PageDTO;
+import com.mx.spring.security.base.dto.SecurityRoleDTO;
+import com.mx.spring.security.web.service.ISecurityRoleService;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import static com.mx.spring.security.base.constant.PermissionConstant.*;
+
+
+/**
+ * @Author: mengxiang.
+ * @Date 2025/04/24.
+ * @Time: 11:00.
+ * @Description:
+ */
+@RestController
+@RequestMapping("/role")
+@RequiredArgsConstructor
+@Validated
+public class SecurityRoleController {
+
+    private final ISecurityRoleService iRoleService;
+
+
+    /**
+     * 角色列表
+     *
+     * @param pageDTO
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/list")
+    @SaCheckPermission(value = SECURITY_ROLE_LIST)
+    public MxResult list(@RequestParam String name,
+                         PageDTO pageDTO) throws Exception {
+        return iRoleService.list(name, pageDTO.toBean());
+    }
+
+    /**
+     * 添加角色
+     *
+     * @param roleDTO
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/create")
+    @SaCheckPermission(value = SECURITY_ROLE_CREATE)
+    public MxResult create(@Validated SecurityRoleDTO roleDTO) throws Exception {
+        return iRoleService.create(roleDTO.toBean());
+    }
+
+    /**
+     * 修改角色
+     *
+     * @param id
+     * @param roleDTO
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/update/{id}")
+    @SaCheckPermission(value = SECURITY_ROLE_UPDATE)
+    public MxResult update(@PathVariable String id,
+                           @NotBlank(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                           @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
+                           @RequestParam Long lastModifyTime,
+                           @Validated SecurityRoleDTO roleDTO) throws Exception {
+        return iRoleService.update(id, lastModifyTime, roleDTO.toBean());
+    }
+
+    /**
+     * 角色详情
+     *
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/detail/{id}")
+    @SaCheckPermission(value = SECURITY_ROLE_DETAIL)
+    public MxResult detail(@PathVariable String id) throws Exception {
+        return iRoleService.detail(id);
+    }
+
+    /**
+     * 删除角色
+     *
+     * @param ids
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/delete")
+    @SaCheckPermission(value = SECURITY_ROLE_DELETE)
+    public MxResult delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
+                           @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
+                           @RequestParam("ids[]") String[] ids) throws Exception {
+        return iRoleService.delete(ids);
+    }
+
+
+    /**
+     * 角色权限列表
+     *
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    @GetMapping("/permission/list")
+    @SaCheckPermission(value = SECURITY_ROLE_PERMISSION_LIST)
+    public MxResult permissionList(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                                   @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                                   @RequestParam String id) throws Exception {
+        return iRoleService.permissionList(id);
+    }
+
+
+    /**
+     * 角色权限绑定
+     *
+     * @param id
+     * @param permissions
+     * @return
+     * @throws Exception
+     */
+    @PostMapping("/permission/bind")
+    @SaCheckPermission(value = SECURITY_ROLE_PERMISSION_BIND)
+    public MxResult permissionBind(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                                   @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                                   @RequestParam String id,
+                                   @RequestParam(value = "permissions[]") String[] permissions) throws Exception {
+        return iRoleService.permissionBind(id, permissions);
+    }
+
+
+}

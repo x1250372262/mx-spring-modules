@@ -1,333 +1,249 @@
 package com.mx.maven.generator;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.setting.dialect.Props;
 import com.mx.maven.bean.Attr;
 import com.mx.maven.bean.ColumnInfo;
 import com.mx.maven.bean.TableMeta;
-import com.mx.maven.conf.EntityConfig;
-import com.mx.maven.conf.MapperConfig;
-import com.mx.maven.conf.MxConfig;
-import com.mx.maven.util.DbUtils;
-import com.mx.maven.util.ModelUtils;
-import com.mx.maven.util.PropUtils;
-import com.mx.spring.dev.constants.Constants;
-import com.mx.spring.dev.support.log.MxLog;
-import freemarker.template.Configuration;
-import freemarker.template.Template;
-import freemarker.template.TemplateExceptionHandler;
+import com.mx.maven.util.DbUtil;
+import com.mx.maven.util.ModelUtil;
+import com.mx.maven.util.PrintUtil;
+import com.mx.maven.util.YmlUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 
-import java.io.*;
-import java.nio.file.Files;
-import java.sql.*;
 import java.util.*;
 
-import static com.mx.maven.constants.FileNameConstant.XML_FILE_SUFFIX;
 import static com.mx.maven.constants.FtlTemplatesConstant.*;
 import static com.mx.maven.constants.MapConstant.*;
-import static org.fusesource.jansi.Ansi.Color.*;
+import static org.fusesource.jansi.Ansi.Color.YELLOW;
 
 /**
+ * 实体类 + Mapper 代码生成器
+ *
  * @Author: mengxiang.
- * @create: 2021-09-30 09:21
- * @Description: 实体类生成
  */
+@Slf4j
 @Mojo(name = "entity")
 public class EntityGeneratorMojo extends BaseGeneratorMojo {
 
+    private static final String DEFAULT_XML_PATH = "mapper";
+    private static final String DEFAULT_BASE_MAPPER = "com.mx.spring.jdbc.mybatis.plus.MxBaseMapper";
 
-    private final Configuration freemarkerConfig;
-    private final MxConfig mxConfig;
-    private final EntityConfig entityConfig;
-    private final MapperConfig mapperConfig;
+    /**
+     * MySQL TYPE_NAME ➜ MyBatis jdbcType
+     */
+    private static final Map<String, String> JDBC_TYPE_MAP = new LinkedHashMap<>();
 
-    public EntityGeneratorMojo() {
-        freemarkerConfig = new Configuration(Configuration.VERSION_2_3_31);
-        freemarkerConfig.setTemplateExceptionHandler(TemplateExceptionHandler.HTML_DEBUG_HANDLER);
-        freemarkerConfig.setClassForTemplateLoading(EntityGeneratorMojo.class, "/");
-        freemarkerConfig.setDefaultEncoding(Constants.DEFAULT_CHARSET);
-        Props props = PropUtils.getProps();
-        mxConfig = MxConfig.me().init(props);
-        entityConfig = EntityConfig.me().init(props);
-        mapperConfig = MapperConfig.me().init(props);
+    static {
+        JDBC_TYPE_MAP.put("TINYINT", "TINYINT");
+        JDBC_TYPE_MAP.put("SMALLINT", "SMALLINT");
+        JDBC_TYPE_MAP.put("MEDIUMINT", "INTEGER");
+        JDBC_TYPE_MAP.put("INT", "INTEGER");
+        JDBC_TYPE_MAP.put("INTEGER", "INTEGER");
+        JDBC_TYPE_MAP.put("BIGINT", "BIGINT");
+        JDBC_TYPE_MAP.put("FLOAT", "FLOAT");
+        JDBC_TYPE_MAP.put("DOUBLE", "DOUBLE");
+        JDBC_TYPE_MAP.put("REAL", "DOUBLE");
+        JDBC_TYPE_MAP.put("DECIMAL", "DECIMAL");
+        JDBC_TYPE_MAP.put("NUMERIC", "DECIMAL");
+        JDBC_TYPE_MAP.put("CHAR", "CHAR");
+        JDBC_TYPE_MAP.put("VARCHAR", "VARCHAR");
+        JDBC_TYPE_MAP.put("TINYTEXT", "LONGVARCHAR");
+        JDBC_TYPE_MAP.put("TEXT", "LONGVARCHAR");
+        JDBC_TYPE_MAP.put("MEDIUMTEXT", "LONGVARCHAR");
+        JDBC_TYPE_MAP.put("LONGTEXT", "LONGVARCHAR");
+        JDBC_TYPE_MAP.put("DATE", "DATE");
+        JDBC_TYPE_MAP.put("TIME", "TIME");
+        JDBC_TYPE_MAP.put("YEAR", "DATE");
+        JDBC_TYPE_MAP.put("DATETIME", "TIMESTAMP");
+        JDBC_TYPE_MAP.put("TIMESTAMP", "TIMESTAMP");
+        JDBC_TYPE_MAP.put("BIT", "BIT");
+        JDBC_TYPE_MAP.put("BINARY", "BINARY");
+        JDBC_TYPE_MAP.put("VARBINARY", "VARBINARY");
+        JDBC_TYPE_MAP.put("TINYBLOB", "BLOB");
+        JDBC_TYPE_MAP.put("BLOB", "BLOB");
+        JDBC_TYPE_MAP.put("MEDIUMBLOB", "BLOB");
+        JDBC_TYPE_MAP.put("LONGBLOB", "BLOB");
+        JDBC_TYPE_MAP.put("JSON", "LONGVARCHAR");
+        JDBC_TYPE_MAP.put("ENUM", "VARCHAR");
+        JDBC_TYPE_MAP.put("SET", "VARCHAR");
     }
 
-
     @Override
-    public void execute() throws MojoExecutionException, MojoFailureException {
-        //表前缀集合
-        String[] prefixs = StringUtils.split(StringUtils.defaultIfBlank(entityConfig.getTablePrefix(), ""), '|');
-        //不生成的表
-        List<String> tableExcludeList = Arrays.asList(StringUtils.split(StringUtils.defaultIfBlank(entityConfig.getTableExcludeList(), "").toLowerCase(), "|"));
-        //生成的表
-        List<String> tableList = Arrays.asList(StringUtils.split(StringUtils.defaultIfBlank(entityConfig.getTableList(), ""), "|"));
-        if (CollUtil.isEmpty(tableList)) {
-            try {
-                tableList = DbUtils.getTableNames();
-            } catch (Exception e) {
-                throw new RuntimeException("check database", e);
-            }
+    public void execute() throws MojoExecutionException {
+        Map<String, Object> dsYml = YmlUtil.getSection("mx.plugin.datasource");
+        Map<String, Object> entityYml = YmlUtil.getSection("mx.plugin.entity");
+        Map<String, Object> mapperYml = YmlUtil.getSection("mx.plugin.mapper");
+
+        String driverClass = YmlUtil.getStr(dsYml, "driver-class-name");
+        String url = YmlUtil.getStr(dsYml, "url");
+        String username = YmlUtil.getStr(dsYml, "username");
+        String password = YmlUtil.getStr(dsYml, "password");
+        if (StringUtils.isBlank(driverClass) || StringUtils.isBlank(url)
+                || StringUtils.isBlank(username) || StringUtils.isBlank(password)) {
+            throw new RuntimeException("mx.plugin.datasource 配置不完整");
         }
-        if (tableList == null) {
+
+        String dbName = YmlUtil.getStr(entityYml, "db-name");
+        if (StringUtils.isBlank(dbName)) {
+            throw new RuntimeException("mx.plugin.entity.db-name 不能为空");
+        }
+        String packageName = YmlUtil.getStr(entityYml, "package-name");
+        if (StringUtils.isBlank(packageName)) {
+            throw new RuntimeException("mx.plugin.entity.package-name 不能为空");
+        }
+        String idType = YmlUtil.getStr(entityYml, "id-type", "INPUT");
+        String tablePrefix = YmlUtil.getStr(entityYml, "table-prefix", "");
+        String tableListStr = YmlUtil.getStr(entityYml, "table-list", "");
+        String tableExcludeStr = YmlUtil.getStr(entityYml, "table-exclude-list", "");
+        boolean generateMapper = YmlUtil.getBool(entityYml, "generate-mapper", false);
+
+        // Mapper 配置（generateMapper=true 时才需要）
+        String mapperPackageName = null;
+        String baseMapper = DEFAULT_BASE_MAPPER;
+        String xmlPath = DEFAULT_XML_PATH;
+        if (generateMapper) {
+            mapperPackageName = YmlUtil.getStr(mapperYml, "package-name");
+            if (StringUtils.isBlank(mapperPackageName)) {
+                throw new RuntimeException("mx.plugin.mapper.package-name 不能为空");
+            }
+            baseMapper = YmlUtil.getStr(mapperYml, "base-mapper", DEFAULT_BASE_MAPPER);
+            xmlPath = YmlUtil.getStr(mapperYml, "xml-path", DEFAULT_XML_PATH);
+        }
+
+        String[] prefixes = StringUtils.split(tablePrefix, '|');
+        List<String> tableExcludeList = new ArrayList<>();
+        String[] excludeArr = StringUtils.split(StringUtils.defaultIfBlank(tableExcludeStr, "").toLowerCase(), "|");
+        if (excludeArr != null) {
+            tableExcludeList.addAll(Arrays.asList(excludeArr));
+        }
+        List<String> tableList = new ArrayList<>();
+        String[] tableArr = StringUtils.split(StringUtils.defaultIfBlank(tableListStr, ""), "|");
+        if (tableArr != null) {
+            tableList.addAll(Arrays.asList(tableArr));
+        }
+
+        if (CollUtil.isEmpty(tableList)) {
+            tableList = DbUtil.getTableNames(driverClass, url, username, password);
+        }
+        if (CollUtil.isEmpty(tableList)) {
+            PrintUtil.out(YELLOW, "未找到任何数据表");
             return;
         }
         for (String tableName : tableList) {
-            if (isTableExcludeList(tableExcludeList, tableName)) {
-                buildModel(getTableMeta(tableName), tableName, prefixs, entityConfig.isRemoveTablePrefix());
+            if (tableExcludeList.contains(tableName)) {
+                continue;
+            }
+            TableMeta tableMeta = DbUtil.getTableMeta(dbName, tableName, driverClass, url, username, password);
+            if (tableMeta == null) {
+                continue;
+            }
+            String modelName = resolveModelName(tableName, prefixes);
+            // 生成实体类
+            buildModel(tableMeta, modelName, tableName, packageName, idType);
+            // 是否生成 Mapper
+            if (generateMapper) {
+                buildMapper(tableMeta, modelName, tableName, packageName,
+                        mapperPackageName, baseMapper, xmlPath);
             }
         }
     }
 
-    /**
-     * 获取数据表元数据描述对象
-     *
-     * @param tableName 表名称
-     * @return 获取数据表元数据描述对象
-     */
-    private TableMeta getTableMeta(String tableName) {
-        Statement statement = null;
-        ResultSet resultSet = null;
-        Connection connection = null;
-        Map<String, ColumnInfo> tableFields = new LinkedHashMap<>();
-        List<String> pkFields = new LinkedList<>();
-        TableMeta meta = new TableMeta(pkFields, tableFields);
-        try {
-            connection = DbUtils.connection();
-            DatabaseMetaData dbMetaData = connection.getMetaData();
-            out(YELLOW, "数据库名称:" + entityConfig.getDbName());
-            out(YELLOW, "数据库用户名:" + mxConfig.getUserName());
-            out(YELLOW, "数据库表名:" + tableName);
-            resultSet = dbMetaData.getPrimaryKeys(entityConfig.getDbName(), dbMetaData.getUserName(), tableName);
-            if (resultSet == null) {
-                out(RED, tableName + "表没有设置主键,本次生成忽略");
-                return null;
-            } else {
-                while (resultSet.next()) {
-                    pkFields.add(resultSet.getString(4).toLowerCase());
-                }
-                if (pkFields.isEmpty()) {
-                    out(RED, tableName + "表没有设置主键,本次生成忽略");
-                    return null;
-                }
-            }
-            out(GREEN, ">>> " + "列名称 / " + "列类型 / " + "是否是主键 / " + "备注 / " + "是否为空");
-            statement = connection.createStatement(ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE);
-            resultSet = statement.executeQuery("SELECT * FROM " + tableName + " ");
-            ResultSetMetaData rsMetaData = resultSet.getMetaData();
-            for (int idx = 1; idx <= rsMetaData.getColumnCount(); idx++) {
-                // 获取字段元数据对象
-                ResultSet column = dbMetaData.getColumns(entityConfig.getDbName(), dbMetaData.getUserName(), tableName, rsMetaData.getColumnName(idx));
-                if (column.next()) {
-                    boolean nullable = ResultSetMetaData.columnNullable == rsMetaData.isNullable(idx);
-                    // 提取字段定义及字段默认值
-                    tableFields.put(rsMetaData.getColumnName(idx).toLowerCase(), new ColumnInfo(rsMetaData.getColumnName(idx).toLowerCase(), rsMetaData.getColumnClassName(idx), column.getString("TYPE_NAME"), column.getString("REMARKS"), nullable));
-                    out(GREEN, "--> " + rsMetaData.getColumnName(idx).toLowerCase() + "\t" + rsMetaData.getColumnClassName(idx) + "\t" + pkFields.contains(rsMetaData.getColumnName(idx).toLowerCase()) + "\t" + column.getString("REMARKS") + "\t" + nullable);
-                }
-                column.close();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            MxLog.error("代码生成异常", e);
-        } finally {
-            close(statement, resultSet, connection);
-        }
-        return meta;
-    }
+    // ==================== 实体类 ====================
 
-    /**
-     * 关闭数据库
-     *
-     * @param statement  Statement
-     * @param resultSet  ResultSet
-     * @param connection Connection
-     */
-    private void close(Statement statement, ResultSet resultSet, Connection connection) {
-        if (statement != null) {
-            try {
-                statement.close();
-            } catch (SQLException e) {
-                MxLog.error("关闭异常", e);
-            }
-        }
-        if (resultSet != null) {
-            try {
-                resultSet.close();
-            } catch (SQLException e) {
-                MxLog.error("关闭异常", e);
-            }
-        }
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (SQLException e) {
-                MxLog.error("关闭异常", e);
-            }
-        }
-    }
-
-
-    /**
-     * 检查是否可以生成表
-     *
-     * @param tableExcludeList 排序表集合
-     * @param tableName        表名
-     * @return 是否可以生成表
-     */
-    private boolean isTableExcludeList(List<String> tableExcludeList, String tableName) {
-        if (!tableExcludeList.isEmpty()) {
-            if (tableExcludeList.contains(tableName.toLowerCase())) {
-                return false;
-            } else {
-                boolean flag = false;
-                for (String excludedName : tableExcludeList) {
-                    if (StringUtils.contains(excludedName, "*") && StringUtils.startsWithIgnoreCase(tableName, StringUtils.substringBefore(excludedName, "*"))) {
-                        flag = true;
-                        break;
-                    }
-                }
-                return !flag;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * 生成实体
-     *
-     * @param tableMeta      表元数据
-     * @param tableName      表名
-     * @param prefixes       前缀数组
-     * @param isRemovePrefix 是否删除前缀
-     */
-    private void buildModel(TableMeta tableMeta, String tableName, String[] prefixes, boolean isRemovePrefix) {
-
-        if (tableMeta != null) {
-            //生成实体的参数
-            Map<String, Object> propMap = buildPropMap();
-            propMap.put(TABLE_NAME, tableName);
-            String modelName = null;
-            for (String prefix : prefixes) {
-                if (tableName.startsWith(prefix)) {
-                    if (isRemovePrefix) {
-                        tableName = tableName.substring(prefix.length());
-                    }
-                    modelName = StringUtils.capitalize(ModelUtils.propertyNameToFieldName(tableName));
-                    break;
-                }
-            }
-            if (StringUtils.isBlank(modelName)) {
-                modelName = StringUtils.capitalize(ModelUtils.propertyNameToFieldName(tableName));
-            }
-            propMap.put(MODEL_NAME, modelName);
-            // 存放所有字段
-            List<Attr> fieldList = new ArrayList<>();
-            // 用于生成字段名称常量
-            List<Attr> fieldConstantList = new ArrayList<>();
-            if (tableMeta.getPkSet().size() > 1) {
-                throw new RuntimeException("暂时不支持多主键");
-            } else {
-                propMap.put(IS_PRIMARY_KEY_IMPORT, 1);
-                propMap.put(PRIMARY_KEY_IMPORT, "");
-                propMap.put(PRIMARY_KEY_TYPE, tableMeta.getFieldMap().get(tableMeta.getPkSet().get(0)).getColumnType());
-                propMap.put(PRIMARY_KEY_NAME, StringUtils.uncapitalize(ModelUtils.propertyNameToFieldName(tableMeta.getPkSet().get(0))));
-                for (String key : tableMeta.getFieldMap().keySet()) {
-                    ColumnInfo ci = tableMeta.getFieldMap().get(key);
-                    Attr attr = ci.toAttr();
-                    fieldList.add(attr);
-                    fieldConstantList.add(new Attr("String", ci.getColumnName().toUpperCase(), ci.getColumnName(), ci.getJdbcType(), ci.getComment(), ci.isNullable()));
-                }
-            }
-            propMap.put(FIELD_LIST, fieldList);
-            // 为必免构造方法重复，构造参数数量相同则清空
-            propMap.put(FIELD_CONSTANT_LIST, fieldConstantList);
-            outFile(entityConfig.getProjectPath(), createEntityJavaFileName(modelName), ENTITY, propMap, entityConfig.getPackageName());
-            if (mapperConfig.isCreateMapper()) {
-                outFile(mapperConfig.getMapperProjectPath(), createMapperJavaFileName(modelName), MAPPER_JAVA, propMap, mapperConfig.getPackageName());
-                outFile(StringUtils.defaultIfBlank(mapperConfig.getXmlProjectPath(), mapperConfig.getMapperProjectPath()), createMapperXmlFileName(modelName), MAPPER_XML, propMap, mapperConfig.getXmlPath());
-            }
-
-        }
-    }
-
-    /**
-     * 输出文件
-     *
-     * @param projectPath    项目根目录
-     * @param targetFileName 文件名称
-     * @param tmplFile       模板名称
-     * @param propMap        参数
-     * @param packageName    包名
-     */
-    private void outFile(String projectPath, String targetFileName, String tmplFile, Map<String, Object> propMap, String packageName) {
-        Writer outWriter = null;
-        try {
-            String outPath = "${root}";
-            if (entityConfig.isCoverModel()) {
-                if (StringUtils.isNotBlank(projectPath)) {
-                    outPath = projectPath + File.separator + "src" + File.separator + "main" + File.separator + "java";
-                } else {
-                    outPath = System.getProperty("user.dir") + File.separator + "src" + File.separator + "main" + File.separator + "java";
-                }
-            } else {
-                if (StringUtils.isNotBlank(entityConfig.getOutputPath())) {
-                    outPath = entityConfig.getOutputPath();
-                }
-
-            }
-            File outputFile = new File(outPath, new File(packageName.replace(StrUtil.DOT, StrUtil.SLASH), targetFileName).getPath());
-            if (targetFileName.endsWith(XML_FILE_SUFFIX)) {
-                String xmlProjectPath = projectPath;
-                if (StringUtils.isBlank(xmlProjectPath)) {
-                    xmlProjectPath = System.getProperty("user.dir");
-                }
-                outputFile = new File(xmlProjectPath, "src" + File.separator + "main" + File.separator + "resources");
-                outputFile = new File(outputFile, new File(packageName.replace(StrUtil.DOT, StrUtil.SLASH), targetFileName).getPath());
-            }
-            File path = outputFile.getParentFile();
-            if (!path.exists()) {
-                path.mkdirs();
-            }
-            Template template = freemarkerConfig.getTemplate(tmplFile);
-            outWriter = new BufferedWriter(new OutputStreamWriter(Files.newOutputStream(outputFile.toPath()), StringUtils.defaultIfEmpty(freemarkerConfig.getOutputEncoding(), freemarkerConfig.getDefaultEncoding())));
-            template.process(propMap, outWriter);
-            out(YELLOW, "输出路径" + outputFile);
-        } catch (Exception e) {
-            MxLog.error("输出文件异常", e);
-        } finally {
-            if (outWriter != null) {
-                try {
-                    outWriter.flush();
-                    outWriter.close();
-                } catch (IOException e) {
-                    MxLog.error("关闭输出流异常", e);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * 通用参数
-     *
-     * @return 通用参数map
-     */
-    private Map<String, Object> buildPropMap() {
+    private void buildModel(TableMeta tableMeta, String modelName, String tableName,
+                            String packageName, String idType) {
         Map<String, Object> propMap = baseProp();
-        //实体类包名
-        propMap.put(MODEL_PACKAGE_NAME, entityConfig.getPackageName());
-        propMap.put(MAPPER_PACKAGE_NAME, mapperConfig.getPackageName());
-        propMap.put(IS_USE_CHAIN_MODE, entityConfig.isUseChainMode());
-        //#
-        propMap.put(JING, "#");
-        //{
-        propMap.put(LEFT, "{");
-        //}
-        propMap.put(RIGHT, "}");
-        return propMap;
+        propMap.put(PACKAGE_NAME, packageName);
+        propMap.put(TABLE_NAME, tableName);
+        propMap.put(MODEL_NAME, modelName);
+        propMap.put(ID_TYPE, idType);
+
+        if (tableMeta.getPkSet().size() > 1) {
+            throw new RuntimeException("暂不支持多主键: " + tableName);
+        }
+        String pkField = tableMeta.getPkSet().get(0);
+        propMap.put(PRIMARY_KEY_NAME, StringUtils.uncapitalize(ModelUtil.propertyNameToFieldName(pkField)));
+
+        List<Attr> fieldList = new ArrayList<>();
+        List<Attr> fieldConstantList = new ArrayList<>();
+        for (String key : tableMeta.getFieldMap().keySet()) {
+            ColumnInfo ci = tableMeta.getFieldMap().get(key);
+            Attr attr = ci.toAttr();
+            fieldList.add(attr);
+            fieldConstantList.add(new Attr("String", ci.getColumnName().toUpperCase(),
+                    ci.getColumnName(), ci.getJdbcType(), ci.getComment(), ci.isNullable()));
+        }
+        propMap.put(FIELD_LIST, fieldList);
+        propMap.put(FIELD_CONSTANT_LIST, fieldConstantList);
+
+        outJavaFile(modelName + ".java", propMap, packageName, ENTITY);
+    }
+
+    // ==================== Mapper ====================
+
+    private void buildMapper(TableMeta tableMeta, String modelName, String tableName,
+                             String entityPackageName, String mapperPackageName,
+                             String baseMapper, String xmlPath) {
+        String entityFullClassName = entityPackageName + "." + modelName;
+
+        if (tableMeta.getPkSet().size() > 1) {
+            throw new RuntimeException("暂不支持多主键: " + tableName);
+        }
+        String pkColumnName = tableMeta.getPkSet().get(0);
+        String pkVarName = StringUtils.uncapitalize(ModelUtil.propertyNameToFieldName(pkColumnName));
+        ColumnInfo pkColumnInfo = tableMeta.getFieldMap().get(pkColumnName);
+
+        List<Map<String, Object>> columnList = new ArrayList<>();
+        for (Map.Entry<String, ColumnInfo> entry : tableMeta.getFieldMap().entrySet()) {
+            ColumnInfo ci = entry.getValue();
+            Attr attr = ci.toAttr();
+            Map<String, Object> col = new LinkedHashMap<>();
+            col.put("varName", attr.getVarName());
+            col.put("columnName", attr.getColumnName());
+            col.put("jdbcType", toJdbcType(ci.getJdbcType()));
+            col.put("varType", ci.getColumnType());
+            col.put("isPrimaryKey", pkColumnName.equals(entry.getKey()));
+            columnList.add(col);
+        }
+
+        Map<String, Object> propMap = baseProp();
+        propMap.put(MAPPER_PACKAGE_NAME, mapperPackageName);
+        propMap.put(ENTITY_FULL_CLASS_NAME, entityFullClassName);
+        propMap.put(BASE_MAPPER, baseMapper);
+        propMap.put(TABLE_NAME, tableName);
+        propMap.put(MODEL_NAME, modelName);
+        propMap.put(PRIMARY_KEY_NAME, pkVarName);
+        propMap.put(PRIMARY_KEY_COLUMN_NAME, pkColumnName);
+        propMap.put(PRIMARY_KEY_JDBC_TYPE, pkColumnInfo != null ? toJdbcType(pkColumnInfo.getJdbcType()) : "VARCHAR");
+        propMap.put(COLUMN_LIST, columnList);
+
+        outJavaFile("I" + modelName + "Mapper.java", propMap, mapperPackageName, MAPPER);
+        outResourceFile(xmlPath, modelName + "Mapper.xml", propMap, MAPPER_XML);
+    }
+
+    // ==================== 工具方法 ====================
+
+    private static String toJdbcType(String mysqlType) {
+        if (StringUtils.isBlank(mysqlType)) {
+            return "VARCHAR";
+        }
+        String upper = mysqlType.toUpperCase().replace(" UNSIGNED", "").trim();
+        int paren = upper.indexOf('(');
+        if (paren > 0) {
+            upper = upper.substring(0, paren);
+        }
+        return JDBC_TYPE_MAP.getOrDefault(upper, upper);
+    }
+
+    private String resolveModelName(String tableName, String[] prefixes) {
+        for (String prefix : prefixes) {
+            if (StringUtils.isNotBlank(prefix) && tableName.startsWith(prefix)) {
+                return StringUtils.capitalize(ModelUtil.propertyNameToFieldName(tableName.substring(prefix.length())));
+            }
+        }
+        return StringUtils.capitalize(ModelUtil.propertyNameToFieldName(tableName));
     }
 }

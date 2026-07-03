@@ -1,21 +1,19 @@
 package com.mx.spring.dev.util;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import java.util.Objects;
-
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
+ * @Date 2026/06/26.
+ * @Time: 12:00.
  * @Description: web工具类
  */
 public class WebUtil {
-
 
     /**
      * 是否ajax请求
@@ -34,7 +32,7 @@ public class WebUtil {
      * @return
      */
     public static String baseUrl() {
-        HttpServletRequest request = request();
+        HttpServletRequest request = getRequest();
         //协议 :// ip地址 ：端口号 /
         return request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort();
     }
@@ -42,21 +40,27 @@ public class WebUtil {
     /**
      * 获取request
      *
-     * @return
+     * @return HttpServletRequest
      */
-    public static HttpServletRequest request() {
-        ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        return Objects.requireNonNull(servletRequestAttributes).getRequest();
+    public static HttpServletRequest getRequest() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            throw new IllegalStateException("不在Web请求上下文中，无法获取HttpServletRequest");
+        }
+        return attributes.getRequest();
     }
 
     /**
      * 获取response
      *
-     * @return
+     * @return HttpServletResponse
      */
-    public static HttpServletResponse response() {
-        ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        return Objects.requireNonNull(servletRequestAttributes).getResponse();
+    public static HttpServletResponse getResponse() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            throw new IllegalStateException("不在Web请求上下文中，无法获取HttpServletResponse");
+        }
+        return attributes.getResponse();
     }
 
     /**
@@ -65,6 +69,6 @@ public class WebUtil {
      * @return
      */
     public static HttpSession session() {
-        return request().getSession();
+        return getRequest().getSession();
     }
 }

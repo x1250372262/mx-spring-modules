@@ -8,10 +8,12 @@ import java.util.function.Supplier;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
+ * @Date 2026/06/26.
+ * @Time: 12:00.
  * @Description: bean工具类
  */
 public class BeanUtil {
+
 
     /**
      * 复制bean
@@ -22,28 +24,11 @@ public class BeanUtil {
      * @return 目标对象
      */
     public static <S, T> T copy(S source, Supplier<T> target, String... ignoreProperties) throws MxException {
-        return copy(source, target, null, ignoreProperties);
-    }
-
-    /**
-     * 复制bean
-     *
-     * @param source           要复制的
-     * @param target           目标对象
-     * @param callBack         处理额外数据接口
-     * @param ignoreProperties 忽略字段
-     * @return 目标对象
-     */
-    public static <S, T> T copy(S source, Supplier<T> target, BeanUtilCallBack<S, T> callBack, String... ignoreProperties) throws MxException {
         if (source == null || target == null || target.get() == null) {
             return null;
         }
         T t = target.get();
         cn.hutool.core.bean.BeanUtil.copyProperties(source, t, ignoreProperties);
-        if (callBack != null) {
-            // 回调
-            callBack.callBack(source, t);
-        }
         return t;
     }
 
@@ -56,27 +41,10 @@ public class BeanUtil {
      * @return 目标对象
      */
     public static <S, T> T duplicate(S source, T target, String... ignoreProperties) throws MxException {
-        return duplicate(source, target, null, ignoreProperties);
-    }
-
-    /**
-     * 复制bean
-     *
-     * @param source           要复制的
-     * @param target           目标对象
-     * @param callBack         处理额外数据接口
-     * @param ignoreProperties 忽略字段
-     * @return 目标对象
-     */
-    public static <S, T> T duplicate(S source, T target, BeanUtilCallBack<S, T> callBack, String... ignoreProperties) throws MxException {
         if (source == null || target == null) {
             return null;
         }
         cn.hutool.core.bean.BeanUtil.copyProperties(source, target, ignoreProperties);
-        if (callBack != null) {
-            // 回调
-            callBack.callBack(source, target);
-        }
         return target;
     }
 
@@ -130,6 +98,7 @@ public class BeanUtil {
          */
         void callBack(S s, T t) throws MxException;
     }
+
 
 
 }

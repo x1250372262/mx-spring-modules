@@ -1,103 +1,70 @@
 package com.mx.spring.security.base.dto;
 
 import com.mx.spring.dev.exception.MxException;
+import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.base.bean.SecurityUserBean;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
 import java.io.Serializable;
+
+import static com.mx.spring.security.base.constant.PermissionConstant.*;
 
 /**
  * @Author: mengxiang.
  * @create: 2021-09-03 15:08
  * @Description:
  */
-@ApiModel(value = "管理员信息", description = "管理员信息")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class SecurityUserDTO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /**
      * 用户名
      */
-    @ApiModelProperty(value = "用户名", required = true)
-    @NotBlank(message = "不能为空")
+    @NotBlank(message = USER_NAME_NOT_EMPTY_MSG)
+    @I18nKey(value = USER_NAME_NOT_EMPTY_I18N_KEY)
     private String userName;
 
     /**
      * 真实姓名
      */
-    @ApiModelProperty(value = "真实姓名", required = true)
-    @NotBlank(message = "不能为空")
+    @NotBlank(message = REAL_NAME_NOT_EMPTY_MSG)
+    @I18nKey(value = REAL_NAME_NOT_EMPTY_I18N_KEY)
     private String realName;
 
     /**
      * 头像
      */
-    @ApiModelProperty(value = "头像")
     private String photoUri;
 
     /**
      * 手机号
      */
-    @ApiModelProperty(value = "手机号", required = true)
-    @NotBlank(message = "不能为空")
+    @NotBlank(message = MOBILE_NOT_EMPTY_MSG)
+    @I18nKey(value = MOBILE_NOT_EMPTY_I18N_KEY)
     private String mobile;
 
     /**
      * 性别
      */
-    @ApiModelProperty(value = "性别 1男 2女", required = true)
-    @NotNull(message = "不能为空")
+    @NotNull(message = GENDER_NOT_EMPTY_MSG)
+    @I18nKey(value = GENDER_NOT_EMPTY_I18N_KEY)
     private Integer gender;
 
     public SecurityUserBean toBean() throws MxException {
         return BeanUtil.copy(this, SecurityUserBean::new);
-    }
-
-    public String getUserName() {
-        return userName;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public String getRealName() {
-        return realName;
-    }
-
-    public void setRealName(String realName) {
-        this.realName = realName;
-    }
-
-    public String getPhotoUri() {
-        return photoUri;
-    }
-
-    public void setPhotoUri(String photoUri) {
-        this.photoUri = photoUri;
-    }
-
-    public String getMobile() {
-        return mobile;
-    }
-
-    public void setMobile(String mobile) {
-        this.mobile = mobile;
-    }
-
-    public Integer getGender() {
-        return gender;
-    }
-
-    public void setGender(Integer gender) {
-        this.gender = gender;
-    }
-
-    @Override
-    public String toString() {
-        return "SecurityUserDTO{" + "userName='" + userName + '\'' + ", realName='" + realName + '\'' + ", photoUri='" + photoUri + '\'' + ", mobile='" + mobile + '\'' + ", gender=" + gender + '}';
     }
 }

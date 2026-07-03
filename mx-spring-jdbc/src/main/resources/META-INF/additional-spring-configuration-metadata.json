@@ -1,0 +1,33 @@
+{
+  "properties": [
+    {
+      "name": "mybatis-plus.global-config.banner",
+      "type": "java.lang.Boolean",
+      "description": "是否显示 MyBatis Plus banner",
+      "defaultValue": false
+    },
+    {
+      "name": "mybatis-plus.configuration.log-impl",
+      "type": "java.lang.String",
+      "description": "SQL 日志实现",
+      "defaultValue": "org.apache.ibatis.logging.log4j2.Log4j2Impl"
+    },
+    {
+      "name": "mybatis-plus.configuration.map-underscore-to-camel-case",
+      "type": "java.lang.Boolean",
+      "description": "下划线转驼峰命名",
+      "defaultValue": true
+    },
+    {
+      "name": "mybatis-plus.type-aliases-package",
+      "type": "java.lang.String",
+      "description": "实体类包扫描路径"
+    },
+    {
+      "name": "mybatis-plus.mapper-locations",
+      "type": "java.lang.String",
+      "description": "Mapper XML 文件位置",
+      "defaultValue": "classpath*:mybatis/mapper/*.xml"
+    }
+  ]
+}

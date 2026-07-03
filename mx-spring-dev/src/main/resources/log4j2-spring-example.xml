@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration status="WARN" monitorInterval="30">
+
+    <Properties>
+        <Property name="logPath">./logs</Property>
+        <Property name="pattern">
+            %d{yyyy-MM-dd HH:mm:ss.SSS} [%t][%X{logId}] %-5level %logger{36} - %msg%n
+        </Property>
+    </Properties>
+
+    <Appenders>
+
+        <!-- 控制台 -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{${pattern}}"/>
+        </Console>
+
+        <!-- 普通日志 -->
+        <RollingFile name="fileInfo"
+                     fileName="${logPath}/info.log"
+                     filePattern="${logPath}/%d{yyyyMMdd}/info-%d{yyyyMMddHH}-%i.log">
+            <PatternLayout pattern="${pattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- 错误日志 -->
+        <RollingFile name="fileError"
+                     fileName="${logPath}/error.log"
+                     filePattern="${logPath}/%d{yyyyMMdd}/error-%d{yyyyMMddHH}-%i.log">
+            <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            <PatternLayout pattern="${pattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+        <!-- SQL日志 -->
+        <RollingFile name="fileSql"
+                     fileName="${logPath}/sql.log"
+                     filePattern="${logPath}/%d{yyyyMMdd}/sql-%d{yyyyMMddHH}-%i.log">
+            <PatternLayout pattern="${pattern}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingFile>
+
+    </Appenders>
+
+    <Loggers>
+
+        <!-- ========== 业务日志 ========== -->
+        <Logger name="com.mx" level="DEBUG"/>
+        <Logger name="com.ceshi" level="DEBUG"/>
+
+        <!-- ========== SQL 日志（控制台 + 文件） ========== -->
+        <Logger name="com.ceshi.app.mapper" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="fileSql"/>
+        </Logger>
+
+        <!-- MyBatis Plus SQL 打印 -->
+        <Logger name="com.baomidou.mybatisplus" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="fileSql"/>
+        </Logger>
+
+        <!-- MyBatis SQL 打印 -->
+        <Logger name="org.mybatis" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="fileSql"/>
+        </Logger>
+
+        <!-- ========== Spring 框架（只输出 WARN 以上） ========== -->
+        <Logger name="org.springframework" level="WARN"/>
+
+        <!-- ========== 连接池 ========== -->
+        <Logger name="com.zaxxer.hikari" level="INFO"/>
+
+        <!-- ========== 屏蔽无用日志 ========== -->
+        <Logger name="sun.rmi" level="OFF"/>
+        <Logger name="java.rmi" level="OFF"/>
+        <Logger name="javax.management" level="OFF"/>
+        <Logger name="javax.management.remote.rmi" level="OFF"/>
+        <Logger name="jdk.management" level="OFF"/>
+        <Logger name="jdk.event" level="OFF"/>
+        <Logger name="org.jboss" level="OFF"/>
+        <Logger name="io.netty" level="OFF"/>
+        <Logger name="reactor" level="OFF"/>
+        <Logger name="org.apache.catalina" level="WARN"/>
+        <Logger name="org.apache.coyote" level="WARN"/>
+        <Logger name="org.apache.tomcat" level="WARN"/>
+        <Logger name="org.hibernate.validator" level="WARN"/>
+        <Logger name="net.sf.jsqlparser" level="WARN"/>
+
+        <!-- ========== 根日志 ========== -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="fileInfo"/>
+            <AppenderRef ref="fileError"/>
+        </Root>
+
+    </Loggers>
+
+</configuration>

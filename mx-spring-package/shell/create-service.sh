@@ -31,4 +31,4 @@ echo "WantedBy=multi-user.target" >> $DIR_SERVICE
 
 echo "文件写入完成"
 
-echo "服务创建完成:"FILE_SERVICE
+echo "服务创建完成:$FILE_SERVICE"

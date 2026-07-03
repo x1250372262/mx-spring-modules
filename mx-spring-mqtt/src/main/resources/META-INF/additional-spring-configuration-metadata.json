@@ -1,0 +1,38 @@
+{
+  "properties": [
+    {
+      "name": "mx.mqtt.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 MQTT 模块.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.mqtt.auto-init",
+      "type": "java.lang.Boolean",
+      "description": "是否在应用启动后自动连接所有客户端.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.mqtt.name",
+      "type": "java.lang.String",
+      "description": "客户端名称，多个用 | 分隔.",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.mqtt.config-map",
+      "type": "java.util.Map<java.lang.String, com.mx.spring.mqtt.MqttProperties$MqttConfig>",
+      "description": "客户端配置，key 为客户端名称.",
+      "sourceType": "com.mx.spring.mqtt.config.MqttConfig"
+    }
+  ],
+  "hints": [
+    {
+      "name": "mx.mqtt.name",
+      "providers": [
+        {
+          "name": "any"
+        }
+      ]
+    }
+  ]
+}

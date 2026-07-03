@@ -1,15 +1,17 @@
 package com.mx.spring.dev.result;
 
-import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.code.ICode;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import com.mx.spring.dev.result.jackson.MxResultSerializer;
+import com.mx.spring.dev.support.i18n.I18nHelper;
+import com.mx.spring.dev.support.json.JSON;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -19,104 +21,91 @@ import java.util.Objects;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
- * @Description: 通用请求返回数据-操作消息提醒
+ * @Date 2026/06/26.
+ * @Time: 12:00.
+ * @Description: 通用请求结果
  */
-@ApiModel(value = "MxResult", description = "通用请求返回数据-操作消息提醒")
-public class MxResult<T> implements Serializable {
+@JsonSerialize(using = MxResultSerializer.class)
+public class MxResult implements Serializable {
 
-    @ApiModelProperty(value = "错误码")
     private String code;
 
-    @ApiModelProperty(value = "错误信息")
     private String msg;
-
-    @ApiModelProperty(value = "返回数据")
-    private T data;
 
     private Map<String, Object> attrs = new HashMap<>();
 
-    public MxResult(String code, String msg, T data) {
+    /** 是否跳过 null 字段，默认 true */
+    private boolean skipNull = true;
+
+    public MxResult(String code) {
+        this.code = code;
+    }
+
+    public MxResult(String code, String msg) {
         this.code = code;
         this.msg = msg;
-        this.data = data;
     }
 
     public MxResult() {
     }
 
-    public Map<String, Object> attrs() {
-        return attrs;
+    @JsonIgnore
+    public boolean isSuccess() {
+        return Code.SUCCESS.code().equals(code());
     }
 
-    @SuppressWarnings("unchecked")
-    public <M> M attr(String attrKey) {
-        return (M) this.attrs.get(attrKey);
+    public static MxResult create() {
+        return new MxResult();
     }
 
-    public MxResult<T> attr(String attrKey, Object attrValue) {
-        this.attrs.put(attrKey, attrValue);
-        return this;
+    public static MxResult create(String code) {
+        return new MxResult(code);
     }
 
-
-    public MxResult<T> data(Object attrValue) {
-        this.attrs.put("data", attrValue);
-        return this;
+    public static MxResult create(String code, String msg) {
+        return new MxResult(code, msg);
     }
 
-    public MxResult<T> attr(String attrKey, Object attrValue, Object defaultValue) {
-        this.attrs.put(attrKey, ObjectUtils.defaultIfNull(attrValue, defaultValue));
-        return this;
+    public static MxResult create(ICode iCode) {
+        return create(iCode.code()).msg(I18nHelper.getMsg(iCode.i18nKey(), iCode.msg()));
     }
 
-    public MxResult<T> attrs(Map<String, Object> attrs) {
-        this.attrs = attrs;
-        return this;
-    }
-
-    public static <T> boolean check(MxResult<T> result) {
-        return Code.SUCCESS.code().equals(result.code);
-    }
-
-    public boolean check() {
-        return Code.SUCCESS.code().equals(this.code);
+    public static MxResult create(ICode iCode, String msg) {
+        return create(iCode.code()).msg(msg);
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static <T> MxResult<T> result(Object object) {
-        if (object != null) {
-            return MxResult.ok();
-        }
-        return MxResult.fail();
+    public static MxResult result(boolean result) {
+        return result ? ok() : fail();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static <T> MxResult<T> result(int result) {
-        if (result >= 1) {
-            return MxResult.ok();
-        }
-        return MxResult.fail();
+    public static MxResult result(Object object) {
+        return object != null ? ok() : fail();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static <T> MxResult<T> result(List<?> list) {
-        if (CollectionUtil.isNotEmpty(list)) {
-            return MxResult.ok();
-        }
-        return MxResult.fail();
+    public static MxResult result(int result) {
+        return result >= 1 ? ok() : fail();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static <T> MxResult<T> result(int[] result) {
+    public static MxResult result(List<?> list) {
+        return CollUtil.isNotEmpty(list) ? ok() : fail();
+    }
+
+    /**
+     * 根据参数返回成功还是失败
+     */
+    public static MxResult result(int[] result) {
         if (result != null && result.length > 0) {
             return MxResult.ok();
         }
@@ -126,59 +115,46 @@ public class MxResult<T> implements Serializable {
     /**
      * 成功result
      */
-    public static <T> MxResult<T> ok() {
+    public static MxResult ok() {
         return MxResult.create(Code.SUCCESS);
     }
 
     /**
-     * 成功result
-     */
-    public static <T> MxResult<T> ok(T data) {
-        return MxResult.create(Code.SUCCESS, data);
-    }
-
-
-    /**
+     * /**
      * 失败result
      */
-    public static <T> MxResult<T> fail() {
+    public static MxResult fail() {
         return MxResult.create(Code.ERROR);
     }
 
-    public static <T> MxResult<T> create(ICode iCode) {
-        return create(iCode, null);
+    public static MxResult okData(Object data) {
+        return ok().data(data);
     }
 
-    public static <T> MxResult<T> create(ICode iCode, T data) {
-        return new MxResult<>(iCode.code(), iCode.msg(), data);
-    }
-
-    public static <T> MxResult<T> create(String code, String msg) {
-        return create(code, msg, null);
-    }
-
-    public static <T> MxResult<T> create(String code, String msg, T data) {
-        return new MxResult<>(code, msg, data);
+    public static MxResult failData(Object data) {
+        return fail().data(data);
     }
 
 
-    public static <T> MxResult<T> sameName() {
-        return MxResult.create(Code.FIELDS_EXISTS.code(), StrUtil.format(Code.FIELDS_EXISTS.msg(), "名称"));
+    public static MxResult sameName() {
+        String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
+        return MxResult.create(Code.FIELDS_EXISTS.code()).msg(StrUtil.format(i18nMsg, "名称"));
     }
 
-    public static <T> MxResult<T> sameData(String msg) {
-        return MxResult.create(Code.FIELDS_EXISTS.code(), StrUtil.format(Code.FIELDS_EXISTS.msg(), msg));
+    public static MxResult sameData(String msg) {
+        String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
+        return MxResult.create(Code.FIELDS_EXISTS.code()).msg(StrUtil.format(i18nMsg, msg));
     }
 
-    public static <T> MxResult<T> noVersion() {
+    public static MxResult noVersion() {
         return MxResult.create(Code.VERSION_NOT_SAME);
     }
 
-    public static <T> MxResult<T> noData() {
+    public static MxResult noData() {
         return MxResult.create(Code.NO_DATA);
     }
 
-    public static <T> MxResult<T> noLogin() {
+    public static MxResult noLogin() {
         return MxResult.create(Code.NOT_LOGIN);
     }
 
@@ -186,53 +162,73 @@ public class MxResult<T> implements Serializable {
         return Objects.equals(var1, var2);
     }
 
+    public String toJson() {
+        return JSON.toJSONString(this);
+    }
 
+    @JsonProperty
     public String code() {
         return code;
     }
 
-    public String msg() {
-        return StringUtils.trimToEmpty(msg);
-    }
-
-    public String toJson() {
-        return JSONObject.toJSONString(this, SerializerFeature.PrettyFormat);
-    }
-
-    public T data() {
-        return this.data;
-    }
-
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
+    public MxResult code(String code) {
         this.code = code;
+        return this;
     }
 
-    public String getMsg() {
+    @JsonProperty
+    public String msg() {
         return msg;
     }
 
-    public void setMsg(String msg) {
+    public MxResult msg(String msg) {
         this.msg = msg;
+        return this;
     }
 
-    public T getData() {
-        return data;
+    @JsonIgnore
+    public boolean isSkipNull() {
+        return skipNull;
     }
 
-    public void setData(T data) {
-        this.data = data;
+    public MxResult skipNull(boolean skipNull) {
+        this.skipNull = skipNull;
+        return this;
     }
 
-    public Map<String, Object> getAttrs() {
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public Map<String, Object> attrs() {
         return attrs;
     }
 
-    public void setAttrs(Map<String, Object> attrs) {
+    public MxResult attrs(Map<String, Object> attrs) {
         this.attrs = attrs;
+        return this;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T attr(String attrKey) {
+        return (T) this.attrs.get(attrKey);
+    }
+
+    public MxResult attr(String attrKey, Object attrValue) {
+        this.attrs.put(attrKey, attrValue);
+        return this;
+    }
+
+    public MxResult attr(String attrKey, Object attrValue, Object defaultValue) {
+        this.attrs.put(attrKey, ObjectUtils.getIfNull(attrValue, defaultValue));
+        return this;
+    }
+
+    public MxResult data(Object attrValue) {
+        this.attrs.put("data", attrValue);
+        return this;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T data() {
+        return (T) this.attrs.get("data");
     }
 }

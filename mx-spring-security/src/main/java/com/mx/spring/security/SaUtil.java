@@ -1,99 +1,154 @@
 package com.mx.spring.security;
 
+import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.constants.Constants;
-import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.util.WebUtil;
+import com.mx.spring.security.adapter.ICacheStorageAdapter;
+import com.mx.spring.security.base.bean.LoginUser;
 import com.mx.spring.security.base.config.MxSecurityConfig;
-import com.mx.spring.security.base.model.SecurityUser;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Objects;
 
-/**
- * @Author: mengxiang.
- * @create: 2021-09-04 11:59
- * @Description:
- */
+import static com.mx.spring.security.base.constant.SecurityConstants.*;
+
 @Component
+@RequiredArgsConstructor
 public class SaUtil {
 
-    /**
-     * redis缓存中key user-info:客户端:用户id
-     */
-    public final static String USER_INFO = "user-info:{}:{}";
-    /**
-     * redis缓存权限列表 permission:客户端:token:类型:用户id
-     */
-    public final static String PERMISSION_LIST = "permission:{}:{}:{}:{}";
-    @Value("${sa-token.token-name}")
-    private String tokenName;
-    @Value("${sa-token.token-name}")
-    private String token;
+    private final MxSecurityConfig mxSecurityConfig;
+    private final SaTokenConfig saTokenConfig;
+    private final ICacheStorageAdapter cacheStoreAdapter;
 
-    @Autowired
-    private MxSecurityConfig mxSecurityConfig;
-
-    public boolean isFounder(String loginId, String token) throws MxException {
-        if (StringUtils.isBlank(token)) {
-            token = token();
-        }
-        return Objects.equals(user(loginId, token).getFounder(), Constants.BOOL_TRUE);
-    }
-
-    public boolean isFounder(String loginId) throws MxException {
+    public boolean isFounder(String loginId) throws Exception {
         if (StringUtils.isBlank(loginId)) {
             loginId = loginId();
         }
-        return Objects.equals(user(loginId).getFounder(), Constants.BOOL_TRUE);
+        if (StringUtils.isBlank(loginId)) {
+            return false;
+        }
+        LoginUser loginUser = user(loginId);
+        if (loginUser == null) {
+            return false;
+        }
+        return Objects.equals(loginUser.getFounder(), Constants.BOOL_TRUE);
     }
 
-    public boolean isFounder() throws MxException {
+    public boolean isFounder() throws Exception {
         return isFounder(loginId());
     }
 
-    public String loginId() throws MxException {
+    /**
+     * 获取登录用户id
+     *
+     * @return
+     * @throws Exception
+     */
+    public String loginId() throws Exception {
         return loginId(token());
     }
 
-    public String loginId(String token) throws MxException {
+    /**
+     * 获取登录用户id
+     *
+     * @param token
+     * @return
+     * @throws Exception
+     */
+    public String loginId(String token) throws Exception {
         return (String) StpUtil.getLoginIdByToken(token);
     }
 
-    public String token() throws MxException {
-        return WebUtil.request().getHeader(tokenName);
+    /**
+     * 获取前端传过来的token
+     *
+     * @return
+     * @throws Exception
+     */
+    public String token() throws Exception {
+        return WebUtil.getRequest().getHeader(saTokenConfig.getTokenName());
     }
 
-    public SecurityUser user(String loginId, String token) throws MxException {
-        String userKey = StrUtil.format(USER_INFO, mxSecurityConfig.getClient(), loginId);
-        return (SecurityUser) StpUtil.getTokenSessionByToken(token).get(userKey);
+    public LoginUser user(String loginId) throws Exception {
+        String userKey = StrUtil.format(USER_INFO, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        return cacheStoreAdapter.getUser(userKey);
     }
 
-    public SecurityUser user(String loginId) throws MxException {
-        return user(loginId, token());
-    }
-
-    public SecurityUser user() throws MxException {
+    public LoginUser user() throws Exception {
         return user(loginId());
     }
 
-    public String getTokenName() {
-        return tokenName;
+    public void lock(String loginId) throws Exception {
+        String lockKey = StrUtil.format(LOCK_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.lock(lockKey, loginId);
     }
 
-    public void setTokenName(String tokenName) {
-        this.tokenName = tokenName;
+    public void unlock(String loginId) throws Exception {
+        String lockKey = StrUtil.format(LOCK_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.unlock(lockKey);
     }
 
-    public String getToken() {
-        return token;
+    public boolean checkLock(String loginId) throws Exception {
+        String lockKey = StrUtil.format(LOCK_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        return cacheStoreAdapter.checkLock(lockKey);
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setDefaultPassword(String loginId) throws Exception {
+        String defaultPasswordKey = StrUtil.format(UPDATE_DEFAULT_PASSWORD_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.setDefaultPasswordKey(defaultPasswordKey, loginId);
+    }
+
+    public void removeDefaultPassword(String loginId) throws Exception {
+        String defaultPasswordKey = StrUtil.format(UPDATE_DEFAULT_PASSWORD_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.removeDefaultPasswordKey(defaultPasswordKey);
+    }
+
+    public boolean checkDefaultPassword(String loginId) throws Exception {
+        String defaultPasswordKey = StrUtil.format(UPDATE_DEFAULT_PASSWORD_KEY, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        return cacheStoreAdapter.checkDefaultPassword(defaultPasswordKey);
+    }
+
+    public List<String> permissionList(Object loginId) throws Exception {
+        String permissionKey = StrUtil.format(PERMISSION_LIST, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        return cacheStoreAdapter.permissionList(permissionKey);
+    }
+
+    public void cachePermission(Object loginId, List<String> permissionList) throws Exception {
+        if (loginId == null || permissionList == null) {
+            return;
+        }
+        String permissionKey = StrUtil.format(PERMISSION_LIST, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.cachePermission(permissionKey, permissionList);
+    }
+
+    public void cacheUser(LoginUser loginUser) throws Exception {
+        if (loginUser == null) {
+            throw new RuntimeException("loginUser is null");
+        }
+        String userKey = StrUtil.format(USER_INFO, mxSecurityConfig.getProject(), loginUser.getClient(), mxSecurityConfig.getDevice(), loginUser.getId());
+        cacheStoreAdapter.cacheUser(userKey, loginUser);
+    }
+
+    public void clearPermission() throws Exception {
+        String loginId = loginId();
+        if (StringUtils.isBlank(loginId)) {
+            return;
+        }
+        String permissionKey = StrUtil.format(PERMISSION_LIST, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.clearPermission(permissionKey);
+    }
+
+    public void clearUser() throws Exception {
+        String loginId = loginId();
+        if (StringUtils.isBlank(loginId)) {
+            return;
+        }
+        String userKey = StrUtil.format(USER_INFO, mxSecurityConfig.getProject(), mxSecurityConfig.getClient(), mxSecurityConfig.getDevice(), loginId);
+        cacheStoreAdapter.clearUser(userKey);
     }
 }

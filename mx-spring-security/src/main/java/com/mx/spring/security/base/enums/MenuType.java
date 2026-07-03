@@ -6,6 +6,7 @@ package com.mx.spring.security.base.enums;
  * @Description: 菜单类型枚举
  */
 public enum MenuType {
+
     /**
      * 默认
      */
@@ -28,16 +29,12 @@ public enum MenuType {
     }
 
     public static MenuType valueTo(int value) {
-        switch (value) {
-            case 0:
-                return DEFAULT;
-            case 1:
-                return PUBLIC;
-            case 2:
-                return FOUNDER;
-            default:
-                return null;
-        }
+        return switch (value) {
+            case 0 -> DEFAULT;
+            case 1 -> PUBLIC;
+            case 2 -> FOUNDER;
+            default -> null;
+        };
     }
 
     public int value() {

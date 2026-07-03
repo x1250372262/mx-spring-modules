@@ -3,9 +3,7 @@ package com.mx.spring.security.handler;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.security.base.bean.LoginResult;
 import com.mx.spring.security.base.model.SecurityUser;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
@@ -23,7 +21,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult<LoginResult> loginBefore(Map<String, String> params) throws MxException;
+    MxResult loginBefore(Map<String, String> params) throws MxException;
 
     /**
      * 登录成功
@@ -33,7 +31,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult<LoginResult> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    MxResult loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录失败
@@ -43,8 +41,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult<LoginResult> loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
-
+    MxResult loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录完成事件
@@ -61,19 +58,21 @@ public interface ILoginHandler {
      * 退出之前
      *
      * @param params
+     * @param loginId
      * @return
      * @throws MxException
      */
-    MxResult<LoginResult> logoutBefore(Map<String, String> params) throws MxException;
+    MxResult logoutBefore(Map<String, String> params, String loginId) throws MxException;
 
     /**
      * 退出之后
      *
      * @param params
+     * @param loginId
      * @return
      * @throws MxException
      */
-    MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException;
+    MxResult logoutAfter(Map<String, String> params, String loginId) throws MxException;
 
     /**
      * 自定义检查登录逻辑 默认不处理 验证失败抛出notLogin异常
@@ -83,42 +82,4 @@ public interface ILoginHandler {
      */
     void checkLoginCustom(SecurityUser securityUser) throws MxException;
 
-
-    @Component
-    class DefaultLoginHandler implements ILoginHandler {
-
-        @Override
-        public MxResult<LoginResult> loginBefore(Map<String, String> params) throws MxException {
-            return MxResult.ok();
-        }
-
-        @Override
-        public MxResult<LoginResult> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
-            return MxResult.ok();
-        }
-
-        @Override
-        public MxResult<LoginResult> loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException {
-            return MxResult.ok();
-        }
-
-        @Override
-        public void loginComplete(Map<String, String> params, SecurityUser securityUser, SaTokenInfo saTokenInfo) throws MxException {
-        }
-
-        @Override
-        public MxResult<LoginResult> logoutBefore(Map<String, String> params) throws MxException {
-            return MxResult.ok();
-        }
-
-        @Override
-        public MxResult<LoginResult> logoutAfter(Map<String, String> params) throws MxException {
-            return MxResult.ok();
-        }
-
-        @Override
-        public void checkLoginCustom(SecurityUser securityUser) throws MxException {
-
-        }
-    }
 }

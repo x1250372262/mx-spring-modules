@@ -2,8 +2,9 @@ package com.mx.spring.dev.code;
 
 /**
  * @Author: mengxiang.
- * @create: 2022-06-24 15:34
- * @Description:
+ * @Date 2026/06/26.
+ * @Time: 12:00.
+ * @Description: 错误码接口
  */
 public interface ICode {
 
@@ -16,4 +17,12 @@ public interface ICode {
      * 错误信息
      */
     String msg();
+
+    /**
+     * i18nKey
+     *
+     */
+    default String i18nKey() {
+        return "";
+    }
 }

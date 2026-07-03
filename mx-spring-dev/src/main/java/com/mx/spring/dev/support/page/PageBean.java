@@ -1,40 +1,44 @@
 package com.mx.spring.dev.support.page;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
+ * @Date 2026/06/26.
+ * @Time: 12:00.
  * @Description: 分页bean
  */
-public class PageBean<T> {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class PageBean implements Serializable {
 
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 页码
+     */
     private Integer page;
 
+    /**
+     * 每页显示多少
+     */
     private Integer pageSize;
 
-    public PageBean() {
-    }
+    /**
+     * 排序列a,b,c
+     */
+    private String orderField;
 
-    public PageBean(Integer page, Integer pageSize) {
-        this.page = page;
-        this.pageSize = pageSize;
-    }
-
-
-    public Integer getPage() {
-        return page;
-    }
-
-    public void setPage(Integer page) {
-        this.page = page;
-    }
-
-    public Integer getPageSize() {
-        return pageSize;
-    }
-
-    public void setPageSize(Integer pageSize) {
-        this.pageSize = pageSize;
-    }
+    /**
+     * 排序方式 desc,asc,asc  如果为空 则所有默认都是asc 注意排序方式和排序列顺序一致
+     */
+    private String orderSort;
 
 }

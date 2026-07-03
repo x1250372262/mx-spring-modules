@@ -1,25 +1,40 @@
 package com.mx.spring.dev.exception;
 
+import com.mx.spring.dev.code.Code;
+import com.mx.spring.dev.code.ICode;
+import lombok.Getter;
+
 /**
- * @Author: mengxiang.
- * @create: 2021-07-02 16:58
- * @Description: 自义定异常
+ * 业务异常
  */
+@Getter
 public class MxException extends RuntimeException {
 
-    protected final String message;
+    protected final String code;
 
     public MxException(String message) {
-        this.message = message;
+        super(message);
+        this.code = Code.ERROR.code();
     }
 
     public MxException(String message, Throwable e) {
         super(message, e);
-        this.message = message;
+        this.code = Code.ERROR.code();
     }
 
-    @Override
-    public String getMessage() {
-        return message;
+    public MxException(ICode code) {
+        super(code.msg());
+        this.code = code.code();
     }
+
+    public MxException(ICode code, String message) {
+        super(message);
+        this.code = code.code();
+    }
+
+    public MxException(ICode code, String message, Throwable e) {
+        super(message, e);
+        this.code = code.code();
+    }
+
 }

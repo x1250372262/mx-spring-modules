@@ -1,106 +1,83 @@
 package com.mx.maven.generator;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.CharsetUtil;
+import cn.hutool.core.util.StrUtil;
+import com.mx.maven.util.PrintUtil;
+import freemarker.template.Configuration;
+import freemarker.template.Template;
+import freemarker.template.TemplateExceptionHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.maven.plugin.AbstractMojo;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.MojoFailureException;
-import org.fusesource.jansi.Ansi;
 
-import java.io.File;
+import java.io.*;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.mx.maven.constants.FileNameConstant.*;
 import static com.mx.maven.constants.MapConstant.CREATE_TIME;
-import static org.fusesource.jansi.Ansi.ansi;
+import static org.fusesource.jansi.Ansi.Color.YELLOW;
 
 /**
+ * 代码生成抽象基类
+ *
  * @Author: mengxiang.
  * @create: 2021-09-30 09:21
- * @Description: 代码生成抽象类
  */
+@Slf4j
 public abstract class BaseGeneratorMojo extends AbstractMojo {
 
-    public String createEntityJavaFileName(String modelName) {
-        return modelName + JAVA_FILE_SUFFIX;
+    protected final Configuration freemarkerConfig;
+
+    public BaseGeneratorMojo() {
+        freemarkerConfig = new Configuration(Configuration.VERSION_2_3_31);
+        freemarkerConfig.setTemplateExceptionHandler(TemplateExceptionHandler.HTML_DEBUG_HANDLER);
+        freemarkerConfig.setClassForTemplateLoading(getClass(), "/");
+        freemarkerConfig.setDefaultEncoding(CharsetUtil.UTF_8);
     }
 
-    public String createMapperJavaFileName(String modelName) {
-        return "I" + StringUtils.capitalize(modelName) + MAPPER_JAVA_FILE_SUFFIX;
-    }
-
-    public String createMapperXmlFileName(String modelName) {
-        return modelName + MAPPER_XML_FILE_SUFFIX;
-    }
-
-    public String createServiceFileName(String modelName) {
-        return "I" + modelName + SERVICE_JAVA_FILE_SUFFIX;
-    }
-
-    public String createServiceImplFileName(String modelName) {
-        return "impl" + File.separator + modelName + SERVICE_IMPL_JAVA_FILE_SUFFIX;
-    }
-
-    public String createDtoFileName(String modelName) {
-        return modelName + DTO_JAVA_FILE_SUFFIX;
-    }
-
-    public String createBeanFileName(String modelName) {
-        return modelName + BEAN_JAVA_FILE_SUFFIX;
-    }
-
-    public String createDtoListFileName(String modelName) {
-        return modelName + DTO_LIST_JAVA_FILE_SUFFIX;
-    }
-
-    public String createBeanListFileName(String modelName) {
-        return modelName + BEAN_LIST_JAVA_FILE_SUFFIX;
-    }
-
-    public String createVoFileName(String modelName) {
-        return modelName + VO_JAVA_FILE_SUFFIX;
-    }
-
-    public String createVoListFileName(String modelName) {
-        return modelName + VO_LIST_JAVA_FILE_SUFFIX;
-    }
-
-    public String createPageHtmlFileName(String modelName) {
-        return modelName + PAGE_HTML_FILE_SUFFIX;
-    }
-
-    public String createPageJsFileName(String modelName) {
-        return modelName + PAGE_JS_FILE_SUFFIX;
-    }
-
-
-    /**
-     * 生成输出信息
-     *
-     * @param color
-     * @param msg
-     */
-    public void out(Ansi.Color color, String msg) {
-        System.out.println(ansi().eraseScreen().fg(color).a(msg).reset());
-    }
-
-
-    /**
-     * 创建ftl参数集合
-     *
-     * @return
-     */
     public Map<String, Object> baseProp() {
         Map<String, Object> propMap = new HashMap<>();
-        //创建时间
         propMap.put(CREATE_TIME, new Date());
         return propMap;
     }
 
-    @Override
-    public void execute() throws MojoExecutionException, MojoFailureException {
+    protected void outJavaFile(String targetFileName, Map<String, Object> propMap,
+                               String packageName, String templatePath) {
+        String src = System.getProperty("user.dir") + File.separator + "src" + File.separator
+                + "main" + File.separator + "java";
+        File outputFile = new File(src,
+                new File(packageName.replace(StrUtil.DOT, StrUtil.SLASH), targetFileName).getPath());
+        writeFile(outputFile, propMap, templatePath);
     }
 
+    protected void outResourceFile(String relativePath, String targetFileName,
+                                   Map<String, Object> propMap, String templatePath) {
+        String base = System.getProperty("user.dir") + File.separator + "src" + File.separator
+                + "main" + File.separator + "resources";
+        File dir = new File(base, relativePath);
+        if (!dir.exists() && !dir.mkdirs()) {
+            log.error("无法创建目录: {}", dir);
+            return;
+        }
+        File outputFile = new File(dir, targetFileName);
+        writeFile(outputFile, propMap, templatePath);
+    }
 
+    private void writeFile(File outputFile, Map<String, Object> propMap, String templatePath) {
+        try {
+            File path = outputFile.getParentFile();
+            if (path != null && !path.exists() && !path.mkdirs()) {
+                throw new IOException("无法创建目录: " + path);
+            }
+            Template template = freemarkerConfig.getTemplate(templatePath);
+            try (Writer writer = new BufferedWriter(new OutputStreamWriter(
+                    Files.newOutputStream(outputFile.toPath()), freemarkerConfig.getDefaultEncoding()))) {
+                template.process(propMap, writer);
+            }
+            PrintUtil.out(YELLOW, "输出: " + outputFile.getPath() + "\n");
+        } catch (Exception e) {
+            log.error("输出文件失败: {}", outputFile, e);
+        }
+    }
 }

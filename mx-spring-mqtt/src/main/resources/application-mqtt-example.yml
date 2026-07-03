@@ -1,0 +1,46 @@
+# ==========================================
+# mx-spring-mqtt 配置示例
+# ==========================================
+mx:
+  mqtt:
+    enabled: true
+    auto-init: false
+    name: default|other
+    # ────────── 默认客户端 ──────────
+    default:
+      url: tcp://127.0.0.1:1883
+      client-id: mqttClientId-{uuid}
+      username: admin
+      password: 123456
+      clean-session: true
+      connection-timeout: 30
+      keep-alive-interval: 60
+      max-inflight: 10
+      version: 3.1.1
+      automatic-reconnection: false
+      reconnect-delay: 128000
+      # 自定义回调类（全限定名），不设置则使用默认空回调
+      # callback-class: com.example.MyMqttCallback
+      # SSL 配置
+      # ssl:
+      #   enabled: true
+      #   truststore: /path/to/truststore.jks
+      #   truststore-password: password
+      #   truststore-type: JKS
+      #   keystore: /path/to/keystore.jks
+      #   keystore-password: password
+      #   keystore-type: JKS
+      #   protocol: TLSv1.2
+      # 遗嘱消息
+      # will:
+      #   enabled: true
+      #   topic: /client/will
+      #   payload: offline
+      #   qos: 1
+      #   retained: false
+    # ────────── 第二个客户端 ──────────
+    other:
+      url: tcp://127.0.0.1:1884
+      client-id: otherClientId
+      username:
+      password:

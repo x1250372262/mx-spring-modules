@@ -1,0 +1,39 @@
+{
+  "properties": [
+    {
+      "name": "mx.modbus.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 Modbus 模块.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.modbus.auto-start",
+      "type": "java.lang.Boolean",
+      "description": "是否在应用启动后自动启动 Modbus 服务.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.modbus.host",
+      "type": "java.lang.String",
+      "description": "Modbus TCP 从站监听地址.",
+      "defaultValue": "0.0.0.0"
+    },
+    {
+      "name": "mx.modbus.port",
+      "type": "java.lang.Integer",
+      "description": "Modbus TCP 从站监听端口.",
+      "defaultValue": 502
+    },
+    {
+      "name": "mx.modbus.multi-slave",
+      "type": "java.lang.Boolean",
+      "description": "是否启用多从站模式，启用后通过 slaveId 区分不同从站的寄存器.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.modbus.service-request-handler",
+      "type": "java.lang.String",
+      "description": "自定义 ServiceRequestHandler 全限定类名，不设置则根据 multi-slave 自动选择默认实现."
+    }
+  ]
+}

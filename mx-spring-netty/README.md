@@ -1,55 +1,78 @@
 # mx-spring-netty
 
+Netty 网络通信模块，支持 TCP Server/Client 和 WebSocket。
 
-netty封装，内置心跳检测，同时支持服务端和客户端
+## 功能
 
+- **TCP Server**：多实例 TCP 服务器，可配置 ChannelOption
+- **TCP Client**：多实例 TCP 客户端，支持断线自动重连
+- **WebSocket Server**：内置路由映射，支持自定义 Handler
+- 内置心跳检测（IdleStateHandler）
+- 连接管理和消息发送 API
+- Spring SmartLifecycle 自动管理生命周期
+- 可扩展的 Handler / Option 配置接口
 
-
-## Maven依赖
+## 依赖
 
 ```xml
 <dependency>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-netty</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
-
-
-## 配置参数说明
+## 配置
 
 ```yaml
 mx:
   netty:
-    # 启动的客户端 all全部 server服务端  client 客户端  默认all
-    server-client: all
-    # 服务端配置
     server:
-      #服务端端口 优先级最高
-      port:
-      #服务端开始端口 指定port了 以port为准
-      start-port:
-      # 服务端结束端口 指定port了 以port为准
-      end-port:
-      #排除端口 用,号分割 只针对startPort endPort有效
-      exclude-port:
-      #心跳维护时间 默认不维护 单位s
-      heart-beat-time:
-      #处理器名称 可以指定多个用,号分割 按顺序添加
-      handler-class-name:
-      #编解码名称 只能指定一个
-      decoder-class-name:
-
-    # 客户端配置
+      server1:
+        host: 0.0.0.0
+        port: 8888
     client:
-      #远程连接地址 ip:port  多个用逗号分割
-      remote-address:
-      #心跳维护时间 默认不维护 单位s
-      heart-beat-time:
-      #处理器名称 可以指定多个用,号分割 按顺序添加
-      handler-class-name:
-      #编解码名称 只能指定一个
-      decoder-class-name:
- 
+      client1:
+        remote-address: 127.0.0.1:8888
+        reconnect:
+          enabled: true
+          max-attempts: 10
+          interval: 5000
+    websocket:
+      port: 8756
+      mapping: /websocket
+```
+
+## 使用示例
+
+```java
+@Autowired
+private Netty netty;
+
+// 发送消息到指定客户端
+netty.serverManager().get("server1")
+    .sendStrDirect("client-001", "Hello");
+
+// WebSocket Handler
+@MxWebsocket(mapping = "/chat")
+public class ChatHandler extends AbstractWebsocketHandler {
+    @Override
+    public void onMessage(ChannelHandlerContext ctx, TextWebSocketFrame frame) {
+        sendMessage(ctx, "Echo: " + frame.text());
+    }
+}
+```
+
+## 包结构
+
+```
+com.mx.spring.netty
+├── annotation/     # @MxWebsocket
+├── bean/           # ClientContext, RemoteAddress
+├── config/         # 配置属性 + 可扩展接口
+├── connection/     # 连接管理 + 重连
+├── heart/          # 心跳处理
+├── impl/           # NettyServer, NettyClient, NettyWebsocket
+├── manager/        # 多实例管理器
+└── websocket/      # WebSocket Handler 接口
 ```

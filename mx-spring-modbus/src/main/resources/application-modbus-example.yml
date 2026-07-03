@@ -1,0 +1,12 @@
+# ==========================================
+# mx-spring-modbus 配置示例
+# ==========================================
+mx:
+  modbus:
+    enabled: true
+    auto-start: true
+    host: 0.0.0.0
+    port: 502
+    multi-slave: false
+    # 自定义 ServiceRequestHandler（全限定类名），不设置则根据 multi-slave 自动选择
+    # service-request-handler: com.example.MyModbusHandler

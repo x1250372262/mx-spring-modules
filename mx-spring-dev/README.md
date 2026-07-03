@@ -1,37 +1,59 @@
 # mx-spring-dev
 
+核心基础模块，所有其他模块的基石。
 
-所有模块的核心模块，提供一些常用工具类，通用返回结果等等
+## 功能
 
-- 提供通用结果类 M和R  M用户查询  R用于增删改。两者基于swagger都能正常显示
-- 格式化请求参数，更直观的看到请求的接口 ip 参数 返回参数 耗时等情况
-- 封装log 不需要每个类都定义，直接MxLog.log() 就可以使用，给不愿意使用lombok的人提供简单的操作
-- 提供统一分页方法，分页的入参 出参。jdbc模块针对这个转换一下即可
-- 输出所有的接口列表。
-- 提供WebUtil BeanUtil TimeUtil等工具类
-- 定义全局异常输出，定义全局错误码
+- **MxResult**：统一 API 响应格式，链式调用
+- **GlobalExceptionHandler**：全局异常处理，覆盖常见异常类型
+- **Code / ICode**：标准化错误码体系
+- **FormatRequestInterceptor**：请求日志记录和耗时统计
+- **RestUrlUtil**：启动时打印所有 REST 端点
+- **分页支持**：PageBean、PageDTO、Pages
+- **BeanUtil**：对象属性复制和列表转换
+- **JsonUtil**：JSON 序列化/反序列化，支持大数字安全序列化
+- **BigNumberSerializer**：Long/BigInteger 超出 JS 安全范围自动转字符串
+- **JacksonConfig**：统一 Jackson 配置（时间格式、数字序列化）
+- **CorsConfig**：全局 CORS 跨域配置
+- **IpRegionUtil**：基于 ip2region 的 IP 归属地解析
+- **WebUtil**：Request/Response/Session 工具类
+- **DateUtil**：时间常量和格式化工具
+- **校验注解**：@VJson（JSON 格式校验）、@VXss（XSS 防护）
+- **MxException**：自定义运行时异常
 
-
-## Maven依赖
+## 依赖
 
 ```xml
 <dependency>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-dev</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
-
-## 配置参数说明
+## 配置
 
 ```yaml
 mx:
   config:
-    #是否格式化请求
-    format-request: false
-    #是否输入resturl列表
-    print-rest-url: false
- 
+    print-rest-url: true   # 启动时打印 REST 接口列表
+    format-request: true   # 记录请求日志和耗时
 ```
 
+## 包结构
+
+```
+com.mx.spring.dev
+├── code/           # 错误码
+├── config/         # Jackson / CORS 配置
+├── constants/      # 系统常量
+├── exception/      # 全局异常处理
+├── result/         # 统一返回 MxResult
+├── serializer/     # 大数字序列化
+└── support/
+    ├── format/     # 请求日志拦截器
+    ├── ip2region/  # IP 归属地
+    ├── page/       # 分页支持
+    ├── resturl/    # REST URL 打印
+    └── validate/   # 校验注解
+```

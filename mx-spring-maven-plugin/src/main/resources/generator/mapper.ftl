@@ -1,16 +1,21 @@
 package ${mapperPackageName};
 
-import ${modelPackageName}.${modelName};
+import ${entityFullClassName};
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
-* @Author: mx-maven-plugin.
-* @Date: ${createTime?string("yyyy/MM/dd")}.
-* @Time: ${createTime?string("HH:mm:ss")}.
-* @Description: ${createTime?string("yyyy/MM/dd HH:mm:ss")} 生成 ${modelName?cap_first}Mapper
-*/
+ * ${tableName} Mapper
+ *
+ * @author mx-maven-plugin
+ * @date ${createTime?string("yyyy/MM/dd")}
+ */
 @Mapper
-public interface I${modelName?cap_first}Mapper extends MxBaseMapper<${modelName}> {
+public interface I${modelName}Mapper extends MxBaseMapper<${modelName}> {
 
+    @Override
+    default SFunction<${modelName}, ?> pkField(){
+      return ${modelName}::getId;
+    }
 }

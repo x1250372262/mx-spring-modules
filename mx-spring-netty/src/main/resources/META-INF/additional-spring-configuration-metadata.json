@@ -1,0 +1,164 @@
+
+{
+  "groups": [
+    {
+      "name": "mx.netty.server",
+      "type": "com.mx.spring.netty.config.NettyServerConfig",
+      "sourceType": "com.mx.spring.netty.config.NettyServerConfig",
+      "description": "Netty 服务端配置"
+    },
+    {
+      "name": "mx.netty.client",
+      "type": "com.mx.spring.netty.config.NettyClientConfig",
+      "sourceType": "com.mx.spring.netty.config.NettyClientConfig",
+      "description": "Netty 客户端配置"
+    },
+    {
+      "name": "mx.netty.websocket",
+      "type": "com.mx.spring.netty.config.NettyWebsocketConfig",
+      "sourceType": "com.mx.spring.netty.config.NettyWebsocketConfig",
+      "description": "Netty WebSocket 配置"
+    },
+    {
+      "name": "mx.netty.client.reconnect",
+      "type": "com.mx.spring.netty.config.NettyClientConfig$ReconnectConfig",
+      "sourceType": "com.mx.spring.netty.config.NettyClientConfig$ReconnectConfig",
+      "description": "客户端断线重连配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "mx.netty.server.name",
+      "type": "java.lang.String",
+      "description": "服务端名称，多个用 | 分割，每个名称对应 serverConfigMap 中的一个 key。示例: server_default|ceshi",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.netty.server.serverConfigMap",
+      "type": "java.util.Map<java.lang.String, com.mx.spring.netty.config.NettyServerConfig.ServerConfig>",
+      "description": "服务端配置映射，key 为名称（与 name 中定义的名称对应），value 为具体的服务配置"
+    },
+    {
+      "name": "mx.netty.server.*.host",
+      "type": "java.lang.String",
+      "description": "服务监听地址",
+      "defaultValue": "127.0.0.1"
+    },
+    {
+      "name": "mx.netty.server.*.port",
+      "type": "java.lang.Integer",
+      "description": "服务监听端口（必填）"
+    },
+    {
+      "name": "mx.netty.server.*.heart-beat-time",
+      "type": "java.lang.String",
+      "description": "心跳维护时间，格式：读空闲|写空闲|读写空闲（单位秒）。示例: 60|0|0"
+    },
+    {
+      "name": "mx.netty.server.*.heart-beat-class",
+      "type": "java.lang.String",
+      "description": "心跳实现类全限定名，需继承 com.mx.spring.netty.heart.AbstractHeartBeatHandler"
+    },
+    {
+      "name": "mx.netty.client.name",
+      "type": "java.lang.String",
+      "description": "客户端名称，多个用 | 分割，每个名称对应 clientConfigMap 中的一个 key。示例: client_default|ceshi",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.netty.client.clientConfigMap",
+      "type": "java.util.Map<java.lang.String, com.mx.spring.netty.config.NettyClientConfig.ClientConfig>",
+      "description": "客户端配置映射，key 为名称（与 name 中定义的名称对应），value 为具体的客户端配置"
+    },
+    {
+      "name": "mx.netty.client.*.remote-address",
+      "type": "java.lang.String",
+      "description": "远程连接地址，格式 ip:port，多个用 | 分割。示例: 127.0.0.1:8080|127.0.0.1:8081"
+    },
+    {
+      "name": "mx.netty.client.*.heart-beat-time",
+      "type": "java.lang.String",
+      "description": "心跳维护时间，格式：读空闲|写空闲|读写空闲（单位秒）。示例: 60|0|0"
+    },
+    {
+      "name": "mx.netty.client.*.heart-beat-class",
+      "type": "java.lang.String",
+      "description": "心跳实现类全限定名，需继承 com.mx.spring.netty.heart.AbstractHeartBeatHandler。需要断线重连功能需继承 com.mx.spring.netty.heart.DefaultClientHeartImpl"
+    },
+    {
+      "name": "mx.netty.client.*.reconnect.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否开启断线重连",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.netty.client.*.reconnect.max-attempts",
+      "type": "java.lang.Integer",
+      "description": "最大重连次数，小于等于 0 代表无限次",
+      "defaultValue": 3
+    },
+    {
+      "name": "mx.netty.client.*.reconnect.interval",
+      "type": "java.lang.Integer",
+      "description": "重连间隔（秒）",
+      "defaultValue": 10
+    },
+    {
+      "name": "mx.netty.websocket.name",
+      "type": "java.lang.String",
+      "description": "WebSocket 服务名称",
+      "defaultValue": "websocket_server"
+    },
+    {
+      "name": "mx.netty.websocket.port",
+      "type": "java.lang.Integer",
+      "description": "WebSocket 服务端口",
+      "defaultValue": 8756
+    },
+    {
+      "name": "mx.netty.websocket.mapping",
+      "type": "java.lang.String",
+      "description": "WebSocket 请求路径前缀",
+      "defaultValue": "/websocket"
+    },
+    {
+      "name": "mx.netty.websocket.heart-beat-time",
+      "type": "java.lang.String",
+      "description": "心跳维护时间，格式：读空闲|写空闲|读写空闲（单位秒）。示例: 60|0|0"
+    },
+    {
+      "name": "mx.netty.websocket.heart-beat-class",
+      "type": "java.lang.String",
+      "description": "心跳实现类全限定名，需继承 com.mx.spring.netty.heart.AbstractHeartBeatHandler"
+    }
+  ],
+  "hints": [
+    {
+      "name": "mx.netty.server.*.heart-beat-class",
+      "values": [
+        {
+          "value": "com.mx.spring.netty.heart.DefaultServerHeartImpl",
+          "description": "默认服务端心跳实现（空闲时关闭连接）"
+        }
+      ]
+    },
+    {
+      "name": "mx.netty.client.*.heart-beat-class",
+      "values": [
+        {
+          "value": "com.mx.spring.netty.heart.DefaultClientHeartImpl",
+          "description": "默认客户端心跳实现（支持断线重连）"
+        }
+      ]
+    },
+    {
+      "name": "mx.netty.websocket.heart-beat-class",
+      "values": [
+        {
+          "value": "com.mx.spring.netty.heart.DefaultWebsocketHeartImpl",
+          "description": "默认 WebSocket 心跳实现（空闲时关闭连接）"
+        }
+      ]
+    }
+  ]
+}

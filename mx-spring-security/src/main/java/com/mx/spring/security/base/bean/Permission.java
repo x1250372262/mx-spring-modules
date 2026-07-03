@@ -1,45 +1,33 @@
 package com.mx.spring.security.base.bean;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serial;
+import java.io.Serializable;
+
 /**
  * @Author: mengxiang.
  * @create: 2021-10-18 10:04
  * @Description:
  */
-public class Permission {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Permission implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private String groupName;
 
+    private String groupI18nKey;
+
     private String name;
+
+    private String nameI18nKey;
 
     private String code;
 
-    public Permission(String groupName, String name, String code) {
-        this.groupName = groupName;
-        this.name = name;
-        this.code = code;
-    }
-
-    public String getGroupName() {
-        return groupName;
-    }
-
-    public void setGroupName(String groupName) {
-        this.groupName = groupName;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
 }

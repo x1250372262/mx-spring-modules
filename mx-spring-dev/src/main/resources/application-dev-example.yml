@@ -1,0 +1,33 @@
+mx:
+  config:
+    # 是否格式化请求
+    format-request: false
+    # @MxRequestMapping 扫描的基础包，默认 com.mx
+    base-packages:
+      - com.mx
+    # i18n 国际化配置
+    i18n:
+      # 是否启用国际化
+      enabled: true
+      # 是否开启回退到默认语言
+      open-fallback: true
+      # 默认语言
+      default-language: zh
+      # 获取语言的请求头名称
+      header-language: Accept-Language
+      # IWebmvcI18nConfig 实现类的全限定名
+      config-class:
+
+## logging logback
+logging:
+  config: classpath:log4j2-spring.xml
+  level:
+    org.springframework.web: WARN
+    druid.sql: ERROR
+    client.handler: ERROR
+
+#解决swagger和spring2.6冲突问题
+spring:
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher

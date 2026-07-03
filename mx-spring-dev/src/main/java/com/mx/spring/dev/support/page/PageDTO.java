@@ -1,59 +1,50 @@
 package com.mx.spring.dev.support.page;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import cn.hutool.core.util.ObjectUtil;
-import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.util.BeanUtil;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
  * @Author: mengxiang.
- * @create: 2021-07-02 16:58
+ * @Date 2026/06/26.
+ * @Time: 12:00.
  * @Description: 分页dto
  */
-@ApiModel(value = "分页信息", description = "分页信息")
-public class PageDTO<T> implements Serializable {
+@Data
+@NoArgsConstructor
+public class PageDTO implements Serializable {
 
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "当前页")
-    private Integer page;
+    /**
+     * 页码
+     */
+    private Integer page = 1;
 
-    @ApiModelProperty(value = "每页数量")
-    private Integer pageSize;
+    /**
+     * 每页显示多少
+     */
+    private Integer pageSize = 15;
 
-    public PageDTO() {
-    }
+    /**
+     * 排序列a,b,c
+     */
+    private String orderField;
+
+    /**
+     * 排序方式 desc,asc,asc  如果为空 则所有默认都是asc 注意排序方式和排序列顺序一致
+     */
+    private String orderSort;
 
     public PageDTO(Integer page, Integer pageSize) {
-        this.page = ObjectUtil.defaultIfNull(page, 1);
-        this.pageSize = ObjectUtil.defaultIfNull(pageSize, 10);
-    }
-
-    public PageBean<T> toBean() throws MxException {
-        return BeanUtil.copy(this, PageBean::new);
-    }
-
-    public Integer getPage() {
-        return ObjectUtil.defaultIfNull(page, 1);
-    }
-
-    public void setPage(Integer page) {
         this.page = page;
-    }
-
-    public Integer getPageSize() {
-        return ObjectUtil.defaultIfNull(pageSize, 10);
-    }
-
-    public void setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
     }
 
-    @Override
-    public String toString() {
-        return "PageDTO{" + "page=" + page + ", pageSize=" + pageSize + '}';
+    public PageBean toBean() {
+        return new PageBean(this.page, this.pageSize, this.orderField, this.orderSort);
     }
 }
