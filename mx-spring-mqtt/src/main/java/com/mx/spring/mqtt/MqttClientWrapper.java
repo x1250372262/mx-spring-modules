@@ -13,6 +13,7 @@ import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.eclipse.paho.client.mqttv3.persist.MqttDefaultFilePersistence;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationContext;
 
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ public class MqttClientWrapper {
     private final String name;
     private final MqttConfig.ClientConfig config;
     private final ApplicationEventPublisher publisher;
+    private final ApplicationContext applicationContext;
     private MqttConnectOptions options;
     private volatile boolean connected;
     @Getter
@@ -41,10 +43,12 @@ public class MqttClientWrapper {
     private MqttContext context;
     private final List<String> topicList = new CopyOnWriteArrayList<>();
 
-    public MqttClientWrapper(String name, MqttConfig.ClientConfig config, ApplicationEventPublisher publisher) {
+    public MqttClientWrapper(String name, MqttConfig.ClientConfig config, ApplicationEventPublisher publisher,
+                              ApplicationContext applicationContext) {
         this.name = name;
         this.config = config;
         this.publisher = publisher;
+        this.applicationContext = applicationContext;
     }
 
     public boolean isConnected() {
@@ -158,7 +162,12 @@ public class MqttClientWrapper {
         if (StrUtil.isNotBlank(className)) {
             try {
                 Class<?> clazz = Class.forName(className);
-                return (MqttCallbackExtended) clazz.getDeclaredConstructor().newInstance();
+                if (applicationContext.getBeanNamesForType(clazz).length > 0) {
+                    return (MqttCallbackExtended) applicationContext.getBean(clazz);
+                }
+                MqttCallbackExtended callback = (MqttCallbackExtended) clazz.getDeclaredConstructor().newInstance();
+                applicationContext.getAutowireCapableBeanFactory().autowireBean(callback);
+                return callback;
             } catch (Exception e) {
                 log.error("MQTT[{}] 回调类实例化失败: {}", name, className, e);
             }

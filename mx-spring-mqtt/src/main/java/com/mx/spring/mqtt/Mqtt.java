@@ -38,10 +38,6 @@ public class Mqtt implements SmartLifecycle {
 
     @Override
     public void start() {
-        if (!mqttConfig.isEnabled()) {
-            log.info("MQTT 模块已禁用");
-            return;
-        }
         String[] names = StringUtils.split(mqttConfig.getName(), "|");
         if (names == null || names.length == 0) {
             log.warn("未配置 MQTT 客户端名称");
@@ -49,7 +45,7 @@ public class Mqtt implements SmartLifecycle {
         }
         for (String name : names) {
             name = name.trim();
-            MqttConfig.ClientConfig config = mqttConfig.getConfigMap().get(name);
+            MqttConfig.ClientConfig config = mqttConfig.getClients().get(name);
             if (config == null) {
                 log.warn("MQTT[{}] 配置未找到，跳过初始化", name);
                 continue;

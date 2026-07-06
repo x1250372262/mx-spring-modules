@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -26,6 +27,7 @@ public class MqttManager {
 
     private final Map<String, MqttClientWrapper> clientMap = new ConcurrentHashMap<>();
     private final ApplicationEventPublisher publisher;
+    private final ApplicationContext applicationContext;
 
     // ==================== 查找 / 创建 ====================
 
@@ -42,7 +44,8 @@ public class MqttManager {
     }
 
     public MqttClientWrapper getOrCreate(String name, MqttConfig.ClientConfig config) {
-        return clientMap.computeIfAbsent(name, k -> new MqttClientWrapper(name, config, publisher).init());
+        return clientMap.computeIfAbsent(name,
+                k -> new MqttClientWrapper(name, config, publisher, applicationContext).init());
     }
 
     public MqttAsyncClient getAsyncClient(String name) {
@@ -75,7 +78,7 @@ public class MqttManager {
             log.error("MQTT[{}] 已存在", name);
             return false;
         }
-        clientMap.put(name, new MqttClientWrapper(name, config, publisher).init());
+        clientMap.put(name, new MqttClientWrapper(name, config, publisher, applicationContext).init());
         return true;
     }
 

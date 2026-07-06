@@ -108,7 +108,58 @@ mx:
     format-request: true
     base-packages:
       - com.ceshi
-  #d短信
+  #mqtt
+  mqtt:
+    auto-init: true
+    name: default|other
+    # ────────── 默认客户端 ──────────
+    clients:
+      default:
+        url: tcp://127.0.0.1:1883
+        client-id: mx-spring-boot
+        username: mx
+        password: 123456
+        clean-session: false
+        connection-timeout: 30
+        keep-alive-interval: 60
+        max-inflight: 10
+        version: 3.1.1
+        automatic-reconnection: false
+        reconnect-delay: 128000
+        # 自定义回调类（全限定名），不设置则使用默认空回调
+        callback-class: com.ceshi.app.mqtt.MxMqttCallBack
+        # SSL 配置
+        # ssl:
+        #   enabled: true
+        #   truststore: /path/to/truststore.jks
+        #   truststore-password: password
+        #   truststore-type: JKS
+        #   keystore: /path/to/keystore.jks
+        #   keystore-password: password
+        #   keystore-type: JKS
+        #   protocol: TLSv1.2
+        # 遗嘱消息
+        # will:
+        #   enabled: true
+        #   topic: /client/will
+        #   payload: offline
+        #   qos: 1
+        #   retained: false
+      # ────────── 第二个客户端 ──────────
+      other:
+        url: tcp://127.0.0.1:1883
+        client-id: mx-spring-boot-other
+        username: mx
+        password: 123456
+        clean-session: false
+        connection-timeout: 30
+        keep-alive-interval: 60
+        max-inflight: 10
+        version: 3.1.1
+        automatic-reconnection: false
+        reconnect-delay: 128000
+        # 自定义回调类（全限定名），不设置则使用默认空回调
+        callback-class: com.ceshi.app.mqtt.MxMqttCallBack
   #短信
   sms:
     default-channel: default     # 不指定通道时的默认通道
