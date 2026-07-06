@@ -30,4 +30,9 @@ public class CaffeineCacheStorageAdapter implements ICacheStorageAdapter {
     public SmsBean get(String key) {
         return cache.getIfPresent(key);
     }
+
+    @Override
+    public void delete(String key) {
+        cache.invalidate(key);
+    }
 }

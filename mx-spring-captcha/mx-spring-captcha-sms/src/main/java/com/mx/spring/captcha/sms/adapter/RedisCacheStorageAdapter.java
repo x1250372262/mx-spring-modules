@@ -43,4 +43,9 @@ public class RedisCacheStorageAdapter implements ICacheStorageAdapter {
         // Jackson 反序列化后可能是 LinkedHashMap，需要手动转换
         return JSON.parseObject(JSON.toJSONString(value), SmsBean.class);
     }
+
+    @Override
+    public void delete(String key) {
+        redisTemplate.delete(key);
+    }
 }

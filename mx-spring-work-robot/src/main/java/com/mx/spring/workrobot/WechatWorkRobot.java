@@ -2,7 +2,6 @@ package com.mx.spring.workrobot;
 
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.mx.spring.dev.support.json.JSON;
 import com.mx.spring.dev.support.json.JSONObject;
 import com.mx.spring.workrobot.bean.WechatWorkResult;

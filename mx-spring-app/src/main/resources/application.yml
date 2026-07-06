@@ -108,6 +108,25 @@ mx:
     format-request: true
     base-packages:
       - com.ceshi
+  #d短信
+  #短信
+  sms:
+    default-channel: default     # 不指定通道时的默认通道
+    channels:
+      # -------- 默认通道--------
+      default:
+        type:
+        secret-id:
+        secret-key:
+        tx-app-id:
+        tx-region:
+        tx-sign-name:
+        tx-template-code:
+        ali-sign:
+        ali-endpoint:
+        ali-template-code:
+
+  #文件上传
   upload:
     # 最大文件大小（字节），默认 10M
     max-size: 10485760

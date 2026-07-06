@@ -13,4 +13,6 @@ public interface ICacheStorageAdapter {
     void put(String key, SmsBean smsBean);
 
     SmsBean get(String key);
+
+    void delete(String key);
 }

@@ -80,6 +80,13 @@ public class SmsCaptchaService {
     }
 
     /**
+     * 指定缓存类型
+     */
+    public SmsBean cacheCode(CacheType type,String mobile, String code, long minutes) {
+       return cacheCode(type, null, mobile, code, minutes);
+    }
+
+    /**
      * 使用默认 key + 默认 LOCAL 缓存
      */
     public SmsBean cacheCode(String mobile, String code, long minutes) {
@@ -98,7 +105,8 @@ public class SmsCaptchaService {
         if (StringUtils.isBlank(key)) {
             key = StrUtil.format(DEFAULT_CACHE_KEY, mobile);
         }
-        SmsBean bean = adapter(type).get(key);
+        ICacheStorageAdapter adapter = adapter(type);
+        SmsBean bean = adapter.get(key);
         if (bean == null) {
             return MxResult.create(CODE_ERROR);
         }
@@ -107,9 +115,20 @@ public class SmsCaptchaService {
         }
         // 手动检查过期时间，区分"验证码错误"和"验证码已过期"
         if (bean.getExpire() > 0 && System.currentTimeMillis() > bean.getExpire()) {
+            //过期了也删除
+            adapter.delete(key);
             return MxResult.create(EXPIRE_ERROR);
         }
+        //验证成功删除
+        adapter.delete(key);
         return MxResult.ok();
+    }
+
+    /**
+     * 不指定 key，使用默认 LOCAL 缓存
+     */
+    public MxResult checkCode(CacheType type, String mobile, String code) {
+        return checkCode(type, null, mobile, code);
     }
 
     /**
