@@ -1,0 +1,223 @@
+/* ================= 1. 全局变量与基础重置 ================= */
+:root {
+    --bg-body: #f4f7f9;
+    --workshop-title: #1e293b;
+    --unit-header: #64748b;
+    --card-border: #e2e8f0;
+    --color-empty: #cbd5e1;
+    --color-normal: #10b981;
+    --color-split: #f39c12;
+    --color-sell: #e74c3c;
+    --primary-color: #3b82f6;
+    --primary-hover: #1d4ed8;
+    --danger-color: #ef4444;
+    --danger-hover: #dc2626;
+    --fab-bg: #3b82f6;
+    --fab-hover: #2563eb;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    background-color: var(--bg-body) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #334155 !important;
+}
+
+/* ================= 2. 滚动条美化 ================= */
+::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb { background: #cbd5e1 !important; border-radius: 4px !important; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8 !important; }
+
+/* ================= 3. 布局与通用工具类 ================= */
+.container-fluid { padding: 20px !important; }
+.d-flex { display: flex !important; }
+.justify-content-between { justify-content: space-between !important; }
+.align-items-center { align-items: center !important; }
+.m-r-10 { margin-right: 10px !important; }
+.m-l-10 { margin-left: 10px !important; }
+
+.search-flex { display: flex !important; justify-content: space-between !important; align-items: center !important; margin-bottom: 20px !important; }
+@media (max-width: 980px) {
+    .search-flex { flex-wrap: wrap !important; justify-content: flex-start !important; }
+    .search-flex .row > * { flex: 0 0 auto !important; width: auto !important; }
+}
+
+.empty-data { grid-column: 1 / -1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; color: #999 !important; font-size: 16px !important; width: 100% !important; }
+
+/* ================= 4. 卡片(Card)基础样式 ================= */
+.card {
+    background: #ffffff !important; border: none !important; border-radius: 16px !important;
+    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05) !important; margin-bottom: 24px !important; transition: all 0.3s ease !important;
+}
+.card-header {
+    background-color: transparent !important; border-bottom: 1px solid #f1f5f9 !important;
+    padding: 20px 24px !important; border-radius: 16px 16px 0 0 !important;
+}
+.card-title { font-size: 18px !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 !important; }
+.card-body { padding: 24px !important; }
+
+/* ================= 5. 表单控件 ================= */
+.form-control { padding: 10px 14px !important; }
+.form-select { padding: 10px 38px 10px 14px !important; min-width: 160px !important; }
+.form-control, .form-select {
+    border: 1px solid #e2e8f0 !important; border-radius: 10px !important;
+    font-size: 14px !important; color: #1e293b !important; transition: all 0.25s ease !important; box-shadow: none !important; min-height: 42px !important;
+}
+.form-control:focus, .form-select:focus {
+    background-color: #ffffff !important; border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important; outline: none !important;
+}
+.form-control::placeholder { color: #cbd5e1 !important; font-weight: 400 !important; }
+
+/* ================= 6. 全局按钮样式 ================= */
+.btn {
+    padding: 8px 18px !important; border-radius: 10px !important; font-size: 14px !important; font-weight: 600 !important;
+    transition: all 0.2s !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border: transparent !important;
+}
+.btn i { margin-right: 6px !important; font-size: 16px !important; }
+.btn-primary { background-color: var(--primary-color) !important; color: white !important; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2) !important; }
+.btn-primary:hover { background-color: var(--primary-hover) !important; transform: translateY(-1px) !important; box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3) !important; color: white !important; }
+.btn-success { background-color: var(--color-normal) !important; color: white !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2) !important; }
+.btn-success:hover { background-color: #059669 !important; transform: translateY(-1px) !important; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3) !important; color: white !important; }
+.btn-secondary { background-color: #f8fafc !important; color: #64748b !important; border: 1px solid #edf2f7 !important; }
+.btn-secondary:hover { background-color: #f1f5f9 !important; color: #334155 !important; }
+.btn-warning { background-color: #fef2f2 !important; color: #e74c3c !important; border: 1px solid #e74c3c !important; }
+.btn-warning:hover {background-color: #fde2e2 !important;color: #c0392b !important;border-color: #c0392b !important;}
+.btn-sm { padding: 5px 12px !important; font-size: 12px !important; border-radius: 8px !important; }
+.btn-default, .popup-style .btn-default { background-color: #f8fafc !important; color: #475569 !important; border: 1px solid #e2e8f0 !important; }
+.btn-default:hover, .popup-style .btn-default:hover { background-color: #f1f5f9 !important; color: var(--primary-color) !important; border-color: #cbd5e1 !important; }
+
+/* ================= 7. 主数据表格 ================= */
+.bootstrap-table .fixed-table-container {
+    border: 1px solid #e2e8f0 !important; border-radius: 12px !important; overflow: hidden !important; background: #fff !important; clear: both !important;
+    transform: translateZ(0) !important; -webkit-mask-image: -webkit-radial-gradient(white, black) !important;
+}
+.table-bordered > :not(caption) > * { border-width: 0 !important; }
+.table-bordered > :not(caption) > * > * { border-width: 0 !important; }
+.table { margin-bottom: 0 !important; background-color: #ffffff !important; }
+.table th, .table td { border-right: 1px solid #f1f5f9 !important; border-bottom: 1px solid #f1f5f9 !important; vertical-align: middle !important; }
+.table tr > th:last-child, .table tr > td:last-child { border-right: 0 !important; }
+.table tbody tr:last-child td { border-bottom: 0 !important; }
+.table thead th, .table thead tr { background-color: #f8fafc !important; color: #475569 !important; font-size: 13px !important; font-weight: 700 !important; white-space: nowrap !important; border-bottom: 1px solid #e2e8f0 !important; }
+.table tbody td { padding: 12px 10px !important; font-size: 14px !important; color: #334155 !important; }
+.table-hover tbody tr:hover { background-color: #fbfcfd !important; }
+
+/* ================= 8. 弹窗 (Modal) 通用样式 ================= */
+.popup-style .modal-content, #tableDeleteConfirmModal .modal-content, .removeDio .modal-content {
+    border: none !important; border-radius: 16px !important; box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1) !important; background-color: #ffffff !important;
+}
+.popup-style .modal-header, #tableDeleteConfirmModal .modal-header, .removeDio .modal-header { padding: 20px 24px !important; align-items: center !important; }
+.popup-style .modal-title, #tableDeleteConfirmModal .modal-title, .removeDio .modal-title { font-size: 18px !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 !important; display: flex !important; align-items: center !important; }
+.popup-style .btn-close, #tableDeleteConfirmModal .btn-close, .removeDio .btn-close { background-color: #f8fafc !important; border-radius: 8px !important; padding: 10px !important; opacity: 0.6 !important; transition: all 0.2s !important; border: none !important; }
+.popup-style .btn-close:hover, #tableDeleteConfirmModal .btn-close:hover, .removeDio .btn-close:hover { opacity: 1 !important; background-color: #f1f5f9 !important; }
+.popup-style .modal-body, #tableDeleteConfirmModal .modal-body, .removeDio .modal-body { padding: 24px !important; font-size: 15px !important; color: #334155 !important; }
+.popup-style .modal-footer, #tableDeleteConfirmModal .modal-footer, .removeDio .modal-footer {
+    padding: 16px 24px !important; border-top: 1px solid #f1f5f9 !important; background-color: #fafbfc !important; border-radius: 0 0 16px 16px !important; text-align: right !important;
+}
+
+/* ================= 9. 弹窗内部常规表单 ================= */
+.popup-style form { display: flex !important; flex-wrap: wrap !important; margin: 0 -12px !important; }
+.popup-style form .mx_validator, .popup-style .form-group { padding: 0 12px !important; box-sizing: border-box !important; }
+.popup-style form .col-md-12 { width: 100% !important; margin-bottom: 15px !important; }
+.popup-style form .col-md-6 { width: 50% !important; }
+.popup-style form .form-label { font-size: 13px !important; font-weight: 700 !important; color: #475569 !important; margin-bottom: 8px !important; display: inline-block !important; }
+.popup-style .required { color: var(--danger-color) !important; font-weight: bold !important; margin-left: 2px !important; }
+
+.popup-style .table-responsive {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow-y: auto !important; /* 强制纵向滚动 */
+    overflow-x: hidden !important; /* 隐藏横向滚动，除非字段极多 */
+    background-color: #f8fafc !important; /* 关键：背景色设为与表头一致，消除右上角白块 */
+    margin-top: 10px !important;
+    max-height: 400px !important;
+    position: relative !important;
+}
+
+.popup-style .table-responsive .table {
+    margin-bottom: 0 !important;
+    border-collapse: separate !important; /* 必须：解决 sticky 边框断裂 */
+    border-spacing: 0 !important;
+    width: 100% !important;
+    background-color: #fff !important; /* 表体保持白色 */
+}
+
+.popup-style .table-responsive thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    background-color: #f8fafc !important; /* 保持与容器背景一致 */
+    color: #475569 !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    padding: 12px 10px !important;
+    text-align: center !important;
+    border: none !important;
+    box-shadow: inset 0 -1px 0 #e2e8f0, inset -1px 0 0 #f1f5f9 !important;
+}
+
+.popup-style .table-responsive tbody td {
+    padding: 8px !important;
+    vertical-align: middle !important;
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-right: 1px solid #f1f5f9 !important;
+}
+.popup-style .table-responsive tbody tr:last-child td { border-bottom: none !important; }
+.popup-style .table-responsive tbody td:last-child { border-right: none !important; }
+
+.popup-style .table-responsive::-webkit-scrollbar {
+    width: 6px !important;
+}
+.popup-style .table-responsive::-webkit-scrollbar-track {
+    background: #f8fafc !important; /* 轨道颜色与表头一致 */
+    border-radius: 0 12px 12px 0 !important;
+}
+.popup-style .table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-radius: 10px !important;
+}
+.popup-style .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+/* ================= 10. 分配弹窗专属 (双列穿梭框) ================= */
+[id*="allocateDiv"] .modal-body { padding: 24px !important; display: flex !important; gap: 15px !important; background: #fff !important; }
+[id*="allocateDiv"] .list-section {
+    flex: 1 !important; display: flex !important; flex-direction: column !important; background: #fbfcfd !important;
+    border: 1px solid #edf2f7 !important; border-radius: 12px !important; padding: 16px !important;
+}
+[id*="allocateDiv"] .list-section h4 { margin-top: 0 !important; margin-bottom: 12px !important; font-size: 14px !important; font-weight: 800 !important; color: #2d3436 !important; display: flex !important; justify-content: space-between !important; align-items: center !important; }
+[id*="allocateDiv"] .list-section h4 .count-badge { background: #eef2f6 !important; color: #0984e3 !important; padding: 2px 8px !important; border-radius: 12px !important; font-size: 12px !important; font-weight: 700 !important; }
+[id*="allocateDiv"] .checkbox-list {
+    padding: 6px 0 !important; height: 350px !important; overflow-y: auto !important; padding-right: 6px !important; scrollbar-width: thin !important; scrollbar-color: #cbd5e1 transparent !important;
+}
+[id*="allocateDiv"] .checkbox-item {
+    display: flex !important; align-items: center !important; padding: 10px 14px !important; margin-bottom: 8px !important; cursor: pointer !important; background: #fff !important; border: 1px solid #edf2f7 !important; border-radius: 8px !important; transition: all 0.2s ease !important; margin-left: 0 !important; font-weight: normal !important; box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+[id*="allocateDiv"] .checkbox-item:hover { border-color: #93c5fd !important; background-color: #f0f7ff !important; transform: translateY(-1px) !important; }
+[id*="allocateDiv"] .checkbox-item input[type="checkbox"] { margin-right: 12px !important; margin-top: 0 !important; width: 16px !important; height: 16px !important; cursor: pointer !important; accent-color: #0984e3 !important; }
+[id*="allocateDiv"] .checkbox-item .item-info { display: flex !important; flex-direction: column !important; }
+[id*="allocateDiv"] .checkbox-item .item-name { font-size: 14px !important; font-weight: 700 !important; color: #2d3436 !important; margin-bottom: 2px !important;}
+[id*="allocateDiv"] .checkbox-item .item-id { font-size: 11px !important; font-weight: 600 !important; color: #636e72 !important; }
+
+/* 穿梭框中间按钮区 */
+[id*="allocateDiv"] .transfer-actions { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: center !important; gap: 12px !important; padding: 0 5px !important; }
+[id*="allocateDiv"] .transfer-actions .btn { padding: 8px !important; border-radius: 8px !important; width: 38px !important; height: 38px !important; }
+[id*="allocateDiv"] .transfer-actions .btn i { margin: 0 !important; font-size: 20px !important; }
+
+[id*="allocateDiv"] .checkbox-item.fixed-item {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed !important;
+    opacity: 0.7 !important;
+}
+[id*="allocateDiv"] .checkbox-item.fixed-item:hover {
+    transform: none !important;
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+[id*="allocateDiv"] .checkbox-item.fixed-item input[type="checkbox"] {
+    cursor: not-allowed !important;
+}

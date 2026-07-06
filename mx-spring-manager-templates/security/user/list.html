@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <link rel="stylesheet" type="text/css" href="/statics/css/materialdesignicons.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/style.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/plugins/bootstrap-table/bootstrap-table.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/plugins/jstree/style.min.css">
+    <script type="text/javascript" src="/statics/js/system/jquery.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/layer/layer.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+
+    <script type="text/javascript" src="/statics/js/system/md5.js"></script>
+    <script type="text/javascript" src="/statics/js/system/main.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/popper.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/tools.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/upload_pic.js"></script>
+    <script type="text/javascript" src="/statics/js/apis/admin.js"></script>
+
+    <script type="text/javascript" src="/statics/js/custom/base.js"></script>
+</head>
+
+<body>
+<div class="container-fluid">
+
+    <!--添加-->
+    <div class="modal fade bs-example-modal-lg" id="commonDiv" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title" id="myModalLabel">添加</h6>
+                    <div class="float-right">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="" id="commonForm">
+                        <div class="mb-3 col-md-12">
+                            <input type="hidden" name="id" value="">
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="user_name" class="form-label">用户名</label>
+                            <span class="required">* </span>
+                            <input type="text" class="form-control mx_required" mx_required_msg="用户名不能为空"
+                                   id="user_name" name="userName" value="" placeholder="请输入用户名"/>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="real_name" class="form-label">真实姓名</label>
+                            <span class="required">* </span>
+                            <input type="text" class="form-control mx_required" id="real_name"
+                                   name="realName" value="" placeholder="请输入真实姓名" mx_required_msg="真实姓名不能为空"/>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="mobile" class="form-label">手机号</label>
+                            <span class="required">* </span>
+                            <input type="text" class="form-control mx_required" id="mobile" name="mobile"
+                                   value="" placeholder="请输入手机号" mx_required_msg="手机号不能为空"/>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            <label>头像</label>
+                            <div class="form-controls">
+                                <ul class="list-inline row lyear-uploads-pic mb-0">
+                                    <li class="col-6 col-md-4 col-lg-2">
+                                        <figure class="thumbnail">
+                                            <img name="photoUri" src="/statics/images/touxiang.png">
+                                            <figcaption>
+                                                <input type="file" filter=".png,.jpg,.jpeg,.bmp,.gif"
+                                                       class="fileInput" style="display: none;"
+                                                       name="file"/>
+                                                <input type="hidden" name="photoUri" class="fileresult">
+                                                <a class="btn btn-round btn-square btn-primary picUpload"
+                                                   href="#!">上传</a>
+                                                <a class="btn btn-round btn-square btn-danger picDelete"
+                                                   href="#!">移除</a>
+                                            </figcaption>
+                                        </figure>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="password" class="form-label" >密码</label>
+                            <span class="required">* </span>
+                            <input type="password" class="form-control mx_required"
+                                   mx_required_msg="密码不能为空" id="password" name="password"
+                                   value="" placeholder="请输入密码"/>
+                        </div>
+                        <div class="mb-3 mx_validator">
+                            <label class="form-label">性别</label>
+                            <span class="required">* </span>
+                            <div class="mx_required" mx_required_type="radio" mx_required_msg="请选择性别">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input no_clear" type="radio" name="gender" id="nan"
+                                           value="0">
+                                    <label class="form-check-label" for="nan">男</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input no_clear" type="radio" name="gender" id="nv"
+                                           value="1">
+                                    <label class="form-check-label" for="nv">女</label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary mx_validator_button" id="submit">保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--重置密码-->
+    <div class="modal fade bs-example-modal-lg" id="resetDio" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">重置密码？</h6>
+                    <div class="float-right">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 col-md-12">
+                        <input type="hidden" id="passwordDataId">
+                        <span>是否确定重置密码?默认为123456</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary mx_validator_button" id="resetPass">保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--解除冻结-->
+    <div class="modal fade bs-example-modal-lg" id="lockDio" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">确认解除冻结?</h6>
+                    <div class="float-right">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 col-md-12">
+                        <input type="hidden" name="id" value="">
+                        <input type="hidden" name="lastModifyTime" value="">
+                        <input type="hidden" id="lockDataId">
+                    </div>
+                    <div class="mb-3 col-md-12">
+                        <label for="loginErrorCount" class="form-label">登录错误次数</label>
+                        <input type="text" class="form-control" id="loginErrorCount" name="loginErrorCount"
+                               readonly/>
+                    </div>
+                    <div class="mb-3 col-md-12">
+                        <label for="loginLockStartTime" class="form-label">锁定开始时间</label>
+                        <input type="text" class="form-control times" id="loginLockStartTime"
+                               name="loginLockStartTime" readonly/>
+                    </div>
+                    <div class="mb-3 col-md-12">
+                        <label for="loginLockEndTime" class="form-label">锁定结束时间</label>
+                        <input type="text" class="form-control times" id="loginLockEndTime"
+                               name="loginLockEndTime" readonly/>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary mx_validator_button" id="lock">解除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <header class="card-header">
+                    <div class="card-title">人员管理</div>
+                </header>
+                <div class="card-body">
+                    <div class="mb-2 d-flex justify-content-between flex-wrap">
+                        <form class="row row-cols-lg-auto g-2 align-items-center" id="searchForm" method="post">
+                            <div class="col-12 mb-1">
+                                <input class="form-control width150" type="text" name="userName" placeholder="请输入用户名..">
+                            </div>
+                            <div class="col-12 mb-1">
+                                <input class="form-control width150" type="text" name="realName" placeholder="请输入真实姓名..">
+                            </div>
+                            <div class="col-12 mb-1">
+                                <select class="form-select form-control-select" name="disableStatus">
+                                    <option value="" selected="selected">状态</option>
+                                    <option value="0">启用</option>
+                                    <option value="1">禁用</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mb-1">
+                                <a class="btn btn-primary me-2" id="searchButton">
+                                    <i class="mdi mdi-magnify"></i>
+                                    <span>搜索</span>
+                                </a>
+                                <a class="btn btn-secondary me-2" id="resetButton">
+                                    <i class="mdi mdi-delete"></i>
+                                    <span>重置查询</span>
+                                </a>
+                            </div>
+                        </form>
+                        <div class="mb-1">
+                            <a class="btn btn-primary creates" data-bs-toggle="modal"
+                               data-bs-target="#commonDiv" href="#!">
+                                <i class="mdi mdi-plus"></i>
+                                <span>新增</span>
+                            </a>
+                        </div>
+                    </div>
+                    <table id="tableAjaxId"></table>
+                </div>
+            </div>
+        </div>
+
+        <!--添加-->
+        <div class="modal fade bs-example-modal-lg" id="commonRoleDiv" tabindex="-1" role="dialog"
+             aria-labelledby="myLargeModalLabel" data-backdrop="static">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h6 class="modal-title" id="ModalLabel">添加</h6>
+                        <div class="float-right">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <form action="" id="commonRoleForm">
+                            <input type="hidden" id="roleUserId" name="userId">
+                            <div class="mb-3 col-md-12 mx_validator">
+                                <label class="form-label">角色名称</label>
+                                <span class="required">* </span>
+                                <select name="roleId" class="form-select mx_required select-init" isDefault="1"
+                                        mx_required_type="select" mx_required_msg="请选择角色名称">
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-bs-dismiss="modal">关闭</button>
+                        <button type="button" class="btn btn-primary mx_validator_button" id="submitRole">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+<script type="text/javascript" src="/statics/js/apis/user.js"></script>
+<script type="text/javascript" src="/statics/js/apis/role.js"></script>
+<script type="text/javascript" src="/statics/js/custom/table.js"></script>
+<script type="text/javascript" src="/statics/js/custom/select.js"></script>
+<script type="text/javascript">
+
+    var tableDom = $("#tableAjaxId");
+    $(function () {
+        Table.builder()
+            .listUrl(USER_LIST)
+            .createUrl(USER_CREATE)
+            .detailUrl(USER_DETAIL)
+            .deleteUrl(USER_DELETE)
+            .statusUrl(USER_STATUS)
+            .init();
+
+
+        //重置密码
+        tableDom.on("click", ".resetPassword", function () {
+            $("#passwordDataId").val($(this).attr("dataId"))
+            $("#passwordDataId").attr("lastModifyTime", $(this).attr("lastModifyTime"))
+        })
+
+        $("#resetPass").on("click", function () {
+            var id = $("#passwordDataId").val();
+            var lastModifyTime = $("#passwordDataId").attr("lastModifyTime");
+            var url = USER_RESET_PASSWORD + "/" + id;
+            Request.builder()
+                .url(url)
+                .data({"lastModifyTime": lastModifyTime})
+                .callback(function (e) {
+                    if (e.code === "00000") {
+                        LayerUtil.successMsg(ERROR_MSG.SUCCESS);
+                        setTimeout(function () {
+                            tableDom.bootstrapTable('refresh');
+                            $("#resetDio").find(".btn-close").trigger("click");
+                        }, 1000)
+                    } else {
+                        LayerUtil.failMsg(e.msg || ERROR_MSG.FAIL);
+                    }
+                }).post();
+        });
+
+        //解除冻结
+        $("#tableAjaxId").on("click", ".lock", function () {
+            var id = $(this).attr("dataId");
+            var url = USER_DETAIL + "/" + id;
+            Request.builder()
+                .url(url)
+                .callback(function (e) {
+                    if (e.code === "00000") {
+                        Form.setValues($("#lockDio"), e.data);
+                    } else {
+                        LayerUtil.failMsg(e.msg || ERROR_MSG.FAIL);
+                    }
+                }).get();
+        })
+
+        $("#lock").on("click", function () {
+            var id = $("#lockDio").find("input[name=id]").val();
+            var lastModifyTime = $("#lockDio").find("input[name=lastModifyTime]").val();
+            var url = USER_UNLOCK + "/" + id;
+            Request.builder()
+                .url(url)
+                .data({"lastModifyTime": lastModifyTime})
+                .callback(function (e) {
+                    if (e.code === "00000") {
+                        LayerUtil.successMsg(ERROR_MSG.SUCCESS);
+                        setTimeout(function () {
+                            tableDom.bootstrapTable('refresh');
+                            $("#lockDio").find(".btn-close").trigger("click");
+                        }, 1000)
+                    } else {
+                        LayerUtil.failMsg(e.msg || ERROR_MSG.FAIL);
+                    }
+                }).post();
+        });
+    });
+
+    columns = [
+        {
+            field: 'photoUri',
+            title: "头像",
+            align: 'center',
+            valign: 'middle',
+            formatter: function (value, row, index) {
+                return Table.initPic(value);
+            }
+        }, {
+            field: 'userName',
+            title: "用户名",
+            align: 'center',
+            valign: 'middle'
+        }, {
+            field: 'realName',
+            title: "姓名",
+            align: 'center',
+            valign: 'middle'
+        }, {
+            field: 'disableStatus',
+            title: "状态",
+            align: 'center',
+            valign: 'middle',
+            formatter: function (value, row, index) {
+                return Table.initSwitch(value, 0, 1, row);
+            }
+        }, {
+            field: 'loginLockStatus',
+            title: "冻结状态",
+            align: 'center',
+            valign: 'middle',
+            formatter: function (value, row, index) {
+                if (value === 0) {
+                    return '<span>正常</span>';
+                } else if (value === 1) {
+                    return '<span>冻结</span>';
+                } else {
+                    return '<span>未知</span>';
+                }
+            }
+        }, {
+            field: 'roleName',
+            title: "角色名称",
+            align: 'center',
+            valign: 'middle'
+        }, {
+            field: 'createTime',
+            title: "创建时间",
+            align: 'center',
+            valign: 'middle',
+            formatter: function (value, row, index) {
+                return DateUtil.changeDateToString(new Date(value));
+            }
+        }, {
+            title: "操作",
+            align: 'center',
+            valign: 'middle',
+            width: 260,
+            formatter: option
+        }
+    ]
+
+    function option(value, row, index) {
+        var html = '<a class="btn btn-sm btn-default resetPassword" data-bs-toggle="modal" data-bs-target="#resetDio" lastModifyTime="' + row.lastModifyTime + '" dataId="' + row.id + '" title="重置密码">重置密码</a>';
+        if (row.loginLockStatus === 1) {
+            html += ' <a class="btn btn-sm btn-default lock" data-bs-toggle="modal" data-bs-target="#lockDio" lastModifyTime="' + row.lastModifyTime + '"  dataId="' + row.id + '" title="解除冻结">解除冻结</a>';
+        }
+        html += ' <a class="btn btn-sm btn-default js-create-tab" href="#!" data-url="/security/user/role.html?id='
+            + row.id + '" data-title="角色列表">角色列表</a>';
+        return html;
+
+    }
+</script>
+</body>
+</html>

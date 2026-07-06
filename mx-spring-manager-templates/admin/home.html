@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <title>后台管理系统</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <link rel="stylesheet" type="text/css" href="/statics/css/materialdesignicons.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/style.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/plugins/bootstrap-multitabs/multitabs.min.css">
+
+    <script type="text/javascript" src="/statics/js/system/jquery.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/layer/layer.min.js"></script>
+
+    <script type="text/javascript" src="/statics/js/system/jquery.cookie.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/md5.js"></script>
+    <script type="text/javascript" src="/statics/js/system/perfect-scrollbar.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/index.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/main.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/popper.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/fingerprint2.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/bootstrap-notify.min.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/compel_change_password.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/store.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/tools.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/permission.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/lock.js"></script>
+    <script type="text/javascript" src="/statics/js/apis/admin.js"></script>
+    <script type="text/javascript" src="/statics/plugins/bootstrap-multitabs/multitabs.js"></script>
+
+    <script type="text/javascript" src="/statics/js/custom/base.js"></script>
+    <style>
+
+        .nav-item-has-subnav > a:after {
+            font-size: 0.9rem;
+        }
+
+        .mt-nav-bar a {
+            padding-top: 11px !important;
+        }
+    </style>
+</head>
+
+<body class="lyear-index">
+<div class="lyear-layout-web">
+    <div class="lyear-layout-container">
+        <!--左侧导航-->
+        <aside class="lyear-layout-sidebar">
+            <!-- logo -->
+            <div id="logo" class="sidebar-header">
+                <a href="/admin/home.html">
+                    <span>后台管理系统</span>
+                </a>
+            </div>
+            <div class="lyear-layout-sidebar-info lyear-scroll">
+                <nav class="sidebar-main"></nav>
+                <div class="sidebar-footer">
+                    <p class="copyright">
+                        <span>Copyright &copy; 2026. </span>
+                        <a href="javascript:void(0)">梦祥网络</a>
+                        <span> All rights reserved.</span>
+                    </p>
+                </div>
+            </div>
+        </aside>
+        <!--End 左侧导航-->
+
+        <!--头部信息-->
+        <header class="lyear-layout-header">
+            <nav class="navbar">
+                <div class="navbar-left">
+                    <div class="lyear-aside-toggler">
+                        <span class="lyear-toggler-bar"></span>
+                        <span class="lyear-toggler-bar"></span>
+                        <span class="lyear-toggler-bar"></span>
+                    </div>
+                </div>
+                <ul class="navbar-right d-flex align-items-center">
+                    <!--时间-->
+                    <li>
+                        <span id="onTime" class="icon-item user-select-none"
+                              style="padding-top: 21px">
+                        </span>
+                    </li>
+                    <!--锁定屏幕-->
+                    <li id="lock" class="dropdown dropdown-skin">
+                        <span class="icon-item">
+                          <i class="mdi mdi-lock fs-5"></i>
+                        </span>
+                    </li>
+                    <!--个人头像内容-->
+                    <li class="dropdown">
+                        <a href="javascript:void(0)" data-bs-toggle="dropdown" class="dropdown-toggle">
+                            <img class="avatar-md rounded-circle" id="photoUri" src="/statics/images/no_image.gif"
+                                 alt="管理员"/>
+                            <span style="margin-left: 10px;" id="userName"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="multitabs dropdown-item" data-url="/security/admin/info.html"
+                                   href="javascript:void(0)" >
+                                    <i class="mdi mdi-account"></i>
+                                    <span>个人信息</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="multitabs dropdown-item" data-url="/security/admin/password.html"
+                                   href="javascript:void(0)">
+                                    <i class="mdi mdi-lock-outline"></i>
+                                    <span>修改密码</span>
+                                </a>
+                            </li>
+                            <li class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:void(0)" id="logout">
+                                    <i class="mdi mdi-logout-variant"></i>
+                                    <span>退出登录</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <!--End 个人头像内容-->
+                </ul>
+
+            </nav>
+
+
+        </header>
+        <!--End 头部信息-->
+
+        <!--页面主要内容-->
+        <main class="lyear-layout-content">
+
+            <div id="iframe-content"></div>
+
+        </main>
+        <!--End 页面主要内容-->
+    </div>
+</div>
+<!--锁定弹窗-->
+<div class="locking-box" style="display: none;">
+    <div class="time d-flex">
+        <div id="time"></div>&nbsp;&nbsp;<div id="day"></div>&nbsp;&nbsp;<div id="week"></div>
+    </div>
+    <div class="locking">
+        <div class="avatar">
+            <img id="lockPhotoUri" src="" style="border-radius: 50%">
+        </div>
+        <div class="title" id="lockUserName"></div>
+        <div class="input" id="lockFom">
+            <input class="no_clear" type="hidden" name="id" id="id">
+            <input type="password" name="password" placeholder="请输入密码">
+            <div class="but mx_validator_button">
+                <i class="mdi mdi-arrow-right mdi-18px"></i>
+            </div>
+        </div>
+        <div style="color: #fff">锁屏中,请解锁~~</div>
+    </div>
+</div>
+<!--End 锁定弹窗-->
+<!--强制修改密码弹窗-->
+<div class="compelChangePassword" style="display: none;">
+    <div class="d-flex align-items-center justify-content-center pt-5">
+        <div class="col-lg-6 d-flex justify-content-end mt-5">
+            <img class="d-block" src="/statics/images/default_password_bg.png" alt="">
+        </div>
+        <div class="col-lg-6 mt-5">
+            <div class="card col-lg-8">
+                <header class="card-header">
+                    <div class="card-title" i18n-key="security_password_title">修改密码</div>
+                </header>
+                <div class="card-body">
+                    <form action="" id="compelChangePasswordForm">
+                        <div class="mb-3 col-md-12">
+                            <div i18n-key="admin_home_password_prompt1">为保护账户安全，请修改默认密码</div>
+                            <div i18n-key="admin_home_password_prompt2">密码长度必须为 6～64 个字符</div>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="old_pwd" class="form-label"
+                                   i18n-key="security_password_old_password">旧密码</label>
+                            <input type="password" class="form-control mx_required" id="old_pwd"
+                                   name="oldPassword" mx_required_msg="旧密码不能为空" placeholder="请输入旧密码"
+                                   i18n-placeholder="security_password_old_password_pleaseInput"
+                                   i18n-attr-mx_required_msg="security_password_old_password_notNull"/>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="new_pwd" class="form-label"
+                                   i18n-key="security_password_new_password">新密码</label>
+                            <input type="password" class="form-control mx_required mx_custom"
+                                   mx_required_msg="新密码不能为空" id="new_pwd" name="newPassword"
+                                   placeholder="请输入新密码"
+                                   i18n-placeholder="security_password_new_password_pleaseInput"
+                                   i18n-attr-mx_required_msg="security_password_new_password_notNull"/>
+                        </div>
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label for="confirm_pwd" class="form-label"
+                                   i18n-key="security_password_confirm_password">确认密码</label>
+                            <input type="password" class="form-control mx_required mx_custom"
+                                   mx_required_msg="确认密码不能为空" id="confirm_pwd" name="rePassword"
+                                   placeholder="请输入确认密码"
+                                   i18n-placeholder="security_password_confirm_password_pleaseInput"
+                                   i18n-attr-mx_required_msg="security_password_confirm_password_notNull"/>
+                        </div>
+                        <button type="button" class="btn btn-primary mx_validator_button" id="compel_change_password"
+                                i18n-key="button_save">保存
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!--End 强制修改密码弹窗-->
+<script type="text/javascript">
+    var maxHeight = 0;
+
+    $(document).ready(function (e) {
+        // 初始显示时间
+        updateTime();
+        // 每秒更新时间
+        setInterval(updateTime, 1000);
+
+        //初始化菜单
+        Menu.init();
+        //获取用户信息
+        getUserInfo();
+        //菜单的显示隐藏
+        loadShowHide();
+
+        // 退出登录
+        $(document).on('click', '#logout', function () {
+            Request.builder()
+                .url(ADMIN_LOGOUT)
+                .isToken(true)
+                .callback(function (e) {
+                    if (e.code === "00000") {
+                        LayerUtil.successMsg("退出成功~")
+                        setTimeout(function () {
+                            window.location.href = LOGIN_VIEW + "?logout=1";
+                        }, 1000)
+                    } else {
+                        LayerUtil.failMsg("退出失败")
+                    }
+                })
+                .post();
+        });
+
+        // 选项卡
+        $('#iframe-content').multitabs({
+            iframe: true,
+            cache: true,
+            refresh: 'nav',  // iframe中页面是否刷新，'no'：'从不刷新'，'nav'：'点击菜单刷新'，'all'：'菜单和tab点击都刷新'
+            nav: {
+                backgroundColor: 'transparent',
+            },
+            storageKey: 'multitabs_' + (function () {
+                try { return JSON.parse(User.get()).id; } catch (e) { return '0'; }
+            })(),
+            init: [{
+                type: 'main',
+                title: "首页",
+                url: '/admin/page_index.html'
+            }]
+        });
+
+        // 监听滚动事件（主窗口 + 当前激活的 iframe）
+        function handleScroll() {
+            const scrollThreshold = 100; // 滚动超过 100px 显示按钮
+            const $toTop = $("#toTop");
+            // 检查主窗口滚动距离
+            const mainScrollTop = $(document).scrollTop();
+
+            // 检查当前激活的 iframe 滚动距离（如果有）
+            let iframeScrollTop = 0;
+            const iframe = $("#iframe-content").find("iframe");
+            $.each(iframe, function (index, item) {
+                var $item = $(item)
+                const $tabPane = $item.closest('.tab-pane');
+                if ($tabPane.hasClass('active')) {
+                    const innerDoc = item.contentDocument || item.contentWindow.document;
+                    iframeScrollTop = $(innerDoc).scrollTop();
+                }
+            })
+            // 判断是否显示按钮
+            if (mainScrollTop > scrollThreshold || iframeScrollTop > scrollThreshold) {
+                $toTop.addClass("show");
+                $toTop.removeClass("hide");
+            } else {
+                $toTop.addClass("hide");
+                $toTop.removeClass("show");
+            }
+        }
+
+        // 初始化滚动监听
+        $(window).on("scroll", handleScroll);
+
+        // 同时监听 iframe 内部滚动（需要同源）
+        $("#iframe-content iframe").on("load", function () {
+            const iframe = $("#iframe-content").find("iframe");
+            $.each(iframe, function (index, item) {
+                var $item = $(item)
+                const $tabPane = $item.closest('.tab-pane');
+                if ($tabPane.hasClass('active')) {
+                    const innerDoc = item.contentDocument || item.contentWindow.document;
+                    $(innerDoc).on("scroll", handleScroll);
+                }
+            })
+        });
+
+        $("#toTop").click(function () {
+            document.body.scrollTop = document.documentElement.scrollTop = 0;
+            const iframe = $("#iframe-content").find("iframe");
+            $.each(iframe, function (index, item) {
+                var $item = $(item)
+                const $tabPane = $item.closest('.tab-pane');
+                if ($tabPane.hasClass('active')) {
+                    const innerDoc = item.contentDocument || item.contentWindow.document;
+                    innerDoc.documentElement.scrollTo({top: 0, behavior: 'smooth'});
+                }
+            })
+        })
+    });
+
+    //登录提示
+    function tsLogin() {
+        LayerUtil.failMsg(ERROR_MSG.NO_LOGIN)
+    }
+
+    //获取用户信息
+    function getUserInfo() {
+        //检查token是否过期
+        if (!Token.expires()) {
+            setTimeout(function () {
+                window.location.href = LOGIN_VIEW;
+            }, 1000)
+            return false;
+        }
+
+        const userInfo = $.trim(User.get())
+        if (userInfo !== undefined && userInfo !== null && userInfo.length > 0) {
+            let arrData = (typeof userInfo == 'object') ? userInfo : JSON.parse(userInfo);
+            Store.set("photoUrl", arrData.photoUri)
+            $("#photoUri").attr("src", arrData.photoUri ? arrData.photoUri : "/statics/images/no_image.gif");
+            $("#lockPhotoUri").attr("src", arrData.photoUri ? arrData.photoUri : "/statics/images/no_image.gif");
+            $("#userName").html(arrData.realName != null ? arrData.realName : arrData.userName);
+            $("#lockUserName").html(arrData.realName != null ? arrData.realName : arrData.userName);
+            $("#id").val(arrData.id);
+        } else {
+            $("#photoUri").attr("src", "/statics/images/no_image.gif");
+            $("#userName").html("默认管理员");
+        }
+    }
+
+    function loadShowHide() {
+        var state = Store.get("state")
+        if (state == 'true') {
+            if (window.innerWidth > 1000) {
+                $('.lyear-layout-sidebar').addClass('lyear-aside-open');
+                $("body").addClass('lyear-layout-sidebar-close');
+            }
+        }
+    }
+
+    // 侧边栏 伸缩
+    $(document).on('click', '.lyear-aside-toggler', function () {
+        var state = Store.get("state")
+        if (state === 'true') {
+            Store.set("state", false)
+        } else {
+            Store.set("state", true)
+        }
+    });
+
+    //获取时时时间
+    function updateTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+
+        // 使用反引号（模板字符串）
+        $("#onTime").text(`${year}-${month}-${day} ${hours}:${minutes}:${seconds}`);
+    }
+
+
+</script>
+</body>
+</html>

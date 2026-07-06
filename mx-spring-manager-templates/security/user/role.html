@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <link rel="stylesheet" type="text/css" href="/statics/css/materialdesignicons.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/animate.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/css/style.min.css">
+    <link rel="stylesheet" type="text/css" href="/statics/plugins/bootstrap-table/bootstrap-table.min.css">
+
+    <script type="text/javascript" src="/statics/js/system/jquery.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/layer/layer.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+    <script type="text/javascript" src="/statics/plugins/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+
+    <script type="text/javascript" src="/statics/js/system/main.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/popper.min.js"></script>
+    <script type="text/javascript" src="/statics/js/system/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/statics/js/custom/tools.js"></script>
+    <script type="text/javascript" src="/statics/js/apis/admin.js"></script>
+
+    <script type="text/javascript" src="/statics/js/custom/base.js"></script>
+</head>
+
+<body>
+<div class="container-fluid">
+
+    <!--添加-->
+    <div class="modal fade bs-example-modal-lg" id="commonDiv" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title" id="myModalLabel">添加</h6>
+                    <div class="float-right">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form action="" id="commonForm">
+                        <div class="mb-3 col-md-12 mx_validator">
+                            <label class="form-label">角色名称</label>
+                            <span class="required">* </span>
+                            <select name="roleId" class="form-select mx_required select-init" isDefault="1"
+                                    mx_required_type="select" mx_required_msg="请选择角色名称">
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary mx_validator_button" id="submit">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <header class="card-header">
+                    <div class="card-title">人员角色列表</div>
+                </header>
+                <div class="card-body">
+                    <div class="mb-2 d-flex justify-content-between flex-wrap">
+                        <form class="" id="searchForm" method="post">
+
+                        </form>
+                        <div class="mb-1">
+                            <a class="btn btn-primary m-r-10 creates" data-bs-toggle="modal" data-bs-target="#commonDiv" href="#!">
+                                <i class="mdi mdi-plus"></i>
+                                <span >新增</span>
+                            </a>
+                            <a class="btn btn-danger m-r-10 deleteAll">
+                                <i class="mdi mdi-window-close"></i>
+                                <span>删除</span>
+                            </a>
+                        </div>
+                    </div>
+                    <table id="tableAjaxId"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript" src="/statics/js/apis/user.js"></script>
+<script type="text/javascript" src="/statics/js/apis/role.js"></script>
+<script type="text/javascript" src="/statics/js/custom/table.js"></script>
+<script type="text/javascript" src="/statics/js/custom/select.js"></script>
+<script type="text/javascript">
+    var id = $.trim(MX.getQueryVariable("id"));
+
+    $(function () {
+        var listUrl = USER_ROLE_LIST + "?userId=" + id;
+        var createUrl = USER_ROLE_CREATE + "?userId=" + id;
+        Table.builder()
+            .listUrl(listUrl)
+            .createUrl(createUrl)
+            .deleteUrl(USER_ROLE_DELETE)
+            .init();
+
+        Select.builder()
+            .url(ROLE_LIST)
+            .parameter("?page=1&pageSize=-1")
+            .returnKey("resultData").initByUrl()
+    });
+
+    columns = [
+        {
+            checkbox: true,
+            align: 'center'
+        }, {
+            field: 'roleName',
+            title: "角色名称" ,
+            align: 'center',
+            valign: 'middle'
+        }, {
+            field: 'createTime',
+            title: "创建时间",
+            align: 'center',
+            valign: 'middle',
+            formatter: function (value, row, index) {
+                return DateUtil.changeDateToString(new Date(value));
+            }
+        }, {
+            title: "操作",
+            align: 'center',
+            valign: 'middle',
+            width: 160,
+            formatter: option
+        }
+    ]
+
+    function option(value, row, index) {
+        return '<a class="btn btn-sm btn-default deletes" dataId="' + row.id + '" title="删除">删除</a>';
+    }
+</script>
+</body>
+</html>
