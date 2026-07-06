@@ -1,5 +1,7 @@
 package com.mx.spring.dev.support.json;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -141,23 +143,28 @@ public class JSONObject {
         }
     }
 
+    @JsonIgnore
     public Set<String> keySet() {
         Set<String> keys = new LinkedHashSet<>();
         node.fieldNames().forEachRemaining(keys::add);
         return keys;
     }
 
+    @JsonIgnore
     public int size() {
         return node.size();
     }
 
+    @JsonIgnore
     public boolean isEmpty() {
         return node.isEmpty();
     }
 
     // ==================== 内部使用 ====================
 
-    ObjectNode objectNode() {
+
+    @JsonValue
+    public ObjectNode objectNode() {
         return node;
     }
 

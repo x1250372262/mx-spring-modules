@@ -64,7 +64,6 @@ public class GlobalExceptionHandler {
     /**
      * 缺少必填参数 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public MxResult handleMissingServletRequestParameterException(MissingServletRequestParameterException e) {
         log.warn("缺少请求参数: {}", e.getMessage());
@@ -74,7 +73,6 @@ public class GlobalExceptionHandler {
     /**
      * 请求参数解析失败（如 JSON 格式错误、类型不匹配） → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public MxResult handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
         log.warn("请求参数解析失败: {}", e.getMessage());
@@ -84,7 +82,6 @@ public class GlobalExceptionHandler {
     /**
      * 未知运行时异常 → 500
      */
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(RuntimeException.class)
     public MxResult handleRuntimeException(RuntimeException e) {
         // 优化：部分异常 getMessage() 为 null，统一打印前缀避免日志出现孤立的 null
@@ -95,7 +92,6 @@ public class GlobalExceptionHandler {
     /**
      * 系统异常 → 500
      */
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(Exception.class)
     public MxResult handleException(Exception e) {
         log.error("系统发生未知异常", e);
@@ -105,7 +101,6 @@ public class GlobalExceptionHandler {
     /**
      * 业务异常 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MxException.class)
     public MxResult businessException(MxException e) {
         log.warn("业务异常: {}", e.getMessage());
@@ -115,7 +110,6 @@ public class GlobalExceptionHandler {
     /**
      * 登录异常 → 401
      */
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ExceptionHandler(NotLoginException.class)
     public MxResult notLoginException(HttpServletRequest request, NotLoginException e) {
         log.error(e.getMessage(), e);
@@ -125,7 +119,6 @@ public class GlobalExceptionHandler {
     /**
      * 权限异常 → 403
      */
-    @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
     public MxResult notPermissionException(HttpServletRequest request, Exception e) {
         log.error(e.getMessage(), e);
@@ -135,7 +128,6 @@ public class GlobalExceptionHandler {
     /**
      * @RequestBody 参数校验异常 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public MxResult handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         BindingResult bindingResult = e.getBindingResult();
@@ -146,7 +138,6 @@ public class GlobalExceptionHandler {
     /**
      * Spring 6.1+ @RequestParam / @PathVariable 方法参数校验异常 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(HandlerMethodValidationException.class)
     public MxResult handleHandlerMethodValidationException(HandlerMethodValidationException e) {
         log.warn("参数校验失败: ", e);
@@ -161,7 +152,6 @@ public class GlobalExceptionHandler {
     /**
      * @RequestParam / @PathVariable 参数校验异常 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(ConstraintViolationException.class)
     public MxResult handleConstraintViolationException(ConstraintViolationException e) {
         log.warn("ConstraintViolationException:", e);
@@ -176,7 +166,6 @@ public class GlobalExceptionHandler {
     /**
      * 表单参数绑定异常 → 400
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(BindException.class)
     public MxResult handleBindException(BindException e) {
         BindingResult bindingResult = e.getBindingResult();

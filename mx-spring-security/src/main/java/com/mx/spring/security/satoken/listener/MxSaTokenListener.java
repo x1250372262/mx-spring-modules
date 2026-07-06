@@ -3,12 +3,16 @@ package com.mx.spring.security.satoken.listener;
 import cn.dev33.satoken.listener.SaTokenListenerForSimple;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.net.Ipv4Util;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.http.useragent.UserAgentUtil;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.support.i18n.I18nHelper;
+import com.mx.spring.dev.support.ip2region.IpRegionBean;
+import com.mx.spring.dev.support.ip2region.IpRegionUtil;
 import com.mx.spring.dev.support.json.JSON;
+import com.mx.spring.dev.util.IpUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.enums.OperationType;
@@ -20,6 +24,7 @@ import com.mx.spring.security.web.mapper.ISecurityUserMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.tomcat.util.net.IPv6Utils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
@@ -40,8 +45,8 @@ public class MxSaTokenListener extends SaTokenListenerForSimple {
         SecurityUser securityUser = iSecurityUserMapper.selectById(loginId);
         HttpServletRequest request = WebUtil.getRequest();
         String userAgentStr = request.getHeader("user-agent");
-        return SecurityOperationLog.builder()
-                .id(IdUtil.simpleUUID())
+        SecurityOperationLog securityOperationLog = SecurityOperationLog.builder()
+                .id(IdUtil.fastSimpleUUID())
                 .resourceId(securityUser.getResourceId())
                 .title(title)
                 .client(config.getClient())
@@ -60,6 +65,17 @@ public class MxSaTokenListener extends SaTokenListenerForSimple {
                 .os(UserAgentUtil.parse(userAgentStr).getOs().toString())
                 .browser(UserAgentUtil.parse(userAgentStr).getBrowser().toString())
                 .build();
+        String ip = JakartaServletUtil.getClientIP(request);
+        if (StringUtils.isNotBlank(ip)) {
+            securityOperationLog.setIp(ip);
+            if (IpUtil.isIPv4(ip) && !Ipv4Util.isInnerIP(ip)) {
+                IpRegionBean ipRegionBean = IpRegionUtil.parse(ip);
+                securityOperationLog.setLocation(ipRegionBean.getCountry() + ipRegionBean.getProvince() + ipRegionBean.getCity() + ipRegionBean.getIsp());
+            } else {
+                securityOperationLog.setLocation("");
+            }
+        }
+        return securityOperationLog;
     }
 
     @Override

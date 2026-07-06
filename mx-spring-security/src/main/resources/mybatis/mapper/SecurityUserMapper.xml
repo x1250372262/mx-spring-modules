@@ -36,9 +36,9 @@
         SELECT
         su.id,su.user_name,su.real_name,su.photo_uri,su.create_time,su.last_modify_time,su.disable_status,
         su.login_lock_status,su.gender,GROUP_CONCAT(sr.name) role_name
-        FROM mx_security_user su
-        LEFT JOIN mx_security_user_role sur on sur.user_id = su.id
-        LEFT JOIN mx_security_role sr on sr.id = sur.role_id
+        FROM ${tablePrefix}security_user su
+        LEFT JOIN ${tablePrefix}security_user_role sur on sur.user_id = su.id
+        LEFT JOIN ${tablePrefix}security_role sr on sr.id = sur.role_id
         WHERE su.founder = 0 AND su.client = #{client} AND su.resource_id = #{resourceId}
         <if test="userName!=null and userName!=''">
             AND su.user_name like concat('%',#{userName},'%')

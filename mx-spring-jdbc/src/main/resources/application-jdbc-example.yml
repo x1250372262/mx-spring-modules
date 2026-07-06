@@ -3,6 +3,18 @@
 #
 # 将此配置合并到主项目的 application.yml 中
 # ============================================================================
+# -------- MyBatis-Plus --------
+mybatis-plus:
+  mapper-locations: classpath*:mybatis/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.log4j2.Log4j2Impl
+    variables:
+      tablePrefix: mx_    # 自定义变量，供 XML 使用
+  global-config:
+    banner: false
+    db-config:
+      table-prefix: mx_  # 配置 MyBatis-Plus 操作表的默认前缀
 
 spring:
   datasource:

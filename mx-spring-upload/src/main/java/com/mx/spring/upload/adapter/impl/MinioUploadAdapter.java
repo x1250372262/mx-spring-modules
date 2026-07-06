@@ -59,6 +59,6 @@ public class MinioUploadAdapter extends AbstractUploadAdapter {
 
     @Override
     protected String getShowUrl() {
-        return config.getShowUrl() + config.getMinio().getBucket() + "/" + config.getPrefix();
+        return config.getShowUrl() + config.getMinio().getBucket() + "/" + config.getPrefix() + "/";
     }
 }

@@ -159,7 +159,7 @@ public class MxResult implements Serializable {
     }
 
     public static boolean checkVersion(Object var1, Object var2) {
-        return Objects.equals(var1, var2);
+        return !Objects.equals(var1, var2);
     }
 
     public String toJson() {

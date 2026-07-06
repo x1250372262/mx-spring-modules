@@ -10,6 +10,7 @@ import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.ip2region.IpRegionBean;
 import com.mx.spring.dev.support.ip2region.IpRegionUtil;
 import com.mx.spring.dev.support.json.JSON;
+import com.mx.spring.dev.util.IpUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.bean.LoginUser;
@@ -107,7 +108,7 @@ public class OperationLogAspect {
                 resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceIdNoLogin(ResourceType.LOG, JakartaServletUtil.getParamMap(request)), securityConfig.getClient());
             }
             SecurityOperationLog securityOperationLog = SecurityOperationLog.builder()
-                    .id(IdUtil.randomUUID())
+                    .id(IdUtil.fastSimpleUUID())
                     .title(I18nHelper.getMsg(operationLog.i18nKey(), operationLog.title()))
                     .resourceId(resourceId)
                     .type(operationLog.operationType().name())
@@ -129,7 +130,7 @@ public class OperationLogAspect {
             String ip = JakartaServletUtil.getClientIP(request);
             if (StringUtils.isNotBlank(ip)) {
                 securityOperationLog.setIp(ip);
-                if (!Ipv4Util.isInnerIP(ip)) {
+                if (IpUtil.isIPv4(ip) && !Ipv4Util.isInnerIP(ip)) {
                     IpRegionBean ipRegionBean = IpRegionUtil.parse(ip);
                     securityOperationLog.setLocation(ipRegionBean.getCountry() + ipRegionBean.getProvince() + ipRegionBean.getCity() + ipRegionBean.getIsp());
                 } else {

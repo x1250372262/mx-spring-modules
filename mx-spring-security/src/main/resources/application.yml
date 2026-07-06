@@ -1,38 +1,39 @@
 mx:
-  # ---------- 数据库连接（必填）----------
-  datasource:
-    # JDBC 驱动类名
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    # 数据库连接地址，注意指定 serverTimezone
-    url: jdbc:mysql://10.10.10.170:3306/sft_ras_prod?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
-    # 数据库用户名
-    username: sft
-    # 数据库密码
-    password: aaaaaa123
   # ---------- 实体生成（必填项已标注）----------
-  entity:
-    # 数据库名称（必填）
-    db-name: sft_ras_prod
-    # 实体类包名（必填），如 com.example.model
-    package-name: com.mx.spring.security.base.model2
-    # 主键生成策略（可选），默认 INPUT
-    # 可选值：AUTO / ASSIGN_ID / ASSIGN_UUID / INPUT / NONE
-    id-type: INPUT
-    # 表名前缀（可选），多个用 | 分隔，如 t_|sys_
-    # 生成实体类名时会自动去掉前缀，例如 t_user → User
-    table-prefix: sft_
-    # 要生成的表（可选），多个用 | 分隔，留空 = 全部表
-    table-list: sft_security_menu|sft_security_menu_role|sft_security_operation_log|sft_security_permission|sft_security_role|sft_security_role_permission|sft_security_user|sft_security_user_role
-    # 排除的表（可选），多个用 | 分隔
-    table-exclude-list:
-    # 默认 false，只生成实体类
-    generate-mapper: true
+  plugin:
+    # ---------- 数据库连接（必填）----------
+    datasource:
+      # JDBC 驱动类名
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      # 数据库连接地址，注意指定 serverTimezone
+      url: jdbc:mysql://localhost:3306/mx_demo?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+      # 数据库用户名
+      username: root
+      # 数据库密码
+      password: aaaaaa123
+    entity:
+      # 数据库名称（必填）
+      db-name: mx_demo
+      # 实体类包名（必填），如 com.example.model
+      package-name: com.mx.spring.security.base.model
+      # 主键生成策略（可选），默认 INPUT
+      # 可选值：AUTO / ASSIGN_ID / ASSIGN_UUID / INPUT / NONE
+      id-type: INPUT
+      # 表名前缀（可选），多个用 | 分隔，如 t_|sys_
+      # 生成实体类名时会自动去掉前缀，例如 t_user → User
+      table-prefix: mx_
+      # 要生成的表（可选），多个用 | 分隔，留空 = 全部表
+      table-list: mx_security_menu|mx_security_menu_role|mx_security_operation_log|mx_security_permission|mx_security_role|mx_security_role_permission|mx_security_user|mx_security_user_role
+      # 排除的表（可选），多个用 | 分隔
+      table-exclude-list:
+      # 默认 false，只生成实体类
+      generate-mapper: false
 
-  mapper:
-    # 映射器接口包名（必填），如 com.example.mapper
-    package-name: com.mx.spring.security.base.mapper2
-    # 可选，默认输出到 src/main/resources/mybatis/mapper/
-    xml-path: mybatis/mapper2/
+    mapper:
+      # 映射器接口包名（必填），如 com.example.mapper
+      package-name: com.mx.spring.security.base.mapper2
+      # 可选，默认输出到 src/main/resources/mybatis/mapper/
+      xml-path: mybatis/mapper2/
 
   security:
     # 项目名称，默认default

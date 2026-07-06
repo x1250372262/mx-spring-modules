@@ -18,18 +18,14 @@
     </properties>
 
     <dependencies>
-        <!-- Security 模块（引入后 dev / jdbc / redis / upload 全部传递进来） -->
+        <!-- Security 模块（引入后 dev / jdbc  / upload 全部传递进来） -->
         <dependency>
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-security</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>druid-spring-boot-3-starter</artifactId>
+            <groupId>com.mx.modules</groupId>
+            <artifactId>mx-spring-redis</artifactId>
         </dependency>
     </dependencies>
 

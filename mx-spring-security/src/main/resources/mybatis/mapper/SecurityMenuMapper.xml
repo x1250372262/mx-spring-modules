@@ -27,7 +27,7 @@
 
     <select id="findAll" resultType="com.mx.spring.security.base.vo.SecurityMenuNavVO">
         SELECT id ,parent_id pid, name,name value,i18n_key, icon, path, url,sort,type,permission
-        FROM mx_security_menu
+        FROM ${tablePrefix}security_menu
         WHERE client = #{client}
         <if test="type!=null">
         AND type = #{type}

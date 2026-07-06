@@ -81,6 +81,9 @@
         <!-- ========== Spring 框架（只输出 WARN 以上） ========== -->
         <Logger name="org.springframework" level="WARN"/>
 
+        <!-- RequestMapping 日志：打印所有控制器接口路径 -->
+        <Logger name="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping" level="TRACE"/>
+
         <!-- ========== 连接池 ========== -->
         <Logger name="com.zaxxer.hikari" level="INFO"/>
 

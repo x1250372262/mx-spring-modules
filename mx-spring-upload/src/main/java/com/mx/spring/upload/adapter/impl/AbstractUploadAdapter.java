@@ -67,7 +67,8 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
             if (thumbBuilder != null) {
                 String hash = fileInfo.getHash();
                 String thumbFileName = newFileName.replace(hash + ".", hash + "_thumb.");
-                File tempFile = File.createTempFile("mxUpload", thumbFileName);
+                String thumbName = thumbFileName.substring(thumbFileName.lastIndexOf('/') + 1);
+                File tempFile = File.createTempFile("mxUpload", thumbName);
                 thumbBuilder.toFile(tempFile);
                 FileInfo thumbFileInfo = buildFileInfo(tempFile);
                 thumbFileInfo.setNewFileName(thumbFileName);
@@ -112,7 +113,7 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
             showUrl += "/";
         }
         if (StringUtils.isNotBlank(config.getPrefix())) {
-            showUrl += config.getPrefix();
+            showUrl += config.getPrefix() + "/";
         }
         return showUrl;
     }

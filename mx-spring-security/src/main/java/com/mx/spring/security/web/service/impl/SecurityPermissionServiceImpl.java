@@ -40,7 +40,7 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
     public MxResult select() throws Exception {
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
         List<SecurityPermission> resultSet = iSecurityPermissionMapper.findAll(mxSecurityConfig.getClient());
-        if (CollUtil.isNotEmpty(resultSet)) {
+        if (CollUtil.isEmpty(resultSet)) {
             return MxResult.ok().data(permissionSelectVOList);
         }
         Map<String, List<SecurityPermission>> permissionMap = resultSet.stream().collect(Collectors.groupingBy(SecurityPermission::getGroupName));

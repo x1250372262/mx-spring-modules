@@ -20,6 +20,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +44,8 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
         List<String> excludePathPatternList = ListUtil.toList("/mx/security/login/login",
                 "/mx/security/login/logout",
                 "/mx/security/scan/login/**",
-                "/mx/upload/**");
+                "/mx/upload/**",
+                "/druid/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();
         if (StringUtils.isNotBlank(excludePathPatterns)) {
             excludePathPatternList.addAll(Arrays.asList(excludePathPatterns.split("\\|")));
@@ -55,7 +57,8 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
     public void configurePathMatch(@NonNull PathMatchConfigurer configurer) {
         PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
         SimpleMetadataReaderFactory readerFactory = new SimpleMetadataReaderFactory();
-        String[] basePackages = mxConfig.getBasePackages();
+        List<String> basePackages = new ArrayList<>(Arrays.asList(mxConfig.getBasePackages()));
+        basePackages.add("com.mx");
         for (String basePackage : basePackages) {
             String pattern = "classpath*:" + basePackage.replace('.', '/') + "/**/package-info.class";
             try {

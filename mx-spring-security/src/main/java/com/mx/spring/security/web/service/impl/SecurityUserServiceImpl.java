@@ -92,7 +92,7 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         String salt = RandomUtil.randomString(6);
         password = DigestUtil.md5Hex(Base64.encode((password + salt).getBytes(StandardCharsets.UTF_8)));
         securityUser = BeanUtil.copy(userBean, SecurityUser::new);
-        securityUser.setId(IdUtil.simpleUUID());
+        securityUser.setId(IdUtil.fastSimpleUUID());
         securityUser.setClient(config.getClient());
         securityUser.setResourceId(resourceId);
         securityUser.setPassword(password);
@@ -192,7 +192,7 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
             return MxResult.create(SECURITY_USER_ROLE_EXISTS);
         }
         securityUserRole = SecurityUserRole.builder()
-                .id(IdUtil.simpleUUID())
+                .id(IdUtil.fastSimpleUUID())
                 .userId(userId)
                 .roleId(roleId)
                 .client(config.getClient())

@@ -141,8 +141,9 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
                 continue;
             }
             String modelName = resolveModelName(tableName, prefixes);
+            String rawTableName = stripPrefix(tableName, prefixes);
             // 生成实体类
-            buildModel(tableMeta, modelName, tableName, packageName, idType);
+            buildModel(tableMeta, modelName, rawTableName, packageName, idType);
             // 是否生成 Mapper
             if (generateMapper) {
                 buildMapper(tableMeta, modelName, tableName, packageName,
@@ -213,7 +214,6 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         propMap.put(MAPPER_PACKAGE_NAME, mapperPackageName);
         propMap.put(ENTITY_FULL_CLASS_NAME, entityFullClassName);
         propMap.put(BASE_MAPPER, baseMapper);
-        propMap.put(TABLE_NAME, tableName);
         propMap.put(MODEL_NAME, modelName);
         propMap.put(PRIMARY_KEY_NAME, pkVarName);
         propMap.put(PRIMARY_KEY_COLUMN_NAME, pkColumnName);
@@ -239,11 +239,15 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
     }
 
     private String resolveModelName(String tableName, String[] prefixes) {
+        return StringUtils.capitalize(ModelUtil.propertyNameToFieldName(stripPrefix(tableName, prefixes)));
+    }
+
+    private String stripPrefix(String tableName, String[] prefixes) {
         for (String prefix : prefixes) {
             if (StringUtils.isNotBlank(prefix) && tableName.startsWith(prefix)) {
-                return StringUtils.capitalize(ModelUtil.propertyNameToFieldName(tableName.substring(prefix.length())));
+                return tableName.substring(prefix.length());
             }
         }
-        return StringUtils.capitalize(ModelUtil.propertyNameToFieldName(tableName));
+        return tableName;
     }
 }

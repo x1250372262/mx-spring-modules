@@ -6,7 +6,7 @@ import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * ${tableName} Mapper
+ * ${modelName} Mapper
  *
  * @author mx-maven-plugin
  * @date ${createTime?string("yyyy/MM/dd")}

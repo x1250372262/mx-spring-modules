@@ -7,7 +7,7 @@
 *.classpath
 *.iml
 *.gradle
-
+mx-spring-app/upload/
 logs/
 bin/
 lib/

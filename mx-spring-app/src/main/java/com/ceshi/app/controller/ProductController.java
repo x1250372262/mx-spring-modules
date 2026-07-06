@@ -6,6 +6,7 @@ import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageDTO;
 import com.mx.spring.security.base.annotation.NoLogin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -49,7 +50,7 @@ public class ProductController {
 
 
     @PostMapping("/delete")
-    public MxResult delete(@NotNull(message = "ids不能为空")
+    public MxResult delete(@NotEmpty(message = "ids不能为空")
                            @RequestParam(value = "ids[]", required = false) String[] ids) {
         return iProductService.delete(ids);
     }

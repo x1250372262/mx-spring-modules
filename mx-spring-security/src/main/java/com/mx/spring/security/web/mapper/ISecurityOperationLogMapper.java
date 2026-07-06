@@ -39,7 +39,8 @@ public interface ISecurityOperationLogMapper extends MxBaseMapper<SecurityOperat
                 .eq(SecurityOperationLog::getClient, client)
                 .like(StringUtils.isNotBlank(title), SecurityOperationLog::getTitle, title)
                 .ge(startTime != null, SecurityOperationLog::getCreateTime, startTime)
-                .le(endTime != null, SecurityOperationLog::getCreateTime, endTime);
+                .le(endTime != null, SecurityOperationLog::getCreateTime, endTime)
+                .orderByDesc(SecurityOperationLog::getCreateTime);
         return selectPage(page, wrapper);
     }
 

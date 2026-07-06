@@ -57,7 +57,7 @@ public class LocalUploadAdapter extends AbstractUploadAdapter {
         }
         if (StringUtils.isNotBlank(config.getPrefix())
                 && ShowUrlTypeEnum.STATICS.getValue().equals(config.getShowUrlType())) {
-            showUrl += config.getPrefix();
+            showUrl += config.getPrefix() + "/";
         }
         return showUrl;
     }

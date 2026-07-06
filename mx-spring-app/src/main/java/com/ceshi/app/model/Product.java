@@ -16,13 +16,13 @@ import java.io.Serializable;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName(Product.TABLE_NAME)
+@TableName(value = Product.TABLE_NAME, keepGlobalPrefix = true)
 public class Product implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    public static final String TABLE_NAME = "mx_product";
+    public static final String TABLE_NAME = "product";
 
     /**  */
     @TableId(value = Fields.ID, type = IdType.INPUT)

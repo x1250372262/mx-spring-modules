@@ -16,7 +16,7 @@ import java.io.Serializable;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName(${modelName}.TABLE_NAME)
+@TableName(value = ${modelName}.TABLE_NAME, keepGlobalPrefix = true)
 public class ${modelName} implements Serializable {
 
     @Serial

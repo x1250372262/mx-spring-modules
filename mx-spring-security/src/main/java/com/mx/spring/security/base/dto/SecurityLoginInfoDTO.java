@@ -5,6 +5,7 @@ import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.base.bean.SecurityLoginInfoBean;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -51,7 +52,7 @@ public class SecurityLoginInfoDTO implements Serializable {
     /**
      * 性别
      */
-    @NotBlank(message = GENDER_NOT_EMPTY_MSG)
+    @NotNull(message = GENDER_NOT_EMPTY_MSG)
     @I18nKey(value = GENDER_NOT_EMPTY_I18N_KEY)
     private Integer gender;
 

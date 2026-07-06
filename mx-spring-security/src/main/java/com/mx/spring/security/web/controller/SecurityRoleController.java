@@ -9,6 +9,7 @@ import com.mx.spring.security.base.dto.SecurityRoleDTO;
 import com.mx.spring.security.web.service.ISecurityRoleService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -67,7 +68,7 @@ public class SecurityRoleController {
     @PostMapping("/update/{id}")
     @SaCheckPermission(value = SECURITY_ROLE_UPDATE)
     public MxResult update(@PathVariable String id,
-                           @NotBlank(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                           @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
                            @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
                            Long lastModifyTime,
                            @Validated SecurityRoleDTO roleDTO) throws Exception {

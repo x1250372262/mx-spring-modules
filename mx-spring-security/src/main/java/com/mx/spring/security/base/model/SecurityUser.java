@@ -3,26 +3,26 @@ package com.mx.spring.security.base.model;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.*;
 
+import java.io.Serial;
 import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
- * sft_security_user
+ * security_user
  *
  * @author mx-maven-plugin
- * @date 2026/06/25
+ * @date 2026/07/03
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName(SecurityUser.TABLE_NAME)
+@TableName(value = SecurityUser.TABLE_NAME, keepGlobalPrefix = true)
 public class SecurityUser implements Serializable {
 
-    public static final String TABLE_NAME = "sft_security_user";
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    public static final String TABLE_NAME = "security_user";
 
     /** id */
     @TableId(value = Fields.ID, type = IdType.INPUT)

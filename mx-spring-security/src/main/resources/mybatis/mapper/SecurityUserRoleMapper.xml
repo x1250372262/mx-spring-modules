@@ -19,16 +19,16 @@
 
     <select id="roleList" resultType="com.mx.spring.security.base.vo.SecurityUserRoleVO" parameterType="java.lang.String">
         SELECT sur.id, sur.user_id, sur.role_id, sur.create_time, sr.name role_name
-        FROM mx_security_user_role sur
-        INNER JOIN mx_security_role sr ON sur.role_id = sr.id
+        FROM ${tablePrefix}security_user_role sur
+        INNER JOIN ${tablePrefix}security_role sr ON sur.role_id = sr.id
         WHERE sur.user_id = #{userId} AND sur.client = #{client}
     </select>
 
     <select id="permissionList" resultType="com.mx.spring.security.base.vo.SecurityUserPermissionVO" parameterType="java.lang.String">
         SELECT sp.id permission_id, sp.permission_code, sp.permission_name, sur.role_id
-        FROM mx_security_role_permission srp
-        INNER JOIN mx_security_permission sp ON srp.permisson_id = sp.id
-        INNER JOIN mx_security_user_role sur ON sur.role_id = srp.role_id
+        FROM ${tablePrefix}security_role_permission srp
+        INNER JOIN ${tablePrefix}security_permission sp ON srp.permisson_id = sp.id
+        INNER JOIN ${tablePrefix}security_user_role sur ON sur.role_id = srp.role_id
         WHERE sur.user_id = #{userId} AND sur.client = #{client}
     </select>
 

@@ -13,7 +13,6 @@
         <module>mx-spring-captcha</module>
         <module>mx-spring-dev</module>
         <module>mx-spring-excel</module>
-        <module>mx-spring-demo</module>
         <module>mx-spring-jdbc</module>
         <module>mx-spring-maven-plugin</module>
         <module>mx-spring-modbus</module>

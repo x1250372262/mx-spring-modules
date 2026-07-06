@@ -50,11 +50,11 @@ public class SecurityMenuDTO implements Serializable {
     @I18nKey(value = SORT_NOT_EMPTY_I18N_KEY)
     private Integer sort;
 
-    @NotBlank(message = TYPE_NOT_EMPTY_MSG)
+    @NotNull(message = TYPE_NOT_EMPTY_MSG)
     @I18nKey(value = TYPE_NOT_EMPTY_I18N_KEY)
     private Integer type;
 
-    @NotBlank(message = HIDE_NOT_EMPTY_MSG)
+    @NotNull(message = HIDE_NOT_EMPTY_MSG)
     @I18nKey(value = HIDE_NOT_EMPTY_I18N_KEY)
     private Integer hideStatus;
 

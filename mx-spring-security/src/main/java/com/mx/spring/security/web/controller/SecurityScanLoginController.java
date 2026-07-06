@@ -63,6 +63,7 @@ public class SecurityScanLoginController {
                           @I18nKey(SCAN_LOGIN_ID_NOT_EMPTY_I18N_KEY)
                           String loginId,
                           @NotBlank(message = SCAN_QR_CODE_FLAG_NOT_EMPTY_MSG)
+                          @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
                           String loginKey) throws Exception {
         return iSecurityScanLoginService.login(loginId, loginKey);
     }
