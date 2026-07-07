@@ -1,0 +1,89 @@
+{
+  "groups": [
+    {
+      "name": "mx.security",
+      "type": "com.mx.spring.security.base.config.MxSecurityConfig",
+      "sourceType": "com.mx.spring.security.base.config.MxSecurityConfig",
+      "description": "安全认证配置"
+    },
+    {
+      "name": "mx.security.scan-login",
+      "type": "com.mx.spring.security.base.config.MxSecurityConfig$ScanLogin",
+      "sourceType": "com.mx.spring.security.base.config.MxSecurityConfig$ScanLogin",
+      "description": "扫码登录配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "mx.security.project",
+      "type": "java.lang.String",
+      "description": "项目标识，用于区分不同应用.",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.security.client",
+      "type": "java.lang.String",
+      "description": "客户端名称.",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.security.device",
+      "type": "java.lang.String",
+      "description": "设备类型.",
+      "defaultValue": "pc"
+    },
+    {
+      "name": "mx.security.error-count",
+      "type": "java.lang.Integer",
+      "description": "连续登录错误次数后锁定账户，0 表示不锁定.",
+      "defaultValue": 0
+    },
+    {
+      "name": "mx.security.open-log",
+      "type": "java.lang.Boolean",
+      "description": "是否开启操作日志记录.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.security.check-lock",
+      "type": "java.lang.Boolean",
+      "description": "是否检查账户挂机锁定.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.security.check-default-password",
+      "type": "java.lang.Boolean",
+      "description": "是否检查需要修改默认密码.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.security.cache-store",
+      "type": "java.lang.String",
+      "description": "缓存存储类型：local 或 redis.",
+      "defaultValue": "local"
+    },
+    {
+      "name": "mx.security.exclude-path-patterns",
+      "type": "java.lang.String",
+      "description": "登录拦截排除的路径，多个用 | 分割."
+    },
+    {
+      "name": "mx.security.scan-login.qr-code-expire",
+      "type": "java.lang.Integer",
+      "description": "二维码有效期（秒）.",
+      "defaultValue": 180
+    },
+    {
+      "name": "mx.security.scan-login.cache-store",
+      "type": "java.lang.String",
+      "description": "扫码登录缓存存储类型：local 或 redis.",
+      "defaultValue": "local"
+    },
+    {
+      "name": "mx.security.scan-login.open-clear-expire",
+      "type": "java.lang.Boolean",
+      "description": "是否开启每天 0 点清理过期二维码.",
+      "defaultValue": false
+    }
+  ]
+}

@@ -20,16 +20,16 @@ public class MxSecurityConfig {
     private Integer errorCount = 0;
 
     /** 是否开启日志记录，默认 false */
-    private Boolean openLog = false;
+    private boolean openLog = false;
 
     /** 登录拦截排除的路径，用|分割 */
     private String excludePathPatterns;
 
     /** 是否检查挂机锁定，默认 false */
-    private Boolean checkLock = false;
+    private boolean checkLock = false;
 
     /** 是否检查需修改默认密码，默认 false */
-    private Boolean checkDefaultPassword = false;
+    private boolean checkDefaultPassword = false;
 
     /** 缓存类型 local / redis，默认 local */
     private String cacheStore = "local";
@@ -44,6 +44,6 @@ public class MxSecurityConfig {
         /** 缓存存储类型 local / redis，默认 local */
         private String cacheStore = "local";
         /** 是否开启每天0点清理过期二维码，默认 false */
-        private Boolean openClearExpire = false;
+        private boolean openClearExpire = false;
     }
 }

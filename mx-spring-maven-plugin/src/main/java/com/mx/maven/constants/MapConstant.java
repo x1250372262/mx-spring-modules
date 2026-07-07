@@ -16,7 +16,6 @@ public class MapConstant {
     public static final String FIELD_LIST = "fieldList";
     public static final String FIELD_CONSTANT_LIST = "fieldConstantList";
 
-    // Mapper 模板用
     public static final String MAPPER_PACKAGE_NAME = "mapperPackageName";
     public static final String ENTITY_FULL_CLASS_NAME = "entityFullClassName";
     public static final String BASE_MAPPER = "baseMapper";

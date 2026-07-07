@@ -16,31 +16,43 @@ import static com.mx.spring.security.base.constant.SecurityConstants.QRCODE_KEY;
  */
 public abstract class AbstractScanLoginCacheStoreAdapter {
 
+    /**
+     * 创建登录key
+     */
     public String createLoginKey() {
         return "SCAN_LOGIN-" + UUID.randomUUID();
     }
 
+    /**
+     * 创建存储key
+     */
     public String createStoreKey(String loginKey) {
         return StrUtil.format(QRCODE_KEY, loginKey);
     }
 
     /**
      * 缓存二维码信息
+     * @param qrcodeKey
+     * @param scanQrcode
      */
     public abstract void cacheScanQrcode(String qrcodeKey, ScanQrcode scanQrcode);
 
     /**
      * 获取二维码信息
+     * @param qrcodeKey
+     * @return
      */
     public abstract ScanQrcode getScanQrcode(String qrcodeKey);
 
     /**
      * 删除二维码信息
+     * @param qrcodeKey
      */
     public abstract void deleteScanQrcode(String qrcodeKey);
 
     /**
      * 清理过期缓存
+     * @param time
      */
     public abstract void clearCache(long time);
 }

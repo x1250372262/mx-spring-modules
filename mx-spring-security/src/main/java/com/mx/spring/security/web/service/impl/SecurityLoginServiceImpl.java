@@ -168,7 +168,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         loginResult.setUserInfo(securityUserVO);
         //处理权限数据
         loginResult.setPermissionList(permissionList);
-        if (config.getCheckDefaultPassword() && Objects.equals(Constants.BOOL_FALSE, securityUser.getDefaultPasswordStatus())) {
+        if (config.isCheckDefaultPassword() && Objects.equals(Constants.BOOL_FALSE, securityUser.getDefaultPasswordStatus())) {
             saUtil.setDefaultPassword(securityUser.getId());
         }
         loginResult.setDefaultPasswordStatus(securityUser.getDefaultPasswordStatus());
@@ -252,7 +252,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         securityUser.setLastModifyTime(System.currentTimeMillis());
         securityUser.setLastModifyUser(securityUser.getId());
         List<SFunction<SecurityUser, ?>> fields = new java.util.ArrayList<>(List.of(SecurityUser::getPassword, SecurityUser::getLastModifyUser, SecurityUser::getLastModifyTime));
-        if (config.getCheckDefaultPassword() && UPDATE_PASSWORD_MODE_UPDATE.equals(mode)) {
+        if (config.isCheckDefaultPassword() && UPDATE_PASSWORD_MODE_UPDATE.equals(mode)) {
             securityUser.setDefaultPasswordStatus(Constants.BOOL_TRUE);
             saUtil.removeDefaultPassword(securityUser.getId());
             fields.add(SecurityUser::getDefaultPasswordStatus);

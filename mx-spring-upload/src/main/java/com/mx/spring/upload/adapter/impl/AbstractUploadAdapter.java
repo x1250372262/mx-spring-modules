@@ -101,10 +101,24 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
         return url;
     }
 
+    /**
+     * 检查配置
+     * @return
+     */
     protected abstract MxResult checkConfig();
 
+    /**
+     * 保存文件
+     * @param srcFile
+     * @param fileInfo
+     * @return
+     */
     protected abstract MxResult saveFile(File srcFile, FileInfo fileInfo);
 
+    /**
+     * 获取显示地址
+     * @return
+     */
     protected abstract String getShowUrl();
 
     protected String defaultShowUrl() {
@@ -145,7 +159,7 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
         }
         File hashFile = new File(jsonFilePath + File.separator + upload.getType(), upload.getHash() + ".json");
         if (hashFile.exists()) {
-            upload.setNew(false);
+            upload.setFresh(false);
             return upload;
         }
         FileUtil.writeString(JSON.toJSONString(upload), hashFile, StandardCharsets.UTF_8);

@@ -29,6 +29,6 @@ public class Upload implements Serializable {
     private String resourcePath;
     private Long size;
     private String type;
-    private boolean isNew;
+    private boolean fresh;
     private Long createTime;
 }

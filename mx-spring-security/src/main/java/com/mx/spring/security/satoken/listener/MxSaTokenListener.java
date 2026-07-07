@@ -80,8 +80,8 @@ public class MxSaTokenListener extends SaTokenListenerForSimple {
 
     @Override
     public void doLogin(String loginType, Object loginId, String tokenValue, SaLoginParameter loginParameter) {
-        if (config.getOpenLog()) {
-            Map<String, String> logData = new HashMap<>();
+        if (config.isOpenLog()) {
+            Map<String, String> logData = new HashMap<>(2);
             logData.put("code", "0");
             logData.put("msg", "登录成功");
             SecurityOperationLog securityOperationLog = createOperationLog(I18nHelper.getMsg(LOG_LOGIN_TITLE_I18N_KEY, LOG_LOGIN_TITLE_MSG), logData, "login", Convert.toStr(loginId));
@@ -91,8 +91,8 @@ public class MxSaTokenListener extends SaTokenListenerForSimple {
 
     @Override
     public void doLogout(String loginType, Object loginId, String tokenValue) {
-        if (config.getOpenLog()) {
-            Map<String, String> logData = new HashMap<>();
+        if (config.isOpenLog()) {
+            Map<String, String> logData = new HashMap<>(2);
             logData.put("code", "0");
             logData.put("msg", "退出成功");
             SecurityOperationLog securityOperationLog = createOperationLog(I18nHelper.getMsg(LOG_LOGOUT_TITLE_I18N_KEY, LOG_LOGOUT_TITLE_MSG), logData, "logout", Convert.toStr(loginId));

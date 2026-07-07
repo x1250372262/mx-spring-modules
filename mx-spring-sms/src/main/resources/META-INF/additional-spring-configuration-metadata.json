@@ -1,0 +1,74 @@
+{
+  "groups": [
+    {
+      "name": "mx.sms",
+      "type": "com.mx.spring.sms.SmsConfig",
+      "sourceType": "com.mx.spring.sms.SmsConfig",
+      "description": "短信服务配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "mx.sms.default-channel",
+      "type": "java.lang.String",
+      "description": "默认使用的短信通道名.",
+      "defaultValue": "default"
+    },
+    {
+      "name": "mx.sms.channels",
+      "type": "java.util.Map<java.lang.String, com.mx.spring.sms.SmsConfig$ChannelConfig>",
+      "description": "通道配置，key 为通道名称."
+    },
+    {
+      "name": "mx.sms.channels.*.type",
+      "type": "java.lang.String",
+      "description": "短信服务商类型：tencent（腾讯云）/ aliyun（阿里云）/ chinanet（中国网建），或自定义 ISmsAdapter 全限定类名."
+    },
+    {
+      "name": "mx.sms.channels.*.secret-id",
+      "type": "java.lang.String",
+      "description": "腾讯云 SecretId."
+    },
+    {
+      "name": "mx.sms.channels.*.secret-key",
+      "type": "java.lang.String",
+      "description": "SecretKey."
+    },
+    {
+      "name": "mx.sms.channels.*.tx-app-id",
+      "type": "java.lang.String",
+      "description": "腾讯云短信应用 AppId."
+    },
+    {
+      "name": "mx.sms.channels.*.tx-region",
+      "type": "java.lang.String",
+      "description": "腾讯云区域."
+    },
+    {
+      "name": "mx.sms.channels.*.tx-sign-name",
+      "type": "java.lang.String",
+      "description": "腾讯云短信签名."
+    },
+    {
+      "name": "mx.sms.channels.*.tx-template-code",
+      "type": "java.lang.String",
+      "description": "腾讯云短信模板 ID."
+    },
+    {
+      "name": "mx.sms.channels.*.ali-sign",
+      "type": "java.lang.String",
+      "description": "阿里云短信签名."
+    },
+    {
+      "name": "mx.sms.channels.*.ali-template-code",
+      "type": "java.lang.String",
+      "description": "阿里云短信模板 Code."
+    },
+    {
+      "name": "mx.sms.channels.*.ali-endpoint",
+      "type": "java.lang.String",
+      "description": "阿里云短信 API Endpoint.",
+      "defaultValue": "dysmsapi.aliyuncs.com"
+    }
+  ]
+}

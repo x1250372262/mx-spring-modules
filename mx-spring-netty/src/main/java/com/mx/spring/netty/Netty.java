@@ -45,7 +45,7 @@ public class Netty implements SmartLifecycle {
         }
         // 初始化服务端
         Map<String, NettyServerConfig.ServerConfig> serverConfigMap = serverConfig.getServers();
-        if(serverConfig.getEnable() && CollUtil.isNotEmpty(serverConfigMap)){
+        if(serverConfig.isEnabled() && CollUtil.isNotEmpty(serverConfigMap)){
             List<RuntimeServerConfig> runtimeServerConfigs = new ArrayList<>();
             for (Map.Entry<String, NettyServerConfig.ServerConfig> entry : serverConfigMap.entrySet()) {
                 runtimeServerConfigs.add(RuntimeServerConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
@@ -57,7 +57,7 @@ public class Netty implements SmartLifecycle {
 
         // 初始化客户端
         Map<String, NettyClientConfig.ClientConfig> clientConfigMap = clientConfig.getClients();
-        if(clientConfig.getEnable() && CollUtil.isNotEmpty(clientConfigMap)){
+        if(clientConfig.isEnabled() && CollUtil.isNotEmpty(clientConfigMap)){
             List<RuntimeClientConfig> runtimeClientConfigs = new ArrayList<>();
             for (Map.Entry<String, NettyClientConfig.ClientConfig> entry : clientConfigMap.entrySet()) {
                 runtimeClientConfigs.add(RuntimeClientConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
@@ -68,7 +68,7 @@ public class Netty implements SmartLifecycle {
         }
 
         // 初始化ws
-        if(websocketConfig.getEnable()){
+        if(websocketConfig.isEnabled()){
             RuntimeWebsocketConfig wsConfig = RuntimeWebsocketConfig.buildFrom(websocketConfig, iOptionConfig, iHandlerConfig);
             websocketManager.initialize(wsConfig);
         }

@@ -24,7 +24,7 @@ public class ClearQrCodeCacheTask {
     @Scheduled(cron = "0 0 0 * * ?")
     public void execute() {
         log.debug("0点清空过期的key");
-        if (!Boolean.TRUE.equals(config.getScanLogin().getOpenClearExpire())) {
+        if (!Boolean.TRUE.equals(config.getScanLogin().isOpenClearExpire())) {
             return;
         }
         long time = System.currentTimeMillis();

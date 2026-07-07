@@ -154,7 +154,7 @@ public class SecurityUserInterceptor implements HandlerInterceptor {
      */
     private void checkDefaultPassword(HttpServletRequest request, SecurityUser securityUser) throws Exception {
         String model = request.getParameter("mode");
-        boolean flag = securityConfig.getCheckDefaultPassword() && (StringUtils.isBlank(model) || UPDATE_PASSWORD_MODE_DEFAULT.equals(model));
+        boolean flag = securityConfig.isCheckDefaultPassword() && (StringUtils.isBlank(model) || UPDATE_PASSWORD_MODE_DEFAULT.equals(model));
         if (flag && saUtil.checkDefaultPassword(securityUser.getId())) {
             throw new MxNoUpdateDefaultPasswordException((SecurityCode.SECURITY_LOGIN_USER_NO_UPDATE_DEFAULT_PASSWORD.msg()));
         }
@@ -167,7 +167,7 @@ public class SecurityUserInterceptor implements HandlerInterceptor {
      * @param securityUser
      */
     private void checkLock(SecurityUser securityUser) throws Exception {
-        if (securityConfig.getCheckLock() && saUtil.checkLock(securityUser.getId())) {
+        if (securityConfig.isCheckLock() && saUtil.checkLock(securityUser.getId())) {
             throw new MxLockException(SecurityCode.SECURITY_LOGIN_USER_LOCK_SCREEN.msg());
         }
     }

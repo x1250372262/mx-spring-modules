@@ -1,11 +1,25 @@
 {
-  "properties": [
+  "groups": [
     {
-      "name": "mx.mqtt.enabled",
-      "type": "java.lang.Boolean",
-      "description": "是否启用 MQTT 模块.",
-      "defaultValue": true
+      "name": "mx.mqtt",
+      "type": "com.mx.spring.mqtt.config.MqttConfig",
+      "sourceType": "com.mx.spring.mqtt.config.MqttConfig",
+      "description": "MQTT 客户端配置"
     },
+    {
+      "name": "mx.mqtt.*.ssl",
+      "type": "com.mx.spring.mqtt.config.MqttConfig$SslConfig",
+      "sourceType": "com.mx.spring.mqtt.config.MqttConfig$SslConfig",
+      "description": "MQTT SSL/TLS 配置"
+    },
+    {
+      "name": "mx.mqtt.*.will",
+      "type": "com.mx.spring.mqtt.config.MqttConfig$WillConfig",
+      "sourceType": "com.mx.spring.mqtt.config.MqttConfig$WillConfig",
+      "description": "MQTT 遗嘱消息配置"
+    }
+  ],
+  "properties": [
     {
       "name": "mx.mqtt.auto-init",
       "type": "java.lang.Boolean",
@@ -15,24 +29,158 @@
     {
       "name": "mx.mqtt.name",
       "type": "java.lang.String",
-      "description": "客户端名称，多个用 | 分隔.",
+      "description": "客户端名称，多个用 | 分割.",
       "defaultValue": "default"
     },
     {
-      "name": "mx.mqtt.config-map",
-      "type": "java.util.Map<java.lang.String, com.mx.spring.mqtt.MqttProperties$MqttConfig>",
-      "description": "客户端配置，key 为客户端名称.",
-      "sourceType": "com.mx.spring.mqtt.config.MqttConfig"
-    }
-  ],
-  "hints": [
+      "name": "mx.mqtt.*.url",
+      "type": "java.lang.String",
+      "description": "MQTT Broker 连接地址."
+    },
     {
-      "name": "mx.mqtt.name",
-      "providers": [
-        {
-          "name": "any"
-        }
-      ]
+      "name": "mx.mqtt.*.client-id",
+      "type": "java.lang.String",
+      "description": "客户端 ID，支持 {time} 和 {uuid} 占位符."
+    },
+    {
+      "name": "mx.mqtt.*.username",
+      "type": "java.lang.String",
+      "description": "连接用户名."
+    },
+    {
+      "name": "mx.mqtt.*.password",
+      "type": "java.lang.String",
+      "description": "连接密码."
+    },
+    {
+      "name": "mx.mqtt.*.callback-class",
+      "type": "java.lang.String",
+      "description": "自定义回调类全限定名."
+    },
+    {
+      "name": "mx.mqtt.*.clean-session",
+      "type": "java.lang.Boolean",
+      "description": "是否清理 session，false 时可接收离线消息.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.mqtt.*.manual-acks",
+      "type": "java.lang.Boolean",
+      "description": "是否手动确认消息.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.mqtt.*.connection-timeout",
+      "type": "java.lang.Integer",
+      "description": "连接超时（秒）.",
+      "defaultValue": 30
+    },
+    {
+      "name": "mx.mqtt.*.keep-alive-interval",
+      "type": "java.lang.Integer",
+      "description": "心跳间隔（秒）.",
+      "defaultValue": 60
+    },
+    {
+      "name": "mx.mqtt.*.max-inflight",
+      "type": "java.lang.Integer",
+      "description": "最大空中消息数.",
+      "defaultValue": 10
+    },
+    {
+      "name": "mx.mqtt.*.version",
+      "type": "java.lang.String",
+      "description": "MQTT 版本：3.1 或 3.1.1.",
+      "defaultValue": "3.1.1"
+    },
+    {
+      "name": "mx.mqtt.*.automatic-reconnection",
+      "type": "java.lang.Boolean",
+      "description": "是否由 Paho 自动重连.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.mqtt.*.reconnect-delay",
+      "type": "java.lang.Integer",
+      "description": "重连最大延迟（毫秒）.",
+      "defaultValue": 128000
+    },
+    {
+      "name": "mx.mqtt.*.storage-dir",
+      "type": "java.lang.String",
+      "description": "持久化存储目录，不设置则使用内存模式."
+    },
+    {
+      "name": "mx.mqtt.*.ssl.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 SSL.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.mqtt.*.ssl.truststore",
+      "type": "java.lang.String",
+      "description": "Truststore 文件路径."
+    },
+    {
+      "name": "mx.mqtt.*.ssl.truststore-password",
+      "type": "java.lang.String",
+      "description": "Truststore 密码."
+    },
+    {
+      "name": "mx.mqtt.*.ssl.truststore-type",
+      "type": "java.lang.String",
+      "description": "Truststore 类型.",
+      "defaultValue": "JKS"
+    },
+    {
+      "name": "mx.mqtt.*.ssl.keystore",
+      "type": "java.lang.String",
+      "description": "Keystore 文件路径."
+    },
+    {
+      "name": "mx.mqtt.*.ssl.keystore-password",
+      "type": "java.lang.String",
+      "description": "Keystore 密码."
+    },
+    {
+      "name": "mx.mqtt.*.ssl.keystore-type",
+      "type": "java.lang.String",
+      "description": "Keystore 类型.",
+      "defaultValue": "JKS"
+    },
+    {
+      "name": "mx.mqtt.*.ssl.protocol",
+      "type": "java.lang.String",
+      "description": "SSL 协议版本.",
+      "defaultValue": "TLSv1.2"
+    },
+    {
+      "name": "mx.mqtt.*.will.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用遗嘱消息.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.mqtt.*.will.topic",
+      "type": "java.lang.String",
+      "description": "遗嘱消息主题."
+    },
+    {
+      "name": "mx.mqtt.*.will.payload",
+      "type": "java.lang.String",
+      "description": "遗嘱消息内容."
+    },
+    {
+      "name": "mx.mqtt.*.will.qos",
+      "type": "java.lang.Integer",
+      "description": "遗嘱消息 QoS.",
+      "defaultValue": 0
+    },
+    {
+      "name": "mx.mqtt.*.will.retained",
+      "type": "java.lang.Boolean",
+      "description": "遗嘱消息是否保留.",
+      "defaultValue": false
     }
   ]
 }

@@ -32,8 +32,8 @@ public interface IHandlerConfig {
 
     /**
      * 配置ws option
-     *
      * @param name
+     * @return
      */
     List<IMxWebsocketHandler> websocketHandlerConfig(String name);
 

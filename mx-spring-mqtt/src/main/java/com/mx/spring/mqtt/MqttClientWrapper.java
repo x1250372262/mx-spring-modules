@@ -216,7 +216,9 @@ public class MqttClientWrapper {
             client.subscribe(topic, qos.getValue(), null, new IMqttActionListener() {
                 @Override
                 public void onSuccess(IMqttToken token) {
-                    if (!topicList.contains(topic)) topicList.add(topic);
+                    if (!topicList.contains(topic)) {
+                        topicList.add(topic);
+                    }
                     publisher.publishEvent(new MqttEvent(MqttClientWrapper.this, MqttEvent.Type.MQTT_SUBSCRIBE_SUCCESS, context));
                 }
 
@@ -231,18 +233,26 @@ public class MqttClientWrapper {
     }
 
     public void subscribe(String[] topics, QosEnum qos) {
-        for (String topic : topics) subscribe(topic, qos);
+        for (String topic : topics) {
+            subscribe(topic, qos);
+        }
     }
 
     public void subscribe(List<String> topics, QosEnum qos) {
-        for (String topic : topics) subscribe(topic, qos);
+        for (String topic : topics) {
+            subscribe(topic, qos);
+        }
     }
 
     // ==================== 取消订阅 ====================
 
     public void unsubscribeAll() {
-        if (CollUtil.isEmpty(topicList)) return;
-        for (String topic : topicList) unsubscribe(topic);
+        if (CollUtil.isEmpty(topicList)) {
+            return;
+        }
+        for (String topic : topicList) {
+            unsubscribe(topic);
+        }
     }
 
     public void unsubscribe(String topic) {
@@ -264,11 +274,15 @@ public class MqttClientWrapper {
     }
 
     public void unsubscribe(String[] topics) {
-        for (String topic : topics) unsubscribe(topic);
+        for (String topic : topics) {
+            unsubscribe(topic);
+        }
     }
 
     public void unsubscribe(List<String> topics) {
-        for (String topic : topics) unsubscribe(topic);
+        for (String topic : topics) {
+            unsubscribe(topic);
+        }
     }
 
     // ==================== 发布 ====================

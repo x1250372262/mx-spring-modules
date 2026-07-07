@@ -48,7 +48,7 @@ public class RuntimeClientConfig extends RuntimeBaseConfig {
     public void setRemoteAddress(String remoteAddressStr) {
         if (remoteAddressStr != null && !remoteAddressStr.isEmpty()) {
             this.remoteAddressList = Arrays.stream(remoteAddressStr.split("\\|"))
-                    .map(String::trim) // 去除可能存在的空格
+                    .map(String::trim)
                     .filter(s -> !s.isEmpty())
                     .collect(Collectors.toList());
         } else {

@@ -125,7 +125,7 @@ mx:
     server:
       # 服务端名称（可以指定多个，默认 default
       name: default|ceshi
-      enable: false
+      enabled: false
       servers:
         default:
           # 服务地址（默认 127.0.0.1）
@@ -148,7 +148,7 @@ mx:
     #     客户端配置
     #     -------------------------------------
     client:
-      enable: false
+      enabled: false
       # 客户端名称（可以指定多个，默认 default）
       name: default|ceshi
       clients:
@@ -192,7 +192,7 @@ mx:
     # -------------------------------------
     websocket:
       #  是否初始化websocket:false
-      enable: true
+      enabled: true
       # WebSocket 服务端名称 (默认 websocket)
       name: websocket
       # WebSocket 端口（默认 8756）

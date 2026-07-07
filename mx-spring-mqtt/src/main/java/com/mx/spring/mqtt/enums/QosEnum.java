@@ -13,8 +13,19 @@ import lombok.Setter;
 @Getter
 public enum QosEnum {
 
+   /**
+     * 最多一次
+     */
     QOS_AT_MOST_ONCE(0),
+
+    /**
+     * 至少一次
+     */
     QOS_AT_LEAST_ONCE(1),
+
+    /**
+     * 精确一次
+     */
     QOS_EXACTLY_ONCE(2);
 
     private final int value;

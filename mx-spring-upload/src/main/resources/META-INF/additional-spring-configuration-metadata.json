@@ -1,0 +1,184 @@
+{
+  "groups": [
+    {
+      "name": "mx.upload",
+      "type": "com.mx.spring.upload.UploadConfig",
+      "sourceType": "com.mx.spring.upload.UploadConfig",
+      "description": "文件上传配置"
+    },
+    {
+      "name": "mx.upload.local",
+      "type": "com.mx.spring.upload.UploadConfig$Local",
+      "sourceType": "com.mx.spring.upload.UploadConfig$Local",
+      "description": "本地存储配置"
+    },
+    {
+      "name": "mx.upload.minio",
+      "type": "com.mx.spring.upload.UploadConfig$Minio",
+      "sourceType": "com.mx.spring.upload.UploadConfig$Minio",
+      "description": "MinIO 对象存储配置"
+    },
+    {
+      "name": "mx.upload.qiniu",
+      "type": "com.mx.spring.upload.UploadConfig$Qiniu",
+      "sourceType": "com.mx.spring.upload.UploadConfig$Qiniu",
+      "description": "七牛云 Kodo 配置"
+    },
+    {
+      "name": "mx.upload.tx",
+      "type": "com.mx.spring.upload.UploadConfig$Tx",
+      "sourceType": "com.mx.spring.upload.UploadConfig$Tx",
+      "description": "腾讯云 COS 配置"
+    },
+    {
+      "name": "mx.upload.ali",
+      "type": "com.mx.spring.upload.UploadConfig$Ali",
+      "sourceType": "com.mx.spring.upload.UploadConfig$Ali",
+      "description": "阿里云 OSS 配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "mx.upload.max-size",
+      "type": "java.lang.Long",
+      "description": "上传文件大小最大值（字节），默认 10M.",
+      "defaultValue": 10485760
+    },
+    {
+      "name": "mx.upload.content-type",
+      "type": "java.lang.String",
+      "description": "允许上传的 contentType 列表，用 | 分割，空表示不限制."
+    },
+    {
+      "name": "mx.upload.show-url",
+      "type": "java.lang.String",
+      "description": "文件访问展示 URL 地址."
+    },
+    {
+      "name": "mx.upload.show-url-type",
+      "type": "java.lang.String",
+      "description": "展示 URL 类型：statics 或 dynamic.",
+      "defaultValue": "statics"
+    },
+    {
+      "name": "mx.upload.prefix",
+      "type": "java.lang.String",
+      "description": "文件访问前缀，除 local 外参与存储路径."
+    },
+    {
+      "name": "mx.upload.type",
+      "type": "java.lang.String",
+      "description": "上传适配器类型：local / minio / qiniu / tx / ali.",
+      "defaultValue": "local"
+    },
+    {
+      "name": "mx.upload.json-file-path",
+      "type": "java.lang.String",
+      "description": "上传记录 JSON 文件存储路径（用于去重），空表示不去重."
+    },
+    {
+      "name": "mx.upload.create-thumb",
+      "type": "java.lang.Boolean",
+      "description": "是否生成缩略图.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.upload.thumb-width",
+      "type": "java.lang.Integer",
+      "description": "缩略图宽度，0 不生成.",
+      "defaultValue": 0
+    },
+    {
+      "name": "mx.upload.thumb-height",
+      "type": "java.lang.Integer",
+      "description": "缩略图高度，0 不生成.",
+      "defaultValue": 0
+    },
+    {
+      "name": "mx.upload.thumb-quality",
+      "type": "java.lang.Float",
+      "description": "缩略图清晰度.",
+      "defaultValue": 0.7
+    },
+    {
+      "name": "mx.upload.local.file-storage-path",
+      "type": "java.lang.String",
+      "description": "本地文件存储路径."
+    },
+    {
+      "name": "mx.upload.minio.access-key",
+      "type": "java.lang.String",
+      "description": "MinIO Access Key."
+    },
+    {
+      "name": "mx.upload.minio.secret-key",
+      "type": "java.lang.String",
+      "description": "MinIO Secret Key."
+    },
+    {
+      "name": "mx.upload.minio.bucket",
+      "type": "java.lang.String",
+      "description": "MinIO Bucket 名称."
+    },
+    {
+      "name": "mx.upload.qiniu.access-key",
+      "type": "java.lang.String",
+      "description": "七牛云 Access Key."
+    },
+    {
+      "name": "mx.upload.qiniu.secret-key",
+      "type": "java.lang.String",
+      "description": "七牛云 Secret Key."
+    },
+    {
+      "name": "mx.upload.qiniu.bucket",
+      "type": "java.lang.String",
+      "description": "七牛云 Bucket 名称."
+    },
+    {
+      "name": "mx.upload.qiniu.region",
+      "type": "java.lang.String",
+      "description": "七牛云存储区域，如 z0、z1."
+    },
+    {
+      "name": "mx.upload.tx.secret-id",
+      "type": "java.lang.String",
+      "description": "腾讯云 SecretId."
+    },
+    {
+      "name": "mx.upload.tx.secret-key",
+      "type": "java.lang.String",
+      "description": "腾讯云 SecretKey."
+    },
+    {
+      "name": "mx.upload.tx.bucket",
+      "type": "java.lang.String",
+      "description": "腾讯云 COS Bucket 名称."
+    },
+    {
+      "name": "mx.upload.tx.region",
+      "type": "java.lang.String",
+      "description": "腾讯云 COS 区域，如 ap-guangzhou."
+    },
+    {
+      "name": "mx.upload.ali.access-key-id",
+      "type": "java.lang.String",
+      "description": "阿里云 AccessKeyId."
+    },
+    {
+      "name": "mx.upload.ali.access-key-secret",
+      "type": "java.lang.String",
+      "description": "阿里云 AccessKeySecret."
+    },
+    {
+      "name": "mx.upload.ali.endpoint",
+      "type": "java.lang.String",
+      "description": "阿里云 OSS Endpoint，如 oss-cn-hangzhou.aliyuncs.com."
+    },
+    {
+      "name": "mx.upload.ali.bucket",
+      "type": "java.lang.String",
+      "description": "阿里云 OSS Bucket 名称."
+    }
+  ]
+}

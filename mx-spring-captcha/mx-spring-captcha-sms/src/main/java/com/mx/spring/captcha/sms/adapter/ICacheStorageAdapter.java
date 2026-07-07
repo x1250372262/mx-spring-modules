@@ -10,9 +10,23 @@ import com.mx.spring.captcha.sms.SmsBean;
  */
 public interface ICacheStorageAdapter {
 
+    /**
+     * 缓存验证码
+     * @param key
+     * @param smsBean
+     */
     void put(String key, SmsBean smsBean);
 
+    /**
+     * 获取验证码
+     * @param key
+     * @return
+     */
     SmsBean get(String key);
 
+    /**
+     * 删除验证码
+     * @param key
+     */
     void delete(String key);
 }

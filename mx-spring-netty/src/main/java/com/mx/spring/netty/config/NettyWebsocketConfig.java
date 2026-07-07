@@ -18,7 +18,7 @@ public class NettyWebsocketConfig {
     /**
      * 是否启用 WebSocket 默认 false
      */
-    private Boolean enable = false;
+    private boolean enabled = false;
 
     /** WebSocket 服务端名称，默认 websocket_server */
     private String name = "websocket";

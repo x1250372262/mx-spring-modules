@@ -13,7 +13,14 @@ import java.util.Objects;
 @Getter
 public enum ShowUrlTypeEnum {
 
+    /**
+     * 静态
+     */
     STATICS("statics"),
+
+    /**
+     * 动态
+     */
     DYNAMIC("dynamic");
 
     private final String value;
@@ -22,7 +29,9 @@ public enum ShowUrlTypeEnum {
 
     public static ShowUrlTypeEnum fromValue(String value) {
         for (ShowUrlTypeEnum e : values()) {
-            if (Objects.equals(e.value, value)) return e;
+            if (Objects.equals(e.value, value)) {
+                return e;
+            }
         }
         return STATICS;
     }

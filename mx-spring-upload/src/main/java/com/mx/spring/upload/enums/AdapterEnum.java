@@ -13,11 +13,34 @@ import java.util.Objects;
 @Getter
 public enum AdapterEnum {
 
+    /**
+     * 本地
+     */
     LOCAL("local"),
+
+    /**
+     * minio
+     */
     MINIO("minio"),
+
+    /**
+     * 七牛云
+     */
     QI_NIU("qiniu"),
+
+    /**
+     * 腾讯
+     */
     TX("tx"),
+
+    /**
+     * 阿里
+     */
     ALI("ali"),
+
+    /**
+     * 其他的
+     */
     OTHER("other");
 
     private final String value;
@@ -26,7 +49,9 @@ public enum AdapterEnum {
 
     public static AdapterEnum fromValue(String value) {
         for (AdapterEnum e : values()) {
-            if (Objects.equals(e.value, value)) return e;
+            if (Objects.equals(e.value, value)) {
+                return e;
+            }
         }
         return OTHER;
     }

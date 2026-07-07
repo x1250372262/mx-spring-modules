@@ -39,15 +39,15 @@ public class UploadConfig {
     /** 缩略图清晰度，默认 0.7 */
     private float thumbQuality = 0.7f;
 
-    // local
+    /** 本地上传配置 */
     private Local local = new Local();
-    // minio
+    /** minio 上传配置 */
     private Minio minio = new Minio();
-    // qiniu
+    /** qiniu 上传配置 */
     private Qiniu qiniu = new Qiniu();
-    // tx
+    /** tx 上传配置 */
     private Tx tx = new Tx();
-    // ali
+    /** ali 上传配置 */
     private Ali ali = new Ali();
 
     @Data

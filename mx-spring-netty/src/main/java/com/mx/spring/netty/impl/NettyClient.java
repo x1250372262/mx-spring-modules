@@ -44,7 +44,7 @@ public class NettyClient {
     private volatile Channel currentChannel;
     private final ReconnectManager reconnectManager;
     @Getter
-    private boolean isReconnect = false;
+    private boolean reconnectEnabled = false;
 
     public NettyClient(RuntimeClientConfig config) {
         this.config = config;
@@ -86,7 +86,7 @@ public class NettyClient {
                 }
             }
         });
-        isReconnect = config.getReconnect().isEnabled();
+        reconnectEnabled = config.getReconnect().isEnabled();
         log.info("Netty client init success: {}", name);
     }
 

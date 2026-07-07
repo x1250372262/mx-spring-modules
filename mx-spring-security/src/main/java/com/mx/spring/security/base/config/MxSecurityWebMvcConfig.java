@@ -33,7 +33,7 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
 
     private final MxSecurityConfig mxSecurityConfig;
 
-    private final SecurityUserInterceptor securityUserInterceptor;  // 构造器注入
+    private final SecurityUserInterceptor securityUserInterceptor;
 
     private final FormatRequestInterceptor formatRequestInterceptor;
 

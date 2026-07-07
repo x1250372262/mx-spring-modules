@@ -20,14 +20,14 @@ public class NettyClientConfig {
     /**
      * 是否开启 Netty 客户端
      */
-    private Boolean enable = false;
+    private boolean enabled = false;
 
     /**
      * 客户端名称（可以指定多个，默认 default）
      */
     private String name = "default";
 
-    private Map<String, ClientConfig> clients; // 对应 default, ceshi 等动态key
+    private Map<String, ClientConfig> clients;
 
     @Data
     public static class ClientConfig {

@@ -53,14 +53,14 @@ public class OperationLogAspect {
 
     @AfterReturning(value = "operationLog()", returning = "ret")
     public void doAfter(JoinPoint joinPoint, Object ret) {
-        if (securityConfig.getOpenLog()) {
+        if (securityConfig.isOpenLog()) {
             handlerLog(joinPoint, ret, null);
         }
     }
 
     @AfterThrowing(value = "operationLog()", throwing = "e")
     public void doAfterThrowable(JoinPoint joinPoint, Throwable e) {
-        if (securityConfig.getOpenLog()) {
+        if (securityConfig.isOpenLog()) {
             handlerLog(joinPoint, null, e);
         }
     }

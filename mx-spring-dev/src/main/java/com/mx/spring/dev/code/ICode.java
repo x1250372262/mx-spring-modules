@@ -10,17 +10,22 @@ public interface ICode {
 
     /**
      * 错误码
+     *
+     * @return
      */
     String code();
 
     /**
      * 错误信息
+     *
+     * @return
      */
     String msg();
 
     /**
      * i18nKey
      *
+     * @return
      */
     default String i18nKey() {
         return "";

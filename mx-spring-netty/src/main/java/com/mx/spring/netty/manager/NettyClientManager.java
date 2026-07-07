@@ -183,7 +183,7 @@ public class NettyClientManager {
             log.error(StrUtil.format("NettyClient[{}] 没有初始化，请先初始化", name));
             return;
         }
-        if (!nettyClient.isReconnect()) {
+        if (!nettyClient.isReconnectEnabled()) {
             return;
         }
         try {

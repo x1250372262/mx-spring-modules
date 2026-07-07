@@ -19,6 +19,7 @@ import java.util.List;
 @Mapper
 public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
 
+    @Override
     default SFunction<SecurityUser, ?> pkField() {
         return SecurityUser::getId;
     }

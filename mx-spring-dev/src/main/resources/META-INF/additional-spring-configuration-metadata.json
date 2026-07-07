@@ -1,16 +1,53 @@
 {
+  "groups": [
+    {
+      "name": "mx.config.i18n",
+      "type": "com.mx.spring.dev.config.MxConfig$I18n",
+      "sourceType": "com.mx.spring.dev.config.MxConfig$I18n",
+      "description": "国际化配置"
+    }
+  ],
   "properties": [
     {
       "name": "mx.config.format-request",
       "type": "java.lang.Boolean",
-      "description": "是否格式化请求",
+      "description": "是否格式化请求日志（记录请求参数和耗时）.",
       "defaultValue": false
     },
     {
-      "name": "mx.config.print-rest-url",
+      "name": "mx.config.base-packages",
+      "type": "java.lang.String[]",
+      "description": "@MxRequestMapping 扫描的基础包路径.",
+      "defaultValue": "com.mx"
+    },
+    {
+      "name": "mx.config.i18n.enabled",
       "type": "java.lang.Boolean",
-      "description": "输出请求url",
+      "description": "是否启用国际化.",
       "defaultValue": false
+    },
+    {
+      "name": "mx.config.i18n.open-fallback",
+      "type": "java.lang.Boolean",
+      "description": "当前语言无翻译时是否回退到默认语言.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.config.i18n.default-language",
+      "type": "java.lang.String",
+      "description": "默认语言.",
+      "defaultValue": "zh"
+    },
+    {
+      "name": "mx.config.i18n.header-language",
+      "type": "java.lang.String",
+      "description": "获取语言的请求头名称.",
+      "defaultValue": "Accept-Language"
+    },
+    {
+      "name": "mx.config.i18n.config-class",
+      "type": "java.lang.String",
+      "description": "IWebmvcI18nConfig 实现类的全限定名，用于自定义国际化配置."
     }
   ]
 }

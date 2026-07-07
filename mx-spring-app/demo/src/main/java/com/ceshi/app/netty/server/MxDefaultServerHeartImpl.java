@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @ChannelHandler.Sharable
 public class MxDefaultServerHeartImpl extends DefaultServerHeartImpl {
+    @Override
     public void onReaderIdle(ChannelHandlerContext ctx) {
         log.info("ip:{},端口:{}客户端长时间未发送消息123123123", ctx.channel().remoteAddress(), ctx.channel().localAddress());
         ctx.channel().close();

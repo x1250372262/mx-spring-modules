@@ -140,9 +140,9 @@ public class JxlsUtil {
         return NumberToChinese.toChineseAmount(num.doubleValue());
     }
 
-    // ──────────────────────────────────────────────
-    // 数字转中文大写（内部实现）
-    // ──────────────────────────────────────────────
+    /**
+     * 数字转中文大写（内部实现）
+     */
     private static class NumberToChinese {
         private static final String[] CN_UPPER_NUM = {"零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"};
         private static final String[] CN_UPPER_UNIT = {"", "拾", "佰", "仟"};
@@ -183,7 +183,9 @@ public class JxlsUtil {
             int secIdx = 0;
             while (num > 0) {
                 String sec = sectionToChinese((int) (num % 10000), secIdx == 0);
-                if (secIdx > 0 && !sec.isEmpty()) sec += CN_UPPER_SECTION[secIdx];
+                if (secIdx > 0 && !sec.isEmpty()) {
+                    sec += CN_UPPER_SECTION[secIdx];
+                }
                 sb.insert(0, sec);
                 num /= 10000;
                 secIdx++;
