@@ -1,6 +1,6 @@
 package com.ceshi.app;
 
-import com.mx.spring.security.base.annotation.MxSpringBootApplication;
+import com.mx.spring.dev.annotation.MxSpringBootApplication;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

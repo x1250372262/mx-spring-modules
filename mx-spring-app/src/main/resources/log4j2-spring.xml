@@ -87,7 +87,7 @@
         <!-- ========== 连接池 ========== -->
         <Logger name="com.zaxxer.hikari" level="INFO"/>
 
-        <!-- ========== 屏蔽无用日志 ========== -->
+        <!-- ========== 屏蔽无用日志  报错的时候打开就行 ========== -->
         <Logger name="sun.rmi" level="OFF"/>
         <Logger name="java.rmi" level="OFF"/>
         <Logger name="javax.management" level="OFF"/>

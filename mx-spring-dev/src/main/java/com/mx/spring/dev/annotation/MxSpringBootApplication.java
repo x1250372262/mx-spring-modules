@@ -1,7 +1,7 @@
-package com.mx.spring.security.base.annotation;
+package com.mx.spring.dev.annotation;
 
 import com.mx.spring.dev.startup.MxStartupInfoPrinter;
-import com.mx.spring.security.base.config.MxBaseScanConfig;
+import com.mx.spring.dev.config.MxBaseScanConfig;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 

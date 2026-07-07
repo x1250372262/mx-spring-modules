@@ -44,27 +44,34 @@ public class Netty implements SmartLifecycle {
             return;
         }
         // 初始化服务端
-        List<RuntimeServerConfig> runtimeServerConfigs = new ArrayList<>();
-        for (Map.Entry<String, NettyServerConfig.ServerConfig> entry : serverConfig.getServerConfigMap().entrySet()) {
-            runtimeServerConfigs.add(RuntimeServerConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
-        }
-        if (CollUtil.isNotEmpty(runtimeServerConfigs)) {
-            serverManager.initialize(runtimeServerConfigs);
+        Map<String, NettyServerConfig.ServerConfig> serverConfigMap = serverConfig.getServers();
+        if(serverConfig.getEnable() && CollUtil.isNotEmpty(serverConfigMap)){
+            List<RuntimeServerConfig> runtimeServerConfigs = new ArrayList<>();
+            for (Map.Entry<String, NettyServerConfig.ServerConfig> entry : serverConfigMap.entrySet()) {
+                runtimeServerConfigs.add(RuntimeServerConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
+            }
+            if (CollUtil.isNotEmpty(runtimeServerConfigs)) {
+                serverManager.initialize(runtimeServerConfigs);
+            }
         }
 
         // 初始化客户端
-        List<RuntimeClientConfig> runtimeClientConfigs = new ArrayList<>();
-        for (Map.Entry<String, NettyClientConfig.ClientConfig> entry : clientConfig.getClientConfigMap().entrySet()) {
-            runtimeClientConfigs.add(RuntimeClientConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
-        }
-        if (CollUtil.isNotEmpty(runtimeClientConfigs)) {
-            clientManager.initialize(runtimeClientConfigs);
+        Map<String, NettyClientConfig.ClientConfig> clientConfigMap = clientConfig.getClients();
+        if(clientConfig.getEnable() && CollUtil.isNotEmpty(clientConfigMap)){
+            List<RuntimeClientConfig> runtimeClientConfigs = new ArrayList<>();
+            for (Map.Entry<String, NettyClientConfig.ClientConfig> entry : clientConfigMap.entrySet()) {
+                runtimeClientConfigs.add(RuntimeClientConfig.buildFrom(entry.getKey(), entry.getValue(), iOptionConfig, iHandlerConfig));
+            }
+            if (CollUtil.isNotEmpty(runtimeClientConfigs)) {
+                clientManager.initialize(runtimeClientConfigs);
+            }
         }
 
         // 初始化ws
-        RuntimeWebsocketConfig wsConfig = RuntimeWebsocketConfig.buildFrom(websocketConfig, iOptionConfig, iHandlerConfig);
-        websocketManager.initialize(wsConfig);
-
+        if(websocketConfig.getEnable()){
+            RuntimeWebsocketConfig wsConfig = RuntimeWebsocketConfig.buildFrom(websocketConfig, iOptionConfig, iHandlerConfig);
+            websocketManager.initialize(wsConfig);
+        }
         initialized = true;
         log.info("mx-spring-netty 初始化成功");
     }

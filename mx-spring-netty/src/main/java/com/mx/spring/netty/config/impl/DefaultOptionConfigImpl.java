@@ -4,7 +4,6 @@ import com.mx.spring.netty.config.IOptionConfig;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelOption;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
  * @Description:
  */
 @Component
-@ConditionalOnMissingBean(IOptionConfig.class)
 public class DefaultOptionConfigImpl implements IOptionConfig {
 
     @Override

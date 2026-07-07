@@ -1,4 +1,4 @@
-package com.mx.spring.security.base.config;
+package com.mx.spring.dev.config;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.ComponentScan;

@@ -1,8 +1,10 @@
 package com.mx.spring.netty.manager;
 
+import com.mx.spring.netty.NettyEvent;
 import com.mx.spring.netty.config.RuntimeWebsocketConfig;
 import com.mx.spring.netty.impl.NettyWebsocket;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,9 +21,11 @@ public class NettyWebsocketManager {
 
     private NettyWebsocket nettyWebsocket;
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+    private final ApplicationEventPublisher publisher;
 
 
-    public NettyWebsocketManager() {
+    public NettyWebsocketManager(ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
     }
 
 
@@ -36,10 +40,12 @@ public class NettyWebsocketManager {
                 // 1. 先在外部完成耗时的 init 操作
                 nettyWebsocket = new NettyWebsocket(runtimeWebsocketConfig);
                 nettyWebsocket.init();
-                log.info("Netty Server [{}] initialized successfully.", name);
+                log.info("NettyWebsocket [{}] initialized successfully.", name);
+                publisher.publishEvent(new NettyEvent(NettyWebsocketManager.this, NettyEvent.Type.WEBSOCKET_INIT_SUCCESS,runtimeWebsocketConfig));
             } catch (Exception e) {
                 // 如果某个服务初始化失败，记录日志但不阻断其他服务的初始化
-                log.error("Netty Server [{}] init failed!", name, e);
+                log.error("NettyWebsocket [{}] init failed!", name, e);
+                publisher.publishEvent(new NettyEvent(NettyWebsocketManager.this, NettyEvent.Type.WEBSOCKET_INIT_FAILED,runtimeWebsocketConfig));
             }
         }
     }

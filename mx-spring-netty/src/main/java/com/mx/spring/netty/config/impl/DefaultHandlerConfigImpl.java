@@ -3,7 +3,6 @@ package com.mx.spring.netty.config.impl;
 import com.mx.spring.netty.config.IHandlerConfig;
 import com.mx.spring.netty.websocket.IMxWebsocketHandler;
 import io.netty.channel.ChannelPipeline;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,7 +14,6 @@ import java.util.List;
  * @Description:
  */
 @Component
-@ConditionalOnMissingBean(IHandlerConfig.class)
 public class DefaultHandlerConfigImpl implements IHandlerConfig {
 
     @Override
@@ -28,7 +26,7 @@ public class DefaultHandlerConfigImpl implements IHandlerConfig {
     }
 
     @Override
-    public List<Class<? extends IMxWebsocketHandler>> websocketHandlerConfig(String name) {
+    public List<IMxWebsocketHandler> websocketHandlerConfig(String name) {
         return List.of();
     }
 

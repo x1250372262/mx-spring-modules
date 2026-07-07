@@ -29,22 +29,14 @@ public class MappingHandler extends SimpleChannelInboundHandler<TextWebSocketFra
 
     public MappingHandler(RuntimeWebsocketConfig websocketConfig) {
         WEBSOCKET_CONFIG = websocketConfig;
-        List<Class<? extends IMxWebsocketHandler>> mxWebsocketList = websocketConfig.getHandlerConfig().websocketHandlerConfig(websocketConfig.getName());
+        List<IMxWebsocketHandler> mxWebsocketList = websocketConfig.getHandlerConfig().websocketHandlerConfig(websocketConfig.getName());
         if (CollUtil.isEmpty(mxWebsocketList)) {
             throw new RuntimeException("请至少指定一个 websocket handler ");
         }
         String mapping = WEBSOCKET_CONFIG.getMapping();
-        for (Class<?> clazz : mxWebsocketList) {
-            MxWebsocket mxWebsocket = clazz.getAnnotation(MxWebsocket.class);
-            URI_HANDLER_MAP.put(mapping + mxWebsocket.mapping(), createHandlerInstance(clazz));
-        }
-    }
-
-    private static IMxWebsocketHandler createHandlerInstance(Class<?> clazz) {
-        try {
-            return (IMxWebsocketHandler) clazz.getDeclaredConstructor().newInstance();
-        } catch (Exception e) {
-            throw new RuntimeException("无法实例化 WebSocket Handler: " + clazz.getName(), e);
+        for (IMxWebsocketHandler websocketHandler : mxWebsocketList) {
+            MxWebsocket mxWebsocket = websocketHandler.getClass().getAnnotation(MxWebsocket.class);
+            URI_HANDLER_MAP.put(mapping + mxWebsocket.mapping(), websocketHandler);
         }
     }
 

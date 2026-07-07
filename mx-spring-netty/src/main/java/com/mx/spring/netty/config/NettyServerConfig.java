@@ -18,11 +18,17 @@ import java.util.Map;
 public class NettyServerConfig {
 
     /**
+     * 是否启用 Netty 服务端
+     */
+    private Boolean enable = false;
+
+    /**
      * 服务端名称（可以指定多个，默认 default）
      */
     private String name = "default";
+
     // 对应 default, ceshi 等动态key
-    private Map<String, ServerConfig> serverConfigMap;
+    private Map<String, ServerConfig> servers;
 
     @Data
     public static class ServerConfig {

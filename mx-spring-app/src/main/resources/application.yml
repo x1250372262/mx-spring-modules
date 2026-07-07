@@ -85,7 +85,7 @@ spring:
     redis:
       host: localhost
       port: 6379
-#      password:
+      #      password:
       database: 0
       timeout: 3000
 
@@ -108,6 +108,93 @@ mx:
     format-request: true
     base-packages:
       - com.ceshi
+  #netty
+  netty:
+    # -------------------------------------
+    # 服务端配置
+    # -------------------------------------
+    server:
+      # 服务端名称（可以指定多个，默认 default
+      name: default|ceshi
+      enable: false
+      servers:
+        default:
+          # 服务地址（默认 127.0.0.1）
+          host: 127.0.0.1
+          # 服务端端口
+          port: 9977
+          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+          heart-beat-time: 60|0|0
+          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+          heart-beat-class: com.ceshi.app.netty.server.MxDefaultServerHeartImpl
+        ceshi:
+          host: 127.0.0.1
+          # 服务端端口
+          port: 9988
+          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+          heart-beat-time: 60|0|0
+          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+          heart-beat-class: com.ceshi.app.netty.server.MxDefaultServerHeartImpl
+    #     -------------------------------------
+    #     客户端配置
+    #     -------------------------------------
+    client:
+      enable: false
+      # 客户端名称（可以指定多个，默认 default）
+      name: default|ceshi
+      clients:
+        default:
+          # 远程连接地址（格式：ip:port，多个用 | 分割）
+          remote-address: 127.0.0.1:9999
+          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+          heart-beat-time: 60|0|0
+          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+          # 需要断线重连功能 需要继承com.mx.spring.netty.heart.DefaultClientHeartImpl类
+          heart-beat-class: com.ceshi.app.netty.client.MxDefaultClientHeartImpl
+          # 断线重连配置
+          reconnect:
+            # 是否开启断线重连（默认 false）
+            enabled: true
+            # 最大重连次数（默认 3，小于等于 0 代表无限次）
+            max-attempts: 3
+            # 重连间隔（默认 10s，小于等于 0 代表不重连）
+            interval: 10
+        ceshi:
+          # 远程连接地址（格式：ip:port，多个用 | 分割）
+          remote-address: 127.0.0.1:7777
+          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+          heart-beat-time: 60|0|0
+          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+          # 需要断线重连功能 需要继承com.mx.spring.netty.heart.DefaultClientHeartImpl类
+          heart-beat-class: com.ceshi.app.netty.client.MxDefaultClientHeartImpl
+          # 断线重连配置
+          reconnect:
+            # 是否开启断线重连（默认 false）
+            enabled: true
+            # 最大重连次数（默认 3，小于等于 0 代表无限次）
+            max-attempts: 3
+            # 重连间隔（默认 10s，小于等于 0 代表不重连）
+            interval: 10
+
+
+
+    # -------------------------------------
+    # WebSocket 配置
+    # -------------------------------------
+    websocket:
+      #  是否初始化websocket:false
+      enable: true
+      # WebSocket 服务端名称 (默认 websocket)
+      name: websocket
+      # WebSocket 端口（默认 8756）
+      port: 8756
+      #websocket请求路径前缀 默认/websocket
+      mapping: /websocket
+      # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+      heart-beat-time: 60|0|0
+      # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+      heart-beat-class: com.ceshi.app.netty.websocket.MxDefaultWebsocketHeartImpl
+
   #mqtt
   mqtt:
     auto-init: true

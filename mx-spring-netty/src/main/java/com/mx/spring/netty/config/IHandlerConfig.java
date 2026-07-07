@@ -35,6 +35,6 @@ public interface IHandlerConfig {
      *
      * @param name
      */
-    List<Class<? extends IMxWebsocketHandler>> websocketHandlerConfig(String name);
+    List<IMxWebsocketHandler> websocketHandlerConfig(String name);
 
 }

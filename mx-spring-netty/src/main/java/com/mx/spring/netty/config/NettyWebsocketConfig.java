@@ -15,8 +15,13 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "mx.netty.websocket")
 public class NettyWebsocketConfig {
 
+    /**
+     * 是否启用 WebSocket 默认 false
+     */
+    private Boolean enable = false;
+
     /** WebSocket 服务端名称，默认 websocket_server */
-    private String name = "websocket_server";
+    private String name = "websocket";
 
     /**
      * WebSocket 端口（默认 8756）

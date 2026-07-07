@@ -22,6 +22,13 @@ public abstract class AbstractHeartBeatHandler extends ChannelInboundHandlerAdap
 
     private static final String MESSAGE = "netty异常，ip:{},端口:{}";
 
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        InetSocketAddress ipSocket = (InetSocketAddress) ctx.channel().remoteAddress();
+        log.info(StrUtil.format("ip:{},端口:{}通道激活成功", ipSocket.getHostString(), ipSocket.getPort()));
+        ctx.fireChannelActive();
+    }
+
 
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {

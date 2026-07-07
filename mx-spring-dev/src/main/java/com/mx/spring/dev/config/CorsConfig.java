@@ -1,9 +1,7 @@
 package com.mx.spring.dev.config;
 
-import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -14,7 +12,6 @@ import org.springframework.web.filter.CorsFilter;
  * @Time: 12:00.
  * @Description: 跨域配置
  */
-@Import(SpringUtil.class)
 @Configuration
 public class CorsConfig {
 
