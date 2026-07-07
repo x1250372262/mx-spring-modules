@@ -26,11 +26,11 @@
 //    @Override
 //    public void messageArrived(String topic, MqttMessage message) {
 //        log.info("topic:{},message:{}", topic, message);
-////        try {
-////            log.info(JSON.toJSONString(iProductMapper.findAll(null, null)));
-////        } catch (Exception e) {
-////            log.error(e.getMessage(), e);
-////        }
+/// /        try {
+/// /            log.info(JSON.toJSONString(iProductMapper.findAll(null, null)));
+/// /        } catch (Exception e) {
+/// /            log.error(e.getMessage(), e);
+/// /        }
 //
 //    }
 //}

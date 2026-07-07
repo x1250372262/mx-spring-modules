@@ -12,9 +12,12 @@ import java.util.Map;
 
 public class MxResultSerializer extends JsonSerializer<MxResult> {
 
+    private volatile ObjectMapper baseMapper;
+    private volatile ObjectMapper skipNullMapper;
+    private volatile ObjectMapper includeNullMapper;
+
     @Override
     public void serialize(MxResult value, JsonGenerator gen, SerializerProvider provider) throws IOException {
-        ObjectMapper mapper = (ObjectMapper) gen.getCodec();
         boolean skipNull = value.isSkipNull();
 
         gen.writeStartObject();
@@ -24,8 +27,7 @@ public class MxResultSerializer extends JsonSerializer<MxResult> {
 
         Map<String, Object> attrs = value.attrs();
         if (attrs != null && !attrs.isEmpty()) {
-            ObjectMapper writeMapper = mapper.copy();
-            writeMapper.setSerializationInclusion(skipNull ? JsonInclude.Include.NON_NULL : JsonInclude.Include.ALWAYS);
+            ObjectMapper writeMapper = findMapper(skipNull, gen);
 
             // data 提到顶层
             Object data = attrs.get("data");
@@ -44,6 +46,17 @@ public class MxResultSerializer extends JsonSerializer<MxResult> {
         }
 
         gen.writeEndObject();
+    }
+
+    private ObjectMapper findMapper(boolean skipNull, JsonGenerator gen) {
+        ObjectMapper current = (ObjectMapper) gen.getCodec();
+        // 同一个 ObjectMapper 实例复用 copy，只在首次或 mapper 变更时复制
+        if (current != baseMapper) {
+            baseMapper = current;
+            includeNullMapper = current.copy().setSerializationInclusion(JsonInclude.Include.ALWAYS);
+            skipNullMapper = current.copy().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        }
+        return skipNull ? skipNullMapper : includeNullMapper;
     }
 
 }

@@ -6,38 +6,43 @@
 # ============================================================================
 
 mx:
-  # ---------- 数据库连接（必填）----------
-  datasource:
-    # JDBC 驱动类名
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    # 数据库连接地址，注意指定 serverTimezone
-    url: jdbc:mysql://localhost:3306/dbName?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
-    # 数据库用户名
-    username: root
-    # 数据库密码
-    password: root123
+  plugin:
+    # ---------- 数据库连接（必填）----------
+    datasource:
+      # JDBC 驱动类名
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      # 数据库连接地址，注意指定 serverTimezone
+      url: jdbc:mysql://localhost:3306/dbName?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+      # 数据库用户名
+      username: root
+      # 数据库密码
+      password: root123
 
-  # ---------- 实体生成（必填项已标注）----------
-  entity:
-    # 数据库名称（必填）
-    db-name: dbName
-    # 实体类包名（必填），如 com.example.model
-    package-name: com.example.model
-    # 主键生成策略（可选），默认 INPUT
-    # 可选值：AUTO / ASSIGN_ID / ASSIGN_UUID / INPUT / NONE
-    id-type: AUTO
-    # 表名前缀（可选），多个用 | 分隔，如 t_|sys_
-    # 生成实体类名时会自动去掉前缀，例如 t_user → User
-    table-prefix:
-    # 要生成的表（可选），多个用 | 分隔，留空 = 全部表
-    table-list:
-    # 排除的表（可选），多个用 | 分隔
-    table-exclude-list:
-    # 默认 false，只生成实体类
-    generate-mapper: true
+    # ---------- 实体生成（必填项已标注）----------
+    entity:
+      # 数据库名称（必填）
+      db-name: dbName
+      # 实体类包名（必填），如 com.example.model
+      package-name: com.example.model
+      # 主键生成策略（可选），默认 INPUT
+      # 可选值：AUTO / ASSIGN_ID / ASSIGN_UUID / INPUT / NONE
+      id-type: AUTO
+      # 表名前缀（可选），多个用 | 分隔，如 t_|sys_
+      # 生成实体类名时会自动去掉前缀，例如 t_user → User
+      table-prefix:
+      # 要生成的表（可选），多个用 | 分隔，留空 = 全部表
+      table-list:
+      # 排除的表（可选），多个用 | 分隔
+      table-exclude-list:
+      # 输出路径
+      output-dir:
+      # 默认 false，只生成实体类
+      generate-mapper: true
 
-  mapper:
-    # 映射器接口包名（必填），如 com.example.mapper
-    package-name:
-    # 可选，默认输出到 src/main/resources/mybatis/mapper/
-    xml-path:
+    mapper:
+      # 映射器接口包名（必填），如 com.example.mapper
+      package-name:
+      # 输出路径 多个用|分割
+      output-dir:
+      # 可选，默认输出到 src/main/resources/mybatis/mapper/
+      xml-path:

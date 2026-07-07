@@ -143,6 +143,15 @@ public class JSONObject {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> toMap() {
+        try {
+            return MAPPER.treeToValue(node, Map.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @JsonIgnore
     public Set<String> keySet() {
         Set<String> keys = new LinkedHashSet<>();

@@ -44,7 +44,13 @@ public abstract class BaseGeneratorMojo extends AbstractMojo {
 
     protected void outJavaFile(String targetFileName, Map<String, Object> propMap,
                                String packageName, String templatePath) {
-        String src = System.getProperty("user.dir") + File.separator + "src" + File.separator
+        outJavaFile(targetFileName, propMap, packageName, templatePath, null);
+    }
+
+    protected void outJavaFile(String targetFileName, Map<String, Object> propMap,
+                               String packageName, String templatePath, String baseDir) {
+        String projectRoot = baseDir != null ? baseDir : System.getProperty("user.dir");
+        String src = projectRoot + File.separator + "src" + File.separator
                 + "main" + File.separator + "java";
         File outputFile = new File(src,
                 new File(packageName.replace(StrUtil.DOT, StrUtil.SLASH), targetFileName).getPath());
@@ -53,7 +59,13 @@ public abstract class BaseGeneratorMojo extends AbstractMojo {
 
     protected void outResourceFile(String relativePath, String targetFileName,
                                    Map<String, Object> propMap, String templatePath) {
-        String base = System.getProperty("user.dir") + File.separator + "src" + File.separator
+        outResourceFile(relativePath, targetFileName, propMap, templatePath, null);
+    }
+
+    protected void outResourceFile(String relativePath, String targetFileName,
+                                   Map<String, Object> propMap, String templatePath, String baseDir) {
+        String projectRoot = baseDir != null ? baseDir : System.getProperty("user.dir");
+        String base = projectRoot + File.separator + "src" + File.separator
                 + "main" + File.separator + "resources";
         File dir = new File(base, relativePath);
         if (!dir.exists() && !dir.mkdirs()) {

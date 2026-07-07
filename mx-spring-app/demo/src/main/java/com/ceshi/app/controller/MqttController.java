@@ -48,8 +48,8 @@
 //                .callbackClass("com.ceshi.app.mqtt.MxMqttCallBack")
 //                .build();
 //        mqtt.addAndConnect("ceshi", clientConfig,null);
-////        ThreadUtil.safeSleep(3000);
-////        mqtt.subscribe("ceshi","mx/pub", QosEnum.QOS_EXACTLY_ONCE);
+/// /        ThreadUtil.safeSleep(3000);
+/// /        mqtt.subscribe("ceshi","mx/pub", QosEnum.QOS_EXACTLY_ONCE);
 //        return MxResult.ok();
 //    }
 //

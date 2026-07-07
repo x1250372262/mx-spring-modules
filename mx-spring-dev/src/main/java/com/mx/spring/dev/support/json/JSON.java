@@ -7,7 +7,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -28,21 +28,23 @@ public class JSON {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    private static final ObjectWriter WRITER;
+    private static final ObjectWriter WRITER_PRETTY;
+    private static final ObjectWriter WRITER_SKIP_NULL;
+    private static final ObjectWriter WRITER_SKIP_NULL_PRETTY;
+
     static {
-        // 配置时区
         MAPPER.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-
-        // 配置日期格式
         MAPPER.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
-
-        // 美化输出时的缩进
-        MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
-
-        // 忽略 null 值字段（可选，根据需求决定）
-        MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-
-        // 允许未知字段（反序列化时更健壮）
         MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        MAPPER.registerModule(new com.fasterxml.jackson.module.blackbird.BlackbirdModule());
+
+        WRITER = MAPPER.writer();
+        WRITER_PRETTY = MAPPER.writerWithDefaultPrettyPrinter();
+        ObjectMapper skipNullMapper = MAPPER.copy();
+        skipNullMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        WRITER_SKIP_NULL = skipNullMapper.writer();
+        WRITER_SKIP_NULL_PRETTY = skipNullMapper.writerWithDefaultPrettyPrinter();
     }
 
     /**
@@ -52,34 +54,43 @@ public class JSON {
      * @return 美化的 JSON 字符串
      * @throws RuntimeException 序列化失败时抛出
      */
-    public static String toJSONString(Object data, boolean prettyFormat) {
+    public static String toJSONString(Object data, boolean prettyFormat, boolean skipNull) {
         if (data == null) {
             return prettyFormat ? "null" : null;
         }
         try {
+            ObjectWriter writer;
             if (prettyFormat) {
-                return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(data);
+                writer = skipNull ? WRITER_SKIP_NULL_PRETTY : WRITER_PRETTY;
+            } else {
+                writer = skipNull ? WRITER_SKIP_NULL : WRITER;
             }
-            return MAPPER.writeValueAsString(data);
+            return writer.writeValueAsString(data);
         } catch (JsonProcessingException e) {
             log.error("JSON序列化失败, 数据类型: {}", data.getClass().getName(), e);
             throw new RuntimeException("JSON序列化失败: " + e.getMessage(), e);
         }
     }
 
+    public static String toJSONString(Object data, boolean prettyFormat) {
+        return toJSONString(data, prettyFormat, false);
+    }
+
     /**
-     * 将对象转换为紧凑的 JSON 字符串
+     * 将对象转换为紧凑的 JSON 字符串（默认输出 null 字段，与 fastjson 一致）
      *
      * @param data 要序列化的对象
      * @return 紧凑的 JSON 字符串
      * @throws RuntimeException 序列化失败时抛出
      */
     public static String toJSONString(Object data) {
-        return toJSONString(data, false);
+        return toJSONString(data, false, false);
     }
 
 
-    /** 解析 JSON 字符串为 JSONObject（与 fastjson 一致） */
+    /**
+     * 解析 JSON 字符串为 JSONObject（与 fastjson 一致）
+     */
     public static JSONObject parseObject(String text) {
         JsonNode node = readTree(text);
         if (node == null || !node.isObject()) {
@@ -88,7 +99,9 @@ public class JSON {
         return new JSONObject((com.fasterxml.jackson.databind.node.ObjectNode) node);
     }
 
-    /** 解析 JSON 字符串为 JSONArray（与 fastjson 一致） */
+    /**
+     * 解析 JSON 字符串为 JSONArray（与 fastjson 一致）
+     */
     public static JSONArray parseArray(String text) {
         JsonNode node = readTree(text);
         if (node == null || !node.isArray()) {
@@ -109,12 +122,16 @@ public class JSON {
         }
     }
 
-    /** 创建一个空的 JsonObj */
+    /**
+     * 创建一个空的 JsonObj
+     */
     public static JSONObject createObj() {
         return JSONObject.create();
     }
 
-    /** 创建一个空的 JsonArr */
+    /**
+     * 创建一个空的 JsonArr
+     */
     public static JSONArray createArr() {
         return JSONArray.create();
     }

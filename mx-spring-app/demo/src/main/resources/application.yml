@@ -350,7 +350,7 @@ mx:
       table-prefix: mx_                         # 表名前缀，| 分割
       table-list: mx_product|mx_order                   # 要生成的表，| 分割，留空=全部
       table-exclude-list:                    # 排除的表，| 分割
-      generate-mapper: true                         # 是否同时生成 Mapper 和 XML
+      generate-mapper: false                         # 是否同时生成 Mapper 和 XML
 
     # Mapper 生成配置（generate-mapper=true 时必填）
     mapper:
