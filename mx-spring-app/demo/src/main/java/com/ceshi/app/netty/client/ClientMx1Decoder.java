@@ -21,11 +21,10 @@ import java.util.List;
 public class ClientMx1Decoder extends StringDecoder {
 
 
-
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf msg, List<Object> out) throws Exception {
         String message = ByteBufUtil.hexDump(msg);
-        log.info("测试:"+message);
+        log.info("测试:" + message);
         out.add(message);
     }
 }

@@ -286,7 +286,7 @@ mx:
         remote-address: 127.0.0.1:8080              # 远程地址 ip:port，多个用 | 分割
         heart-beat-time: 60|0|0
         heart-beat-class:
-        reconnect:                                   # 断线重连
+        reconnect: # 断线重连
           enabled: true
           max-attempts: 10                           # 最大重连次数，<=0 无限次
           interval: 5                                # 重连间隔（秒），<=0 不重连

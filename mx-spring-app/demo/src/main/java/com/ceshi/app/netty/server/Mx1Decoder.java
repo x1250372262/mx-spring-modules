@@ -2,7 +2,6 @@ package com.ceshi.app.netty.server;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
-import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.string.StringDecoder;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +19,6 @@ import java.util.List;
 @Component
 @Slf4j
 public class Mx1Decoder extends StringDecoder {
-
 
 
     @Override

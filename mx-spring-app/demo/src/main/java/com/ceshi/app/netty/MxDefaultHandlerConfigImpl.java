@@ -29,10 +29,10 @@ import java.util.List;
 public class MxDefaultHandlerConfigImpl implements IHandlerConfig {
     @Override
     public void serverHandlerConfig(String name, ChannelPipeline channelPipeline) {
-        if("default".equals(name)){
+        if ("default".equals(name)) {
             channelPipeline.addLast(SpringUtil.getBean(MxDecoder.class));
             channelPipeline.addLast(SpringUtil.getBean(MxHandler.class));
-        }else {
+        } else {
             channelPipeline.addLast(SpringUtil.getBean(Mx1Decoder.class));
             channelPipeline.addLast(SpringUtil.getBean(Mx1Handler.class));
         }
@@ -40,10 +40,10 @@ public class MxDefaultHandlerConfigImpl implements IHandlerConfig {
 
     @Override
     public void clientHandlerConfig(String name, ChannelPipeline channelPipeline) {
-        if("default".equals(name)){
+        if ("default".equals(name)) {
             channelPipeline.addLast(SpringUtil.getBean(ClientMxDecoder.class));
             channelPipeline.addLast(SpringUtil.getBean(ClientMxHandler.class));
-        }else {
+        } else {
             channelPipeline.addLast(SpringUtil.getBean(ClientMx1Decoder.class));
             channelPipeline.addLast(SpringUtil.getBean(ClientMx1Handler.class));
         }

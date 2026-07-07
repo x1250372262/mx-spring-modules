@@ -4,24 +4,24 @@
 
 ## 模块列表
 
-| 模块 | 说明 |
-|------|------|
-| **[mx-spring-dev](mx-spring-dev/)** | 💎 核心基础：统一响应、异常处理、工具类 |
-| **[mx-spring-jdbc](mx-spring-jdbc/)** | 🗄️ MyBatis-Plus + 动态多数据源（MySQL / ClickHouse） |
-| **[mx-spring-redis](mx-spring-redis/)** | 🚀 Redis + Redisson 分布式锁 |
-| **[mx-spring-security](mx-spring-security/)** | 🔐 Sa-Token RBAC + 多租户 |
-| **[mx-spring-upload](mx-spring-upload/)** | 📁 文件上传：本地 / MinIO / 七牛 / 腾讯COS / 阿里OSS |
-| **[mx-spring-sms](mx-spring-sms/)** | 📩 短信：腾讯云 / 阿里云 / 中网 |
-| **[mx-spring-captcha](mx-spring-captcha/)** | 🤖 验证码服务（Caffeine / Redis） |
-| **[mx-spring-excel](mx-spring-excel/)** | 📊 EasyExcel + Jxls 模板 |
-| **[mx-spring-netty](mx-spring-netty/)** | 🌐 TCP Server/Client + WebSocket |
-| **[mx-spring-mqtt](mx-spring-mqtt/)** | 📡 MQTT 多客户端 |
-| **[mx-spring-modbus](mx-spring-modbus/)** | ⚙️ Modbus TCP 从站 |
-| **[mx-spring-work-robot](mx-spring-work-robot/)** | 🤖 企业微信机器人 |
-| **[mx-spring-maven-plugin](mx-spring-maven-plugin/)** | 🔧 代码生成 Maven 插件 |
-| **[mx-spring-app](mx-spring-app/)** | 🏗️ 骨架项目（Demo + Admin 监控） |
-| **[mx-spring-archetype](mx-spring-archetype/)** | 📋 Maven Archetype 模板 |
-| **[misc](misc/)** | 📖 完整配置参考 |
+| 模块                                                    | 说明                                            |
+|-------------------------------------------------------|-----------------------------------------------|
+| **[mx-spring-dev](mx-spring-dev/)**                   | 💎 核心基础：统一响应、异常处理、工具类                         |
+| **[mx-spring-jdbc](mx-spring-jdbc/)**                 | 🗄️ MyBatis-Plus + 动态多数据源（MySQL / ClickHouse） |
+| **[mx-spring-redis](mx-spring-redis/)**               | 🚀 Redis + Redisson 分布式锁                      |
+| **[mx-spring-security](mx-spring-security/)**         | 🔐 Sa-Token RBAC + 多租户                        |
+| **[mx-spring-upload](mx-spring-upload/)**             | 📁 文件上传：本地 / MinIO / 七牛 / 腾讯COS / 阿里OSS       |
+| **[mx-spring-sms](mx-spring-sms/)**                   | 📩 短信：腾讯云 / 阿里云 / 中网                          |
+| **[mx-spring-captcha](mx-spring-captcha/)**           | 🤖 验证码服务（Caffeine / Redis）                    |
+| **[mx-spring-excel](mx-spring-excel/)**               | 📊 EasyExcel + Jxls 模板                        |
+| **[mx-spring-netty](mx-spring-netty/)**               | 🌐 TCP Server/Client + WebSocket              |
+| **[mx-spring-mqtt](mx-spring-mqtt/)**                 | 📡 MQTT 多客户端                                  |
+| **[mx-spring-modbus](mx-spring-modbus/)**             | ⚙️ Modbus TCP 从站                              |
+| **[mx-spring-work-robot](mx-spring-work-robot/)**     | 🤖 企业微信机器人                                    |
+| **[mx-spring-maven-plugin](mx-spring-maven-plugin/)** | 🔧 代码生成 Maven 插件                              |
+| **[mx-spring-app](mx-spring-app/)**                   | 🏗️ 骨架项目（Demo + Admin 监控）                     |
+| **[mx-spring-archetype](mx-spring-archetype/)**       | 📋 Maven Archetype 模板                         |
+| **[misc](misc/)**                                     | 📖 完整配置参考                                     |
 
 ## 环境要求
 
@@ -76,9 +76,11 @@ mx:
 确保启动类扫描 `com.mx`：
 
 ```java
+
 @SpringBootApplication
 @ComponentScan(basePackages = {"com.yourpackage", "com.mx"})
-public class YourApplication { }
+public class YourApplication {
+}
 ```
 
 ## 骨架项目

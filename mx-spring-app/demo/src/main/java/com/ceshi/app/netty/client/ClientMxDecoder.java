@@ -21,7 +21,6 @@ import java.util.List;
 public class ClientMxDecoder extends StringDecoder {
 
 
-
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf msg, List<Object> out) throws Exception {
         String message = ByteBufUtil.hexDump(msg);

@@ -25,7 +25,8 @@
     </select>
     <select id="findById" resultType="com.ceshi.app.vo.OrderVO">
         select o.id, p.name as productName, o.price, o.num, o.total_price, o.create_time
-        from `${tablePrefix}order` o inner join `${tablePrefix}product` p on o.product_id = p.id
+        from `${tablePrefix}order` o
+                 inner join `${tablePrefix}product` p on o.product_id = p.id
         where o.id = #{id}
     </select>
 </mapper>

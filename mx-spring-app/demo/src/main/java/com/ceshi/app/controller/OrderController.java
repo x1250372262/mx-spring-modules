@@ -29,7 +29,7 @@ public class OrderController {
 
     @GetMapping("/test")
     public MxResult test(String name) {
-        return MxResult.okData(name).attr("age",11);
+        return MxResult.okData(name).attr("age", 11);
     }
 
     @GetMapping("/list")
