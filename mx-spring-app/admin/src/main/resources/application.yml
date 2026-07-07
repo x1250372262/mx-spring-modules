@@ -1,0 +1,10 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: mx-spring-admin
+  security:
+    user:
+      name: admin
+      password: admin123

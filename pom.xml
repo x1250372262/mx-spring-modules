@@ -67,6 +67,7 @@
         <lombok.version>1.18.46</lombok.version>
         <eclipse.paho.version>1.2.5</eclipse.paho.version>
         <modbus.slave.tcp.version>1.2.2</modbus.slave.tcp.version>
+        <spring-boot-admin.version>3.3.6</spring-boot-admin.version>
     </properties>
 
 

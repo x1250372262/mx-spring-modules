@@ -10,6 +10,12 @@
     </parent>
 
     <artifactId>mx-spring-app</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>demo</module>
+        <module>admin</module>
+    </modules>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
@@ -17,42 +23,4 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <dependencies>
-        <!-- Security 模块（引入后 dev / jdbc  / upload 全部传递进来） -->
-        <dependency>
-            <groupId>com.mx.modules</groupId>
-            <artifactId>mx-spring-security</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.mx.modules</groupId>
-            <artifactId>mx-spring-redis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.mx.modules</groupId>
-            <artifactId>mx-spring-netty</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-logging</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-            <plugin>
-                <groupId>com.mx.modules</groupId>
-                <artifactId>mx-spring-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
 </project>

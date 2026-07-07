@@ -7,7 +7,7 @@
 *.classpath
 *.iml
 *.gradle
-mx-spring-app/upload/
+/Users/xujianpeng/ideaProject/zijixiangmu/最新维护/spring/mx-spring-modules/mx-spring-app/demo/upload/
 logs/
 bin/
 lib/

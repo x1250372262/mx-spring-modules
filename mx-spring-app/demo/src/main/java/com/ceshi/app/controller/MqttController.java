@@ -27,8 +27,6 @@
 //
 //    private final Mqtt mqtt;
 //
-//    private final MqttManager mqttManager;
-//
 //    @GetMapping("/pub")
 //    public MxResult test(String name) {
 //        JSONObject jsonObject1 = new JSONObject();

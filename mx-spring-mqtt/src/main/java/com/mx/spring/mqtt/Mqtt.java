@@ -16,13 +16,6 @@ import java.util.Map;
  * @Date 2026/06/26.
  * @Time: 12:00.
  * @Description: MQTT 操作模板，实现 SmartLifecycle 在启动时初始化客户端
- * <pre>{@code
- * @Autowired
- * private MqttTemplate mqttTemplate;
- *
- * mqttTemplate.publish("default", "/test/topic", "hello", QosEnum.QOS_AT_LEAST_ONCE);
- * mqttTemplate.subscribe("default", "/test/#", QosEnum.QOS_AT_LEAST_ONCE);
- * }</pre>
  */
 @Slf4j
 @Component

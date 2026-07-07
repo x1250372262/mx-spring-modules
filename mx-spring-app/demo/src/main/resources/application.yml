@@ -8,6 +8,15 @@ logging:
 spring:
   application:
     name: mx-spring-app
+  # -------- Spring Boot Admin Client --------
+  boot:
+    admin:
+      client:
+        url: http://localhost:9090
+        username: admin
+        password: admin123
+        instance:
+          service-url: http://localhost:${server.port}
 
   # -------- 动态数据源 --------
   datasource:
@@ -247,6 +256,13 @@ mx:
         reconnect-delay: 128000
         # 自定义回调类（全限定名），不设置则使用默认空回调
         callback-class: com.ceshi.app.mqtt.MxMqttCallBack
+  #modbus
+  modbus:
+    enabled: true
+    auto-start: true
+    host: 0.0.0.0
+    port: 502
+    multi-slave: false
   #短信
   sms:
     default-channel: default     # 不指定通道时的默认通道
@@ -377,3 +393,12 @@ sa-token:
   is-log: false
   #是否在初始化配置时打印版本字符画
   is-print: false
+# -------- Actuator 端点暴露 --------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
