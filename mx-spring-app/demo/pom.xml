@@ -9,6 +9,11 @@
         <version>1.0.0</version>
     </parent>
 
+    <properties>
+        <final.name>mx-spring-demo</final.name>
+        <main.class>com.ceshi.app.MxAppApplication</main.class>
+    </properties>
+
     <artifactId>mx-spring-demo</artifactId>
 
     <dependencies>
@@ -44,6 +49,7 @@
     </dependencies>
 
     <build>
+        <finalName>${final.name}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -52,6 +58,52 @@
             <plugin>
                 <groupId>com.mx.modules</groupId>
                 <artifactId>mx-spring-maven-plugin</artifactId>
+            </plugin>
+            <!-- 打 jar 时排除配置文件（运行时从 conf/ 加载） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <excludes>
+                        <exclude>**/*.yml</exclude>
+                        <exclude>**/*.yaml</exclude>
+                        <exclude>**/*.properties</exclude>
+                        <exclude>**/*.xml</exclude>
+                        <exclude>**/*.txt</exclude>
+                    </excludes>
+                    <archive>
+                        <manifest>
+                            <mainClass>${main.class}</mainClass>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>lib/</classpathPrefix>
+                        </manifest>
+                        <manifestEntries>
+                            <Class-Path>conf/</Class-Path>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- Assembly 打包成 tar.gz -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <descriptors>
+                        <descriptor>package/assembly/everything.xml</descriptor>
+                    </descriptors>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

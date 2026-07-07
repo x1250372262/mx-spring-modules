@@ -1,34 +1,47 @@
 #!/bin/bash
-JAR_NAME="mx-huanzhai.jar";
-JAR_PATH="/usr/local/java/servers/stech_smartfeed/"
-JAR_PATT_FULLY="$JAR_PATH$JAR_NAME";
-FILE_SERVICE="mx-huanzhai.service";
-DIR_SERVICE="/etc/systemd/system/"$FILE_SERVICE;
+# ============================================
+# 用法: ./create-service.sh
+# 修改下面两个变量即可
+# ============================================
+APP_NAME="mx-spring-demo"
+APP_HOME="/usr/local/app/$APP_NAME"
 
-echo $DIR_SERVICE
-if [ ! -f "$DIR_SERVICE" ];then
-	touch $DIR_SERVICE
-	echo "创建服务文件成功:"$DIR_SERVICE
-else
-	rm -r $DIR_SERVICE
-	touch $DIR_SERVICE
-	echo "服务文件已删除重建成功:"$DIR_SERVICE
+# ============ 以下通常不用改 ============
+SERVICE_FILE="/etc/systemd/system/$APP_NAME.service"
+JAVA_BIN="${JAVA_HOME:-/usr/bin}/java"
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "请用 root 执行: sudo $0"
+    exit 1
 fi
 
-echo "文件写入中:"$DIR_SERVICE
-echo "[Unit]" >> $DIR_SERVICE
-echo "Description= $FILE_SERVICE" >> $DIR_SERVICE
-echo "After=syslog.target" >> $DIR_SERVICE
+cat > "$SERVICE_FILE" << EOF
+[Unit]
+Description=$APP_NAME
+After=network.target
 
-echo "[Service]" >> $DIR_SERVICE
-echo "ExecStart=/usr/bin/java -jar $JAR_PATT_FULLY" >> $DIR_SERVICE
-echo "SuccessExitStatus=143" >> $DIR_SERVICE
-echo "WorkingDirectory=$JAR_PATH" >> $DIR_SERVICE
+[Service]
+Type=forking
+User=root
+ExecStart=$APP_HOME/bin/start.sh
+ExecStop=$APP_HOME/bin/stop.sh
+ExecReload=$APP_HOME/bin/restart.sh
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=143
+WorkingDirectory=$APP_HOME
+PIDFile=$APP_HOME/$APP_NAME.pid
 
-echo "[Install]" >> $DIR_SERVICE
-echo "WantedBy=multi-user.target" >> $DIR_SERVICE
+[Install]
+WantedBy=multi-user.target
+EOF
 
-
-echo "文件写入完成"
-
-echo "服务创建完成:$FILE_SERVICE"
+systemctl daemon-reload
+echo "服务已创建: $SERVICE_FILE"
+echo ""
+echo "操作命令:"
+echo "  systemctl start   $APP_NAME    # 启动"
+echo "  systemctl stop    $APP_NAME    # 停止"
+echo "  systemctl restart $APP_NAME    # 重启"
+echo "  systemctl status  $APP_NAME    # 查看状态"
+echo "  systemctl enable  $APP_NAME    # 开机自启"

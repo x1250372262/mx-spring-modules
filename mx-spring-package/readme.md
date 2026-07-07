@@ -1,30 +1,60 @@
-# mx-spring-package
+# 打包部署
 
-部署打包模块，提供 Maven Assembly 描述符和 Linux 部署脚本。
+## 新项目使用只需改 3 处
 
-## 功能
+| 文件 | 改什么 |
+|------|--------|
+| `pom.xml` | `<final.name>` 和 `<main.class>` |
+| `shell/start.sh` | 第一行 `APP_NAME="xxx"` |
+| `shell/stop.sh` | 第一行 `APP_NAME="xxx"` |
+| `shell/restart.sh` | 无需改动 |
+| `shell/create-service.sh` | `APP_NAME` 和 `APP_HOME` |
+| `assembly/everything.xml` | 无需改动 |
 
-- `assembly/everything.xml`：Maven Assembly 描述符，打包为 tar 归档
-- `shell/start.sh`：启动脚本
-- `shell/stop.sh`：停止脚本
-- `shell/restart.sh`：重启脚本
-- `shell/create-service.sh`：创建 systemd 系统服务
+## 打包
+
+```bash
+mvn clean package
+# 输出: target/{final.name}-everything.tar.gz
+```
+
+## 部署
+
+```bash
+tar -xzf xxx-everything.tar.gz -C /usr/local/app/
+cd /usr/local/app/{解压目录}
+bin/start.sh     # 启动
+bin/stop.sh      # 停止
+bin/restart.sh   # 重启
+
+# 注册为系统服务（需要 root）
+sudo bin/create-service.sh
+systemctl start xxx
+systemctl enable xxx
+```
 
 ## 输出结构
 
 ```
-tar 归档包/
-├── {artifact}.jar
+{app-name}/
+├── {app-name}.jar
 ├── lib/              # 第三方依赖
-├── conf/             # 配置文件
-├── start.sh
-├── stop.sh
-├── restart.sh
-└── create-service.sh
+├── conf/             # 配置文件（改这里用 restart 即可）
+│   ├── application.yml
+│   └── log4j2-spring.xml
+├── logs/             # 运行日志
+└── bin/
+    ├── start.sh
+    ├── stop.sh
+    ├── restart.sh
+    └── create-service.sh
 ```
 
-## 使用方式
+## JVM 参数
 
-将此模块作为 Maven 子模块引入，配置 `maven-assembly-plugin` 使用 `assembly/everything.xml`，执行 `mvn package` 即可生成部署包。
+默认 `-Xms256m -Xmx512m`，启动前设置环境变量覆盖：
 
-> 注意：shell 脚本中的应用名称需要根据实际项目修改。
+```bash
+export JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC"
+bin/start.sh
+```

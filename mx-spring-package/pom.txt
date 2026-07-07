@@ -1,57 +1,61 @@
+<!-- ============================================ -->
+<!-- 复制到 pom.xml 的 <properties> 和 <build> 中 -->
+<!-- 新项目只需改 final.name 和 main.class -->
+<!-- ============================================ -->
 
-<!--    <properties>-->
-<!--        <final.name>mx-huanzhai</final.name>-->
-<!--        <main.class>com.mx.hz.Application</main.class>-->
-<!--    </properties>-->
+<properties>
+    <final.name>mx-spring-demo</final.name>
+    <main.class>com.ceshi.app.MxAppApplication</main.class>
+</properties>
 
+<build>
+    <finalName>${final.name}</finalName>
+    <plugins>
+        <!-- 打 jar 时排除配置文件（运行时从 conf/ 加载） -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-jar-plugin</artifactId>
+            <version>3.3.0</version>
+            <configuration>
+                <excludes>
+                    <exclude>**/*.yml</exclude>
+                    <exclude>**/*.yaml</exclude>
+                    <exclude>**/*.properties</exclude>
+                    <exclude>**/*.xml</exclude>
+                    <exclude>**/*.txt</exclude>
+                </excludes>
+                <archive>
+                    <manifest>
+                        <mainClass>${main.class}</mainClass>
+                        <addClasspath>true</addClasspath>
+                        <classpathPrefix>lib/</classpathPrefix>
+                    </manifest>
+                    <manifestEntries>
+                        <Class-Path>conf/</Class-Path>
+                    </manifestEntries>
+                </archive>
+            </configuration>
+        </plugin>
 
-<!--    <build>-->
-<!--        <plugins>-->
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-jar-plugin</artifactId>-->
-<!--                <version>3.2.0</version>-->
-<!--                <configuration>-->
-<!--                    <excludes>-->
-<!--                        <exclude>*.yaml</exclude>-->
-<!--                        <exclude>*.properties</exclude>-->
-<!--                        <exclude>*.txt</exclude>-->Codec
-<!--                        <exclude>*.json</exclude>-->
-<!--                        <exclude>*.sh</exclude>-->
-<!--                    </excludes>-->
-<!--                    <archive>-->
-<!--                        <manifest>-->
-<!--                            <mainClass>${main.class}</mainClass>-->
-<!--                            <addClasspath>true</addClasspath>-->
-<!--                            <classpathPrefix>lib/</classpathPrefix>-->
-<!--                        </manifest>-->
-<!--                        <manifestEntries>-->
-<!--                            <Class-Path>conf/</Class-Path>-->
-<!--                        </manifestEntries>-->
-<!--                    </archive>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-<!--            <plugin>-->
-<!--                <artifactId>maven-assembly-plugin</artifactId>-->
-<!--                <version>3.2.0</version>-->
-<!--                <configuration>-->
-<!--                    <filters>-->
-<!--                        <filter>${assembly.filter.properties}</filter>-->
-<!--                    </filters>-->
-<!--                    <descriptors>-->
-<!--                        <descriptor>assembly/everything.xml</descriptor>-->
-<!--                    </descriptors>-->
-<!--                </configuration>-->
-<!--                <executions>-->
-<!--                    <execution>-->
-<!--                        <id>make-assembly</id> &lt;!&ndash; this is used for inheritance merges &ndash;&gt;-->
-<!--                        <phase>package</phase> &lt;!&ndash; bind to the packaging phase &ndash;&gt;-->
-<!--                        <goals>-->
-<!--                            <goal>single</goal>-->
-<!--                        </goals>-->
-<!--                    </execution>-->
-<!--                </executions>-->
-<!--            </plugin>-->
-<!--        </plugins>-->
-<!--    </build>-->
-<!--</project>-->
+        <!-- Assembly 打包成 tar.gz -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-assembly-plugin</artifactId>
+            <version>3.6.0</version>
+            <configuration>
+                <descriptors>
+                    <descriptor>package/assembly/everything.xml</descriptor>
+                </descriptors>
+            </configuration>
+            <executions>
+                <execution>
+                    <id>make-assembly</id>
+                    <phase>package</phase>
+                    <goals>
+                        <goal>single</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+</build>
