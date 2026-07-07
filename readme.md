@@ -1,111 +1,93 @@
 # mx-spring-modules
 
-## 项目简介
-
-mx-spring-modules 是一套基于 Spring Boot 3.x / JDK 21 的企业级快速开发模块集合，提供了一系列可复用的功能模块，帮助开发团队快速构建 Spring Boot 应用。
-
-### 核心特性
-
-- **开箱即用**：模块化设计，按需引入，基于 Spring Boot AutoConfiguration 自动装配
-- **安全可靠**：基于 Sa-Token 的 RBAC 权限认证体系，支持多租户
-- **数据访问**：MyBatis-Plus 集成，支持动态多数据源（MySQL + ClickHouse）
-- **缓存支持**：Redis + Redisson 分布式锁（普通锁、公平锁、读写锁）
-- **文件上传**：支持本地、MinIO、七牛云、腾讯云 COS、阿里云 OSS 五种存储后端
-- **短信服务**：支持腾讯云、阿里云、中国网建短信发送
-- **网络通信**：Netty 模块支持 TCP Server/Client + WebSocket，内置心跳检测
-- **IoT 协议**：MQTT 客户端（多实例）、Modbus TCP 从站
-- **办公集成**：Excel 导入导出（EasyExcel + Jxls 模板）、企业微信机器人
-- **验证码**：短信验证码服务，支持本地 Caffeine 缓存和 Redis 两种后端
-- **代码生成**：Maven 插件自动生成 Entity 代码
-
----
-
-## 环境要求
-
-- **JDK**: 21+
-- **Maven**: 3.6+
-- **Spring Boot**: 3.2.12
-
----
+基于 Spring Boot 3.2.x / Java 21 的企业级快速开发模块库。
 
 ## 模块列表
 
-| 模块 | 说明 | 依赖 |
-|------|------|------|
-| mx-spring-dev | 核心基础模块，统一返回、异常处理、工具类 | - |
-| mx-spring-jdbc | MyBatis-Plus 集成，动态多数据源 | mx-spring-dev |
-| mx-spring-redis | Redis + Redisson 分布式锁 | mx-spring-dev |
-| mx-spring-security | RBAC 安全认证，多租户 | mx-spring-dev, jdbc, redis |
-| mx-spring-upload | 多后端文件上传 | mx-spring-dev |
-| mx-spring-sms | 多通道短信发送 | mx-spring-dev |
-| mx-spring-captcha | 短信验证码服务 | mx-spring-dev, redis |
-| mx-spring-excel | Excel 导入导出 | mx-spring-dev |
-| mx-spring-netty | TCP Server/Client + WebSocket | mx-spring-dev |
-| mx-spring-mqtt | MQTT 客户端（多实例） | mx-spring-dev |
-| mx-spring-modbus | Modbus TCP 从站 | mx-spring-dev |
-| mx-spring-work-robot | 企业微信机器人消息推送 | mx-spring-dev |
-| mx-spring-maven-plugin | 代码生成 Maven 插件 | - |
-| mx-spring-package | 部署打包脚本 | - |
+| 模块 | 说明 |
+|------|------|
+| **[mx-spring-dev](mx-spring-dev/)** | 💎 核心基础：统一响应、异常处理、工具类 |
+| **[mx-spring-jdbc](mx-spring-jdbc/)** | 🗄️ MyBatis-Plus + 动态多数据源（MySQL / ClickHouse） |
+| **[mx-spring-redis](mx-spring-redis/)** | 🚀 Redis + Redisson 分布式锁 |
+| **[mx-spring-security](mx-spring-security/)** | 🔐 Sa-Token RBAC + 多租户 |
+| **[mx-spring-upload](mx-spring-upload/)** | 📁 文件上传：本地 / MinIO / 七牛 / 腾讯COS / 阿里OSS |
+| **[mx-spring-sms](mx-spring-sms/)** | 📩 短信：腾讯云 / 阿里云 / 中网 |
+| **[mx-spring-captcha](mx-spring-captcha/)** | 🤖 验证码服务（Caffeine / Redis） |
+| **[mx-spring-excel](mx-spring-excel/)** | 📊 EasyExcel + Jxls 模板 |
+| **[mx-spring-netty](mx-spring-netty/)** | 🌐 TCP Server/Client + WebSocket |
+| **[mx-spring-mqtt](mx-spring-mqtt/)** | 📡 MQTT 多客户端 |
+| **[mx-spring-modbus](mx-spring-modbus/)** | ⚙️ Modbus TCP 从站 |
+| **[mx-spring-work-robot](mx-spring-work-robot/)** | 🤖 企业微信机器人 |
+| **[mx-spring-maven-plugin](mx-spring-maven-plugin/)** | 🔧 代码生成 Maven 插件 |
+| **[mx-spring-app](mx-spring-app/)** | 🏗️ 骨架项目（Demo + Admin 监控） |
+| **[mx-spring-archetype](mx-spring-archetype/)** | 📋 Maven Archetype 模板 |
+| **[misc](misc/)** | 📖 完整配置参考 |
 
----
+## 环境要求
+
+- **JDK** 21+
+- **Maven** 3.6+
+- **Spring Boot** 3.2.12
 
 ## 快速开始
 
-### 1. 安装到本地 Maven 仓库
-
 ```bash
-git clone <repository-url>
+# 1. 安装
+git clone <url>
 cd mx-spring-modules
 mvn clean install -DskipTests
+
+# 2. 创建新项目
+mvn archetype:generate \
+  -DarchetypeGroupId=com.mx.modules \
+  -DarchetypeArtifactId=mx-spring-archetype \
+  -DarchetypeVersion=1.0.0 \
+  -DgroupId=com.mx \
+  -DartifactId=你的项目名
+
+# 3. 运行
+cd 你的项目名
+mvn spring-boot:run -pl 你的项目名-admin  # Admin 监控 → http://localhost:9090
+mvn spring-boot:run -pl 你的项目名-demo    # 业务服务 → http://localhost:8080
 ```
 
-### 2. 引入依赖
+## 配置
 
-```xml
-<!-- 核心模块（必须） -->
-<dependency>
-    <groupId>com.mx.srping</groupId>
-    <artifactId>mx-spring-dev</artifactId>
-    <version>1.0.0</version>
-</dependency>
+完整配置参考：[misc/application-full.yml](misc/application-full.yml)
+
+```yaml
+# 只需引入对应模块的配置段
+mx:
+  config:
+    format-request: true        # 请求日志
+  security:
+    enabled: true               # 安全认证
+  upload:
+    type: local                 # 文件上传后端
+  netty:
+    server:
+      enable: true              # Netty 服务端
+  mqtt:
+    auto-init: true             # MQTT 自动连接
 ```
 
-### 3. 包扫描
+## 包结构
 
-确保启动类扫描 `com.mx` 包：
+确保启动类扫描 `com.mx`：
 
 ```java
 @SpringBootApplication
 @ComponentScan(basePackages = {"com.yourpackage", "com.mx"})
-public class YourApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(YourApplication.class, args);
-    }
-}
+public class YourApplication { }
 ```
 
----
+## 骨架项目
 
-## 配置说明
+通过 Archetype 创建的项目包含两个子模块：
 
-### 核心配置 (mx-spring-dev)
-
-```yaml
-mx:
-  config:
-    print-rest-url: true   # 启动时打印所有 REST 接口
-    format-request: true   # 记录请求日志和耗时
-```
-
-### 条件加载说明
-
-大部分模块使用 `@ConditionalOnProperty` / `@ConditionalOnBean` 条件注解，只有在配置了相应属性或依赖时才会加载。例如：
-- `mx-spring-redis`：需要 `RedisConnectionFactory` Bean 存在
-- `mx-spring-captcha`：Redis 后端仅在 `RedisTemplate` 存在时激活
-- `mx-spring-security`：通过 `mx.security.enabled` 控制
-
----
+- **Admin**（端口 9090）：Spring Boot Admin 监控面板，默认账号 `admin / admin123`
+- **Demo**（端口 8080）：业务骨架，已集成 Actuator、Admin Client、打包脚本
 
 ## License
 
-MIT License
+MIT
