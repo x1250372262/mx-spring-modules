@@ -5,11 +5,8 @@ import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.handler.ILoginHandler;
-import org.springframework.stereotype.Component;
-
 import java.util.Map;
 
-@Component
 public class DefaultLoginHandler implements ILoginHandler {
 
     @Override
