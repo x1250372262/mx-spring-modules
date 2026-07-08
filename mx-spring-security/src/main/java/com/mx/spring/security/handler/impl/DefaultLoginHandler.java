@@ -2,9 +2,9 @@ package com.mx.spring.security.handler.impl;
 
 import cn.dev33.satoken.stp.SaTokenInfo;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.handler.ILoginHandler;
+
 import java.util.Map;
 
 public class DefaultLoginHandler implements ILoginHandler {
@@ -15,7 +15,7 @@ public class DefaultLoginHandler implements ILoginHandler {
     }
 
     @Override
-    public Map<String,Object> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
+    public Map<String, Object> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException {
         return null;
     }
 

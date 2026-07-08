@@ -16,18 +16,18 @@ import java.util.List;
 @Data
 public class WechatWorkRobotMessage implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
     public static final String TYPE_TEXT = "text";
     public static final String TYPE_NEWS = "news";
     public static final String ALL = "@all";
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String msgtype;
     private WechatText text;
     private WechatNews news;
 
-    /** 图文消息 - 多条 */
+    /**
+     * 图文消息 - 多条
+     */
     public static WechatWorkRobotMessage buildNewsMessage(List<WechatNewsItem> items) {
         WechatWorkRobotMessage msg = new WechatWorkRobotMessage();
         msg.setMsgtype(TYPE_NEWS);
@@ -37,19 +37,25 @@ public class WechatWorkRobotMessage implements Serializable {
         return msg;
     }
 
-    /** 图文消息 - 单条 */
+    /**
+     * 图文消息 - 单条
+     */
     public static WechatWorkRobotMessage buildNewsMessage(WechatNewsItem item) {
         List<WechatNewsItem> list = new ArrayList<>();
         list.add(item);
         return buildNewsMessage(list);
     }
 
-    /** 文本消息 - 不 @所有人 */
+    /**
+     * 文本消息 - 不 @所有人
+     */
     public static WechatWorkRobotMessage buildText(String content) {
         return buildText(content, false);
     }
 
-    /** 文本消息 - 可选是否 @所有人 */
+    /**
+     * 文本消息 - 可选是否 @所有人
+     */
     public static WechatWorkRobotMessage buildText(String content, boolean atAll) {
         WechatWorkRobotMessage msg = new WechatWorkRobotMessage();
         msg.setMsgtype(TYPE_TEXT);

@@ -51,5 +51,7 @@ public class AliUploadAdapter extends AbstractUploadAdapter {
     }
 
     @Override
-    protected String getShowUrl() { return defaultShowUrl(); }
+    protected String getShowUrl() {
+        return defaultShowUrl();
+    }
 }

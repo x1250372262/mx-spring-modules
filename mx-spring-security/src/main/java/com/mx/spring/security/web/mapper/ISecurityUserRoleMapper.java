@@ -1,6 +1,5 @@
 package com.mx.spring.security.web.mapper;
 
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
@@ -42,7 +41,7 @@ public interface ISecurityUserRoleMapper extends MxBaseMapper<SecurityUserRole> 
      * @return
      * @throws Exception
      */
-    default SecurityUserRole findByUserIdAndRoleIdAndClient(String userId, String roleId, String client){
+    default SecurityUserRole findByUserIdAndRoleIdAndClient(String userId, String roleId, String client) {
         return selectOne(lambdaQuery().eq(SecurityUserRole::getUserId, userId).eq(SecurityUserRole::getRoleId, roleId).eq(SecurityUserRole::getClient, client));
     }
 
@@ -56,7 +55,7 @@ public interface ISecurityUserRoleMapper extends MxBaseMapper<SecurityUserRole> 
      * @return
      * @throws MxException
      */
-    Page<SecurityUserRoleVO> roleList(@Param("userId") String userId,@Param("client") String client,Page<SecurityUserRoleVO> page) throws MxException;
+    Page<SecurityUserRoleVO> roleList(@Param("userId") String userId, @Param("client") String client, Page<SecurityUserRoleVO> page) throws MxException;
 
     /**
      * 获取用户权限列表
@@ -66,5 +65,5 @@ public interface ISecurityUserRoleMapper extends MxBaseMapper<SecurityUserRole> 
      * @return
      * @throws MxException
      */
-    List<SecurityUserPermissionVO> permissionList(@Param("userId") String userId,@Param("client") String client) throws MxException;
+    List<SecurityUserPermissionVO> permissionList(@Param("userId") String userId, @Param("client") String client) throws MxException;
 }

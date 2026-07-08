@@ -45,7 +45,9 @@ public enum AdapterEnum {
 
     private final String value;
 
-    AdapterEnum(String value) { this.value = value; }
+    AdapterEnum(String value) {
+        this.value = value;
+    }
 
     public static AdapterEnum fromValue(String value) {
         for (AdapterEnum e : values()) {

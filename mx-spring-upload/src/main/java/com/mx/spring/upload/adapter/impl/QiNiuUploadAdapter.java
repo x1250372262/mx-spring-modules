@@ -61,5 +61,7 @@ public class QiNiuUploadAdapter extends AbstractUploadAdapter {
     }
 
     @Override
-    protected String getShowUrl() { return defaultShowUrl(); }
+    protected String getShowUrl() {
+        return defaultShowUrl();
+    }
 }

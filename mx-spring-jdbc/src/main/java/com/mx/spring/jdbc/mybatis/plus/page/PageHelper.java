@@ -5,7 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.support.page.PageBean;
@@ -78,7 +77,9 @@ public class PageHelper {
         return MpBeanUtil.copyPage(sources, target);
     }
 
-    /** 从 MyBatis-Plus IPage 转换 */
+    /**
+     * 从 MyBatis-Plus IPage 转换
+     */
     public static <T> Pages<T> out(IPage<T> page) {
         if (page == null) {
             return new Pages<>();

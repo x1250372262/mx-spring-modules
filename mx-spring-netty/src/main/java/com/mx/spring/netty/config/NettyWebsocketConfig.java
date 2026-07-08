@@ -20,7 +20,9 @@ public class NettyWebsocketConfig {
      */
     private boolean enabled = false;
 
-    /** WebSocket 服务端名称，默认 websocket_server */
+    /**
+     * WebSocket 服务端名称，默认 websocket_server
+     */
     private String name = "websocket";
 
     /**

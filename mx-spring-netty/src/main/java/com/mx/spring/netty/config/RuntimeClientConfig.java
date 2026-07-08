@@ -24,37 +24,17 @@ import java.util.stream.Collectors;
 @Data
 public class RuntimeClientConfig extends RuntimeBaseConfig {
 
+    public static final AttributeKey<ClientContext> CLIENT_CTX_KEY = AttributeKey.valueOf("CLIENT_CONTEXT");
+    public static final String REMOTE_ADDRESS_KEY = "REMOTE_ADDRESS_KEY";
     private String name;
-
     /**
      * 解析后的远程地址列表
      */
     private List<String> remoteAddressList;
-
     /**
      * 断线重连配置
      */
     private NettyClientConfig.ReconnectConfig reconnect = new NettyClientConfig.ReconnectConfig();
-
-    public static final AttributeKey<ClientContext> CLIENT_CTX_KEY = AttributeKey.valueOf("CLIENT_CONTEXT");
-
-    public static final String REMOTE_ADDRESS_KEY = "REMOTE_ADDRESS_KEY";
-
-
-    /**
-     * Spring Boot 会自动调用此 setter 注入 YAML 中的 remote-address 值
-     * 我们在这里拦截并处理 '|' 分割逻辑
-     */
-    public void setRemoteAddress(String remoteAddressStr) {
-        if (remoteAddressStr != null && !remoteAddressStr.isEmpty()) {
-            this.remoteAddressList = Arrays.stream(remoteAddressStr.split("\\|"))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .collect(Collectors.toList());
-        } else {
-            this.remoteAddressList = Collections.emptyList();
-        }
-    }
 
     /**
      * 构建运行时客户端配置
@@ -86,5 +66,20 @@ public class RuntimeClientConfig extends RuntimeBaseConfig {
         sc.setHandlerConfig(handlerConfig);
 
         return sc;
+    }
+
+    /**
+     * Spring Boot 会自动调用此 setter 注入 YAML 中的 remote-address 值
+     * 我们在这里拦截并处理 '|' 分割逻辑
+     */
+    public void setRemoteAddress(String remoteAddressStr) {
+        if (remoteAddressStr != null && !remoteAddressStr.isEmpty()) {
+            this.remoteAddressList = Arrays.stream(remoteAddressStr.split("\\|"))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+        } else {
+            this.remoteAddressList = Collections.emptyList();
+        }
     }
 }

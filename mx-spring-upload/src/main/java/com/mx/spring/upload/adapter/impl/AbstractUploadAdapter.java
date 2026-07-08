@@ -39,6 +39,32 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
 
     protected UploadConfig config;
 
+    private static String getMimeType(String ext) {
+        if (StringUtils.isBlank(ext)) {
+            return "application/octet-stream";
+        }
+        return switch (ext.toLowerCase()) {
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "png" -> "image/png";
+            case "gif" -> "image/gif";
+            case "bmp" -> "image/bmp";
+            case "webp" -> "image/webp";
+            case "svg" -> "image/svg+xml";
+            case "mp4" -> "video/mp4";
+            case "avi" -> "video/x-msvideo";
+            case "mov" -> "video/quicktime";
+            case "mp3" -> "audio/mpeg";
+            case "wav" -> "audio/wav";
+            case "pdf" -> "application/pdf";
+            case "txt" -> "text/plain";
+            case "html" -> "text/html";
+            case "json" -> "application/json";
+            case "xml" -> "application/xml";
+            case "zip" -> "application/zip";
+            default -> "application/octet-stream";
+        };
+    }
+
     @Override
     public MxResult upload(File file) throws Exception {
         MxResult checkResult = checkConfig();
@@ -103,12 +129,14 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
 
     /**
      * 检查配置
+     *
      * @return
      */
     protected abstract MxResult checkConfig();
 
     /**
      * 保存文件
+     *
      * @param srcFile
      * @param fileInfo
      * @return
@@ -117,6 +145,7 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
 
     /**
      * 获取显示地址
+     *
      * @return
      */
     protected abstract String getShowUrl();
@@ -206,31 +235,5 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
             return null;
         }
         return Thumbnails.of(src).size(w, h).outputQuality(config.getThumbQuality());
-    }
-
-    private static String getMimeType(String ext) {
-        if (StringUtils.isBlank(ext)) {
-            return "application/octet-stream";
-        }
-        return switch (ext.toLowerCase()) {
-            case "jpg", "jpeg" -> "image/jpeg";
-            case "png" -> "image/png";
-            case "gif" -> "image/gif";
-            case "bmp" -> "image/bmp";
-            case "webp" -> "image/webp";
-            case "svg" -> "image/svg+xml";
-            case "mp4" -> "video/mp4";
-            case "avi" -> "video/x-msvideo";
-            case "mov" -> "video/quicktime";
-            case "mp3" -> "audio/mpeg";
-            case "wav" -> "audio/wav";
-            case "pdf" -> "application/pdf";
-            case "txt" -> "text/plain";
-            case "html" -> "text/html";
-            case "json" -> "application/json";
-            case "xml" -> "application/xml";
-            case "zip" -> "application/zip";
-            default -> "application/octet-stream";
-        };
     }
 }

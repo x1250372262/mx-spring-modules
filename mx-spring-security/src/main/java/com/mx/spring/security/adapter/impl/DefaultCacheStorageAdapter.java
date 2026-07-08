@@ -24,56 +24,56 @@ public class DefaultCacheStorageAdapter implements ICacheStorageAdapter {
 
 
     @Override
-    public void cacheUser(String userKey, LoginUser loginUser){
+    public void cacheUser(String userKey, LoginUser loginUser) {
         dataMap.invalidate(userKey);
         dataMap.put(userKey, loginUser);
     }
 
     @Override
-    public LoginUser getUser(String userKey){
+    public LoginUser getUser(String userKey) {
         Object data = dataMap.getIfPresent(userKey);
         return data != null ? (LoginUser) data : null;
     }
 
     @Override
-    public void clearUser(String userKey){
+    public void clearUser(String userKey) {
         dataMap.invalidate(userKey);
     }
 
     @Override
-    public void lock(String lockKey, String loginId){
+    public void lock(String lockKey, String loginId) {
         dataMap.put(lockKey, loginId);
     }
 
     @Override
-    public void unlock(String lockKey){
+    public void unlock(String lockKey) {
         dataMap.invalidate(lockKey);
     }
 
     @Override
-    public boolean checkLock(String lockKey){
+    public boolean checkLock(String lockKey) {
         Object data = dataMap.getIfPresent(lockKey);
         return data != null;
     }
 
     @Override
-    public void setDefaultPasswordKey(String defaultPasswordKey, String loginId){
+    public void setDefaultPasswordKey(String defaultPasswordKey, String loginId) {
         dataMap.put(defaultPasswordKey, loginId);
     }
 
     @Override
-    public void removeDefaultPasswordKey(String defaultPasswordKey){
+    public void removeDefaultPasswordKey(String defaultPasswordKey) {
         dataMap.invalidate(defaultPasswordKey);
     }
 
     @Override
-    public boolean checkDefaultPassword(String defaultPasswordKey){
+    public boolean checkDefaultPassword(String defaultPasswordKey) {
         Object data = dataMap.getIfPresent(defaultPasswordKey);
         return data != null;
     }
 
     @Override
-    public List<String> permissionList(String permissionKey){
+    public List<String> permissionList(String permissionKey) {
         Object permissionObj = dataMap.getIfPresent(permissionKey);
         if (permissionObj == null) {
             return new ArrayList<>();
@@ -82,13 +82,13 @@ public class DefaultCacheStorageAdapter implements ICacheStorageAdapter {
     }
 
     @Override
-    public void cachePermission(String permissionKey, List<String> permissionList){
+    public void cachePermission(String permissionKey, List<String> permissionList) {
         dataMap.invalidate(permissionKey);
         dataMap.put(permissionKey, permissionList);
     }
 
     @Override
-    public void clearPermission(String permissionKey){
+    public void clearPermission(String permissionKey) {
         dataMap.invalidate(permissionKey);
     }
 }

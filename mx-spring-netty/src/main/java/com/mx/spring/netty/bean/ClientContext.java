@@ -23,6 +23,10 @@ public class ClientContext {
         this.extras = Collections.unmodifiableMap(new HashMap<>(builder.extras));
     }
 
+    public static Builder builder() {
+        return new Builder();
+    }
+
     public Object getExtra(String key) {
         return extras.get(key);
     }
@@ -31,13 +35,9 @@ public class ClientContext {
         return extras;
     }
 
-    public static Builder builder() {
-        return new Builder();
-    }
-
     public static class Builder {
-        private String clientId;
         private final Map<String, Object> extras = new HashMap<>();
+        private String clientId;
 
         public Builder clientId(String clientId) {
             this.clientId = clientId;

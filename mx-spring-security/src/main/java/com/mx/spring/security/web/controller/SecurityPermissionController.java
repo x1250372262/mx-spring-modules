@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.controller;
 
 import com.mx.spring.dev.annotation.MxRestController;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.vo.SecurityPermissionSelectVO;
 import com.mx.spring.security.web.service.ISecurityPermissionService;
 import lombok.RequiredArgsConstructor;

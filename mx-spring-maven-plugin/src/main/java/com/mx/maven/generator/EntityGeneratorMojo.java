@@ -71,6 +71,20 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         JDBC_TYPE_MAP.put("SET", "VARCHAR");
     }
 
+    private static String toJdbcType(String mysqlType) {
+        if (StringUtils.isBlank(mysqlType)) {
+            return "VARCHAR";
+        }
+        String upper = mysqlType.toUpperCase().replace(" UNSIGNED", "").trim();
+        int paren = upper.indexOf('(');
+        if (paren > 0) {
+            upper = upper.substring(0, paren);
+        }
+        return JDBC_TYPE_MAP.getOrDefault(upper, upper);
+    }
+
+    // ==================== 实体类 ====================
+
     @Override
     public void execute() throws MojoExecutionException {
         Map<String, Object> dsYml = YmlUtil.getSection("mx.plugin.datasource");
@@ -183,7 +197,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         }
     }
 
-    // ==================== 实体类 ====================
+    // ==================== Mapper ====================
 
     private void buildModel(TableMeta tableMeta, String modelName, String tableName,
                             String packageName, String idType, String baseDir) {
@@ -214,7 +228,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         outJavaFile(modelName + ".java", propMap, packageName, ENTITY, baseDir);
     }
 
-    // ==================== Mapper ====================
+    // ==================== 工具方法 ====================
 
     private void buildMapper(TableMeta tableMeta, String modelName, String tableName,
                              String entityPackageName, String mapperPackageName,
@@ -253,20 +267,6 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
 
         outJavaFile("I" + modelName + "Mapper.java", propMap, mapperPackageName, MAPPER, baseDir);
         outResourceFile(xmlPath, modelName + "Mapper.xml", propMap, MAPPER_XML, baseDir);
-    }
-
-    // ==================== 工具方法 ====================
-
-    private static String toJdbcType(String mysqlType) {
-        if (StringUtils.isBlank(mysqlType)) {
-            return "VARCHAR";
-        }
-        String upper = mysqlType.toUpperCase().replace(" UNSIGNED", "").trim();
-        int paren = upper.indexOf('(');
-        if (paren > 0) {
-            upper = upper.substring(0, paren);
-        }
-        return JDBC_TYPE_MAP.getOrDefault(upper, upper);
     }
 
     private String resolveModelName(String tableName, String[] prefixes) {

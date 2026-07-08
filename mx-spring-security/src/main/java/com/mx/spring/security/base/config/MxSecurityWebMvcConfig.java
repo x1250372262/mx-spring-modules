@@ -2,9 +2,9 @@ package com.mx.spring.security.base.config;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
+import com.mx.spring.dev.annotation.MxRequestMapping;
 import com.mx.spring.dev.config.MxConfig;
 import com.mx.spring.dev.support.format.FormatRequestInterceptor;
-import com.mx.spring.dev.annotation.MxRequestMapping;
 import com.mx.spring.security.interceptor.SecurityUserInterceptor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

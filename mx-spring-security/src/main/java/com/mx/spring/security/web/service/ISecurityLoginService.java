@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.service;
 
 
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.bean.LoginResult;
 import com.mx.spring.security.base.bean.SecurityLoginInfoBean;
 import com.mx.spring.security.base.model.SecurityUser;

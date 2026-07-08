@@ -32,6 +32,7 @@ public abstract class AbstractScanLoginCacheStoreAdapter {
 
     /**
      * 缓存二维码信息
+     *
      * @param qrcodeKey
      * @param scanQrcode
      */
@@ -39,6 +40,7 @@ public abstract class AbstractScanLoginCacheStoreAdapter {
 
     /**
      * 获取二维码信息
+     *
      * @param qrcodeKey
      * @return
      */
@@ -46,12 +48,14 @@ public abstract class AbstractScanLoginCacheStoreAdapter {
 
     /**
      * 删除二维码信息
+     *
      * @param qrcodeKey
      */
     public abstract void deleteScanQrcode(String qrcodeKey);
 
     /**
      * 清理过期缓存
+     *
      * @param time
      */
     public abstract void clearCache(long time);

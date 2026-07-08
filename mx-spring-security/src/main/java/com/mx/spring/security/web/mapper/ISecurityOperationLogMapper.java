@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import com.mx.spring.security.base.model.SecurityOperationLog;

@@ -17,14 +17,15 @@ public interface IOptionConfig {
      * @param name
      * @param serverBootstrap
      */
-    void serverOptionConfig(String name,ServerBootstrap serverBootstrap);
+    void serverOptionConfig(String name, ServerBootstrap serverBootstrap);
 
     /**
      * 配置客户端option
+     *
      * @param name
      * @param bootstrap
      */
-     void clientOptionConfig(String name,Bootstrap bootstrap);
+    void clientOptionConfig(String name, Bootstrap bootstrap);
 
 
     /**
@@ -33,6 +34,6 @@ public interface IOptionConfig {
      * @param name
      * @param serverBootstrap
      */
-    void wsOptionConfig(String name,ServerBootstrap serverBootstrap);
+    void wsOptionConfig(String name, ServerBootstrap serverBootstrap);
 
 }

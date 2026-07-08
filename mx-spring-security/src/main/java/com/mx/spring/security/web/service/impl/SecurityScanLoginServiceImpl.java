@@ -4,7 +4,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.exception.MxExceptionUtil;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.util.DateUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.adapter.AbstractScanLoginCacheStoreAdapter;
@@ -65,7 +64,7 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
         ScanQrcode scanQrcode = scanLoginCacheStoreAdapter.getScanQrcode(qrcodeKey);
         if (scanQrcode == null) {
             scanLoginCacheStoreAdapter.deleteScanQrcode(qrcodeKey);
-            throw  MxExceptionUtil.create(SECURITY_LOGIN_SCAN_QRCODE_TIMEOUT);
+            throw MxExceptionUtil.create(SECURITY_LOGIN_SCAN_QRCODE_TIMEOUT);
         }
         //过期
         if (scanQrcode.getExpire() <= System.currentTimeMillis()) {
@@ -128,14 +127,14 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
         if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() < securityUser.getLoginLockEndTime()) {
             String msg = SECURITY_LOGIN_USER_LOCKED.msg();
             msg = StrUtil.format(msg, DateUtil.formatTime(securityUser.getLoginLockEndTime(), DateUtil.YYYY_MM_DD_HH_MM_SS));
-            throw MxExceptionUtil.create(SECURITY_LOGIN_USER_LOCKED,msg);
+            throw MxExceptionUtil.create(SECURITY_LOGIN_USER_LOCKED, msg);
         } else if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() > securityUser.getLoginLockEndTime()) {
             securityUser.setLoginLockStatus(Constants.BOOL_FALSE);
             securityUser.setLoginErrorCount(0);
             securityUser.setLoginLockStartTime(0L);
             securityUser.setLoginLockEndTime(0L);
         }
-       LoginResult loginResult = iSecurityLoginService.scanLogin(securityUser);
+        LoginResult loginResult = iSecurityLoginService.scanLogin(securityUser);
         if (loginResult != null) {
             scanQrcode.setScanQrcodeEnum(ScanQrcodeEnum.LOGIN_SUCCESS);
             scanQrcode.setLoginResult(loginResult);

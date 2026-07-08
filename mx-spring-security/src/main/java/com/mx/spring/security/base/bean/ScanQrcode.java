@@ -19,16 +19,24 @@ public class ScanQrcode implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 登录标识 */
+    /**
+     * 登录标识
+     */
     private String loginKey;
 
-    /** 过期时间戳（毫秒） */
+    /**
+     * 过期时间戳（毫秒）
+     */
     private long expire;
 
-    /** 二维码状态 */
+    /**
+     * 二维码状态
+     */
     private ScanQrcodeEnum scanQrcodeEnum;
 
-    /** 登录结果 */
+    /**
+     * 登录结果
+     */
     private LoginResult loginResult;
 
     public ScanQrcode(String loginKey, long expire, ScanQrcodeEnum scanQrcodeEnum) {

@@ -6,7 +6,7 @@ package com.mx.spring.redis.exception;
  * @Time: 13:16.
  * @Description:
  */
-public class RedisLockException  extends RuntimeException {
+public class RedisLockException extends RuntimeException {
 
     public RedisLockException(String message) {
         super(message);

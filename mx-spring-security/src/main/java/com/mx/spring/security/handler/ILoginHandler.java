@@ -2,7 +2,6 @@ package com.mx.spring.security.handler;
 
 import cn.dev33.satoken.stp.SaTokenInfo;
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.model.SecurityUser;
 
 import java.util.Map;
@@ -31,7 +30,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    Map<String,Object> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    Map<String, Object> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录失败

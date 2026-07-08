@@ -14,9 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ClientConnectionManager extends AbstractConnectionManager {
 
-    protected final Map<String, NettyClient> NETTY_CLIENT_MAP = new ConcurrentHashMap<>();
-
     public static final ClientConnectionManager INSTANCE = new ClientConnectionManager();
+    protected final Map<String, NettyClient> NETTY_CLIENT_MAP = new ConcurrentHashMap<>();
 
     public static ClientConnectionManager getInstance() {
         return INSTANCE;

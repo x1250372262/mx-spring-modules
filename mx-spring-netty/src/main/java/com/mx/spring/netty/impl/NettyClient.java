@@ -38,11 +38,11 @@ public class NettyClient {
     private final RuntimeClientConfig config;
 
     private final EventLoopGroup workGroup = new NioEventLoopGroup();
+    private final ReconnectManager reconnectManager;
     private volatile Bootstrap clientBootstrap;
     private List<RemoteAddress> remoteAddressesList;
     private volatile boolean connected = false;
     private volatile Channel currentChannel;
-    private final ReconnectManager reconnectManager;
     @Getter
     private boolean reconnectEnabled = false;
 

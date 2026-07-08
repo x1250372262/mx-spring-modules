@@ -25,7 +25,9 @@ public enum ShowUrlTypeEnum {
 
     private final String value;
 
-    ShowUrlTypeEnum(String value) { this.value = value; }
+    ShowUrlTypeEnum(String value) {
+        this.value = value;
+    }
 
     public static ShowUrlTypeEnum fromValue(String value) {
         for (ShowUrlTypeEnum e : values()) {

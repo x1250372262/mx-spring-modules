@@ -25,21 +25,33 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "mx.modbus")
 public class ModbusConfig {
 
-    /** 是否启用 */
+    /**
+     * 是否启用
+     */
     private boolean enabled = true;
 
-    /** 是否在启动后自动启动服务 */
+    /**
+     * 是否在启动后自动启动服务
+     */
     private boolean autoStart = true;
 
-    /** 监听地址 */
+    /**
+     * 监听地址
+     */
     private String host = "0.0.0.0";
 
-    /** 监听端口 */
+    /**
+     * 监听端口
+     */
     private int port = 502;
 
-    /** 是否启用多从站模式 */
+    /**
+     * 是否启用多从站模式
+     */
     private boolean multiSlave = false;
 
-    /** 自定义 ServiceRequestHandler 全限定类名，默认根据 multiSlave 自动选择 */
+    /**
+     * 自定义 ServiceRequestHandler 全限定类名，默认根据 multiSlave 自动选择
+     */
     private String serviceRequestHandler;
 }

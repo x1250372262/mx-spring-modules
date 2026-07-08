@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.service;
 
 
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.vo.SecurityOperationLogListVO;

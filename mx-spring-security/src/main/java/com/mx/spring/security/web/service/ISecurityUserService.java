@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.service;
 
 
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.bean.SecurityUserBean;
@@ -35,6 +34,7 @@ public interface ISecurityUserService {
 
     /**
      * 下拉选
+     *
      * @param disableStatus
      * @return
      * @throws Exception

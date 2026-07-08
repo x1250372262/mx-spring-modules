@@ -82,8 +82,8 @@ public class SmsCaptchaService {
     /**
      * 指定缓存类型
      */
-    public SmsBean cacheCode(CacheType type,String mobile, String code, long minutes) {
-       return cacheCode(type, null, mobile, code, minutes);
+    public SmsBean cacheCode(CacheType type, String mobile, String code, long minutes) {
+        return cacheCode(type, null, mobile, code, minutes);
     }
 
     /**

@@ -2,7 +2,6 @@ package com.mx.spring.security.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.annotation.MxRestController;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.support.json.JSONObject;
 import com.mx.spring.dev.support.page.PageDTO;
@@ -58,7 +57,7 @@ public class SecurityRoleController {
     @PostMapping("/create")
     @SaCheckPermission(value = SECURITY_ROLE_CREATE)
     public void create(@Validated SecurityRoleDTO roleDTO) {
-         iRoleService.create(roleDTO.toBean());
+        iRoleService.create(roleDTO.toBean());
     }
 
     /**
@@ -72,11 +71,11 @@ public class SecurityRoleController {
     @PostMapping("/update/{id}")
     @SaCheckPermission(value = SECURITY_ROLE_UPDATE)
     public void update(@PathVariable String id,
-                           @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
-                           @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
-                           Long lastModifyTime,
-                           @Validated SecurityRoleDTO roleDTO) {
-         iRoleService.update(id, lastModifyTime, roleDTO.toBean());
+                       @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                       @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
+                       Long lastModifyTime,
+                       @Validated SecurityRoleDTO roleDTO) {
+        iRoleService.update(id, lastModifyTime, roleDTO.toBean());
     }
 
     /**
@@ -102,9 +101,9 @@ public class SecurityRoleController {
     @PostMapping("/delete")
     @SaCheckPermission(value = SECURITY_ROLE_DELETE)
     public void delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
-                           @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
-                           @RequestParam(value = "ids[]", required = false) String[] ids) {
-         iRoleService.delete(ids);
+                       @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
+                       @RequestParam(value = "ids[]", required = false) String[] ids) {
+        iRoleService.delete(ids);
     }
 
 
@@ -118,8 +117,8 @@ public class SecurityRoleController {
     @GetMapping("/permission/list")
     @SaCheckPermission(value = SECURITY_ROLE_PERMISSION_LIST)
     public JSONObject permissionList(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                                   @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                                   String id) {
+                                     @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                                     String id) {
         return iRoleService.permissionList(id);
     }
 
@@ -135,10 +134,10 @@ public class SecurityRoleController {
     @PostMapping("/permission/bind")
     @SaCheckPermission(value = SECURITY_ROLE_PERMISSION_BIND)
     public void permissionBind(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                                   @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                                   String id,
-                                   @RequestParam(value = "permissions[]", required = false) String[] permissions) {
-         iRoleService.permissionBind(id, permissions);
+                               @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                               String id,
+                               @RequestParam(value = "permissions[]", required = false) String[] permissions) {
+        iRoleService.permissionBind(id, permissions);
     }
 
 

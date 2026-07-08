@@ -2,7 +2,6 @@ package com.mx.spring.security.web.service.impl;
 
 
 import cn.hutool.core.collection.CollUtil;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.SaUtil;

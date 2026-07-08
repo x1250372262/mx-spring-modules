@@ -30,9 +30,9 @@ public class MqttContext {
     }
 
     public static class Builder {
+        private final Map<String, Object> extras = new LinkedHashMap<>();
         private String clientId;
         private String clientName;
-        private final Map<String, Object> extras = new LinkedHashMap<>();
 
         public Builder clientId(String clientId) {
             this.clientId = clientId;

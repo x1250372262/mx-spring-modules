@@ -1,7 +1,6 @@
 package com.mx.spring.mqtt.enums;
 
 import lombok.Getter;
-import lombok.Setter;
 
 /**
  * @Author: mengxiang.
@@ -13,7 +12,7 @@ import lombok.Setter;
 @Getter
 public enum QosEnum {
 
-   /**
+    /**
      * 最多一次
      */
     QOS_AT_MOST_ONCE(0),

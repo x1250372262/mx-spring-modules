@@ -1,7 +1,13 @@
 package com.mx.spring.security.base.model;
 
-import com.baomidou.mybatisplus.annotation.*;
-import lombok.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -19,40 +25,54 @@ import java.io.Serializable;
 @TableName(value = SecurityUserRole.TABLE_NAME, keepGlobalPrefix = true)
 public class SecurityUserRole implements Serializable {
 
+    public static final String TABLE_NAME = "security_user_role";
     @Serial
     private static final long serialVersionUID = 1L;
-
-    public static final String TABLE_NAME = "security_user_role";
-
-    /** id */
+    /**
+     * id
+     */
     @TableId(value = Fields.ID, type = IdType.INPUT)
     private java.lang.String id;
 
-    /** 客户端 */
+    /**
+     * 客户端
+     */
     @TableField(value = Fields.CLIENT)
     private java.lang.String client;
 
-    /** 管理员id */
+    /**
+     * 管理员id
+     */
     @TableField(value = Fields.USER_ID)
     private java.lang.String userId;
 
-    /** 角色id */
+    /**
+     * 角色id
+     */
     @TableField(value = Fields.ROLE_ID)
     private java.lang.String roleId;
 
-    /** 创建人 */
+    /**
+     * 创建人
+     */
     @TableField(value = Fields.CREATE_USER)
     private java.lang.String createUser;
 
-    /** 创建时间 */
+    /**
+     * 创建时间
+     */
     @TableField(value = Fields.CREATE_TIME)
     private java.lang.Long createTime;
 
-    /** 最后更新人 */
+    /**
+     * 最后更新人
+     */
     @TableField(value = Fields.LAST_MODIFY_USER)
     private java.lang.String lastModifyUser;
 
-    /** 最后更新时间 */
+    /**
+     * 最后更新时间
+     */
     @TableField(value = Fields.LAST_MODIFY_TIME)
     private java.lang.Long lastModifyTime;
 

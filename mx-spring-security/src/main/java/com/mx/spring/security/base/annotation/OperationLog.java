@@ -22,6 +22,7 @@ public @interface OperationLog {
 
     /**
      * i18nKey
+     *
      * @return
      */
     String i18nKey() default StringUtils.EMPTY;

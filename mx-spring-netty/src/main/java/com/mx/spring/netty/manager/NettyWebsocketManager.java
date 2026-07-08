@@ -17,9 +17,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Component
 public class NettyWebsocketManager {
 
-    private NettyWebsocket nettyWebsocket;
     private final AtomicBoolean initialized = new AtomicBoolean(false);
-
+    private NettyWebsocket nettyWebsocket;
 
     public void initialize(RuntimeWebsocketConfig runtimeWebsocketConfig) {
         if (initialized.compareAndSet(false, true)) {

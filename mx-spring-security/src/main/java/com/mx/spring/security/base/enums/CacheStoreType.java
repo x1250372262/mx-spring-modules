@@ -5,9 +5,13 @@ package com.mx.spring.security.base.enums;
  */
 public enum CacheStoreType {
 
-    /** 默认本地缓存 */
+    /**
+     * 默认本地缓存
+     */
     DEFAULT,
 
-    /** Redis 缓存 */
+    /**
+     * Redis 缓存
+     */
     REDIS
 }

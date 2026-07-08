@@ -12,8 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.eclipse.paho.client.mqttv3.persist.MqttDefaultFilePersistence;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Map;
@@ -36,15 +36,15 @@ public class MqttClientWrapper {
     private final MqttConfig.ClientConfig config;
     private final ApplicationEventPublisher publisher;
     private final ApplicationContext applicationContext;
+    private final List<String> topicList = new CopyOnWriteArrayList<>();
     private MqttConnectOptions options;
     private volatile boolean connected;
     @Getter
     private MqttAsyncClient client;
     private MqttContext context;
-    private final List<String> topicList = new CopyOnWriteArrayList<>();
 
     public MqttClientWrapper(String name, MqttConfig.ClientConfig config, ApplicationEventPublisher publisher,
-                              ApplicationContext applicationContext) {
+                             ApplicationContext applicationContext) {
         this.name = name;
         this.config = config;
         this.publisher = publisher;

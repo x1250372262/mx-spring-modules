@@ -1,6 +1,5 @@
 package com.mx.spring.security.web.mapper;
 
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import com.mx.spring.security.base.model.SecurityUser;
@@ -36,8 +35,8 @@ public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
         return selectOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId));
     }
 
-    default List<SecurityUser> findByDisableStatusAndClientAndResourceId(Integer disabledStatus,String client, String resourceId) {
-        return selectList(lambdaQuery().eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId).eq(disabledStatus != null , SecurityUser::getDisableStatus, disabledStatus));
+    default List<SecurityUser> findByDisableStatusAndClientAndResourceId(Integer disabledStatus, String client, String resourceId) {
+        return selectList(lambdaQuery().eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId).eq(disabledStatus != null, SecurityUser::getDisableStatus, disabledStatus));
     }
 
     //正常方法区

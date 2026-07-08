@@ -53,9 +53,9 @@ public class JxlsExportHelper {
     private static final String FUNCS_NAMESPACE = "funcs";
 
     private final String templatePath;
-    private Class<?> funcsClass;
     private final Map<String, Object> data;
     private final List<Map<String, Object>> batchData;
+    private Class<?> funcsClass;
 
     private JxlsExportHelper(String templatePath) {
         this.templatePath = templatePath;
@@ -72,6 +72,16 @@ public class JxlsExportHelper {
 
     // ==================== 配置 ====================
 
+    private static void mkdirs(File dir) {
+        if (dir != null && !dir.exists()) {
+            FileUtil.mkdir(dir);
+        }
+    }
+
+    private static String timeSuffix() {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+    }
+
     /**
      * 注册自定义工具类，模板中通过 {@code funcs:methodName(...)} 调用
      */
@@ -87,6 +97,8 @@ public class JxlsExportHelper {
         this.data.put(key, value);
         return this;
     }
+
+    // ==================== 导出 ====================
 
     /**
      * 批量添加所有数据项
@@ -108,8 +120,6 @@ public class JxlsExportHelper {
         return this;
     }
 
-    // ==================== 导出 ====================
-
     /**
      * 导出到输出流
      */
@@ -127,6 +137,8 @@ public class JxlsExportHelper {
         }
     }
 
+    // ==================== 批量导出 ====================
+
     /**
      * 导出到文件路径
      */
@@ -143,7 +155,7 @@ public class JxlsExportHelper {
         exportTo(response.getOutputStream());
     }
 
-    // ==================== 批量导出 ====================
+    // ==================== 核心逻辑 ====================
 
     /**
      * 批量导出为 zip 文件
@@ -177,7 +189,7 @@ public class JxlsExportHelper {
         return files;
     }
 
-    // ==================== 核心逻辑 ====================
+    // ==================== 工具方法 ====================
 
     private void doExport(InputStream templateStream, OutputStream os, Map<String, Object> contextData) throws Exception {
         Context context = PoiTransformer.createInitialContext();
@@ -208,17 +220,5 @@ public class JxlsExportHelper {
             return Files.newInputStream(file.toPath());
         }
         throw new FileNotFoundException("Jxls 模板未找到: " + templatePath + "（已检查 classpath 和文件系统）");
-    }
-
-    // ==================== 工具方法 ====================
-
-    private static void mkdirs(File dir) {
-        if (dir != null && !dir.exists()) {
-            FileUtil.mkdir(dir);
-        }
-    }
-
-    private static String timeSuffix() {
-        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
     }
 }

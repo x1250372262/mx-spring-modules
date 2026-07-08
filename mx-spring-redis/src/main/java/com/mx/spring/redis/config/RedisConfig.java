@@ -1,10 +1,7 @@
 package com.mx.spring.redis.config;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.Module;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -41,7 +38,8 @@ public class RedisConfig {
         }
 
         // 核心修改：使用 JavaType 构造序列化器
-        JavaType javaType = mapper.getTypeFactory().constructType(new TypeReference<Object>() {});
+        JavaType javaType = mapper.getTypeFactory().constructType(new TypeReference<Object>() {
+        });
         Jackson2JsonRedisSerializer<Object> serializer = new Jackson2JsonRedisSerializer<>(mapper, javaType);
 
         template.setValueSerializer(serializer);

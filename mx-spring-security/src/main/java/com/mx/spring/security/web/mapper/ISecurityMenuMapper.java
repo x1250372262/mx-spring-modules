@@ -36,7 +36,7 @@ public interface ISecurityMenuMapper extends MxBaseMapper<SecurityMenu> {
      * @return
      * @throws Exception
      */
-    default SecurityMenu findByParentId(String parentId,List<SFunction<SecurityMenu,?>> fields) {
+    default SecurityMenu findByParentId(String parentId, List<SFunction<SecurityMenu, ?>> fields) {
         return selectOne(lambdaQuery().eq(SecurityMenu::getParentId, parentId).select(fields));
     }
 }

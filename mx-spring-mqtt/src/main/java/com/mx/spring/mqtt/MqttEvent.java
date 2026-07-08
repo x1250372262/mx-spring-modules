@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationEvent;
  * @Author: mengxiang.
  * @Date 2026/06/26.
  * @Time: 12:00.
- * @Description:  MQTT 事件，通过 Spring {@link org.springframework.context.event.EventListener} 监听。
+ * @Description: MQTT 事件，通过 Spring {@link org.springframework.context.event.EventListener} 监听。
  * <pre>{@code
  * @EventListener
  * public void onMqttEvent(MqttEvent event) {
@@ -20,6 +20,14 @@ import org.springframework.context.ApplicationEvent;
  */
 @Getter
 public class MqttEvent extends ApplicationEvent {
+
+    private final Type type;
+    private final MqttContext mqttContext;
+    public MqttEvent(Object source, Type type, MqttContext mqttContext) {
+        super(source);
+        this.type = type;
+        this.mqttContext = mqttContext;
+    }
 
     public enum Type {
 
@@ -77,14 +85,5 @@ public class MqttEvent extends ApplicationEvent {
          * MQTT 发布失败
          */
         MQTT_PUBLISH_FAIL,
-    }
-
-    private final Type type;
-    private final MqttContext mqttContext;
-
-    public MqttEvent(Object source, Type type, MqttContext mqttContext) {
-        super(source);
-        this.type = type;
-        this.mqttContext = mqttContext;
     }
 }

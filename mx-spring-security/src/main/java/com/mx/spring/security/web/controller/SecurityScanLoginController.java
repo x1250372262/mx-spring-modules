@@ -1,7 +1,6 @@
 package com.mx.spring.security.web.controller;
 
 import com.mx.spring.dev.annotation.MxRestController;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.security.base.annotation.NoLogin;
 import com.mx.spring.security.base.bean.ScanQrcode;
@@ -48,8 +47,8 @@ public class SecurityScanLoginController {
      */
     @PostMapping("/check/qrcode")
     public ScanQrcode checkQrcode(@NotBlank(message = "二维码标志不能为空")
-                                @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
-                                String loginKey) {
+                                  @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
+                                  String loginKey) {
         return iSecurityScanLoginService.checkQrcode(loginKey);
     }
 
@@ -61,12 +60,12 @@ public class SecurityScanLoginController {
      */
     @PostMapping("/")
     public void login(@NotBlank(message = SCAN_LOGIN_ID_NOT_EMPTY_MSG)
-                          @I18nKey(SCAN_LOGIN_ID_NOT_EMPTY_I18N_KEY)
-                          String loginId,
-                          @NotBlank(message = SCAN_QR_CODE_FLAG_NOT_EMPTY_MSG)
-                          @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
-                          String loginKey) {
-         iSecurityScanLoginService.login(loginId, loginKey);
+                      @I18nKey(SCAN_LOGIN_ID_NOT_EMPTY_I18N_KEY)
+                      String loginId,
+                      @NotBlank(message = SCAN_QR_CODE_FLAG_NOT_EMPTY_MSG)
+                      @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
+                      String loginKey) {
+        iSecurityScanLoginService.login(loginId, loginKey);
     }
 
 
@@ -79,9 +78,9 @@ public class SecurityScanLoginController {
      */
     @PostMapping("/scan")
     public void scan(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
-                         @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
-                         String loginKey) {
-         iSecurityScanLoginService.scan(loginKey);
+                     @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
+                     String loginKey) {
+        iSecurityScanLoginService.scan(loginKey);
     }
 
 
@@ -94,8 +93,8 @@ public class SecurityScanLoginController {
      */
     @PostMapping("/cancel/login")
     public void cancelLogin(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
-                                @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
-                                String loginKey) {
-         iSecurityScanLoginService.cancelLogin(loginKey);
+                            @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
+                            String loginKey) {
+        iSecurityScanLoginService.cancelLogin(loginKey);
     }
 }

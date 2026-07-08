@@ -8,16 +8,24 @@ package com.mx.spring.redis.enums;
  */
 public enum LockType {
 
-    /** 分布式锁 */
+    /**
+     * 分布式锁
+     */
     DISTRIBUTED("分布式锁"),
 
-    /** 公平锁 */
+    /**
+     * 公平锁
+     */
     FAIR("公平锁"),
 
-    /** 读锁 */
+    /**
+     * 读锁
+     */
     READ("读锁"),
 
-    /** 写锁 */
+    /**
+     * 写锁
+     */
     WRITE("写锁");
 
     private final String description;

@@ -12,6 +12,7 @@ public interface ICacheStorageAdapter {
 
     /**
      * 缓存验证码
+     *
      * @param key
      * @param smsBean
      */
@@ -19,6 +20,7 @@ public interface ICacheStorageAdapter {
 
     /**
      * 获取验证码
+     *
      * @param key
      * @return
      */
@@ -26,6 +28,7 @@ public interface ICacheStorageAdapter {
 
     /**
      * 删除验证码
+     *
      * @param key
      */
     void delete(String key);

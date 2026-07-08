@@ -32,6 +32,7 @@ public interface IHandlerConfig {
 
     /**
      * 配置ws option
+     *
      * @param name
      * @return
      */

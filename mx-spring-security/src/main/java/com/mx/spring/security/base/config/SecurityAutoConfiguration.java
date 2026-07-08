@@ -9,12 +9,12 @@ import com.mx.spring.security.adapter.impl.DefaultCacheStorageAdapter;
 import com.mx.spring.security.adapter.impl.DefaultScanLoginCacheStoreAdapter;
 import com.mx.spring.security.adapter.impl.RedisCacheStorageAdapter;
 import com.mx.spring.security.adapter.impl.RedisScanLoginCacheStoreAdapter;
-import com.mx.spring.security.handler.impl.DefaultLoginHandler;
-import com.mx.spring.security.handler.impl.DefaultResourceHandler;
-import com.mx.spring.security.handler.impl.DefaultUserHandler;
 import com.mx.spring.security.handler.ILoginHandler;
 import com.mx.spring.security.handler.IResourceHandler;
 import com.mx.spring.security.handler.IUserHandler;
+import com.mx.spring.security.handler.impl.DefaultLoginHandler;
+import com.mx.spring.security.handler.impl.DefaultResourceHandler;
+import com.mx.spring.security.handler.impl.DefaultUserHandler;
 import com.mx.spring.security.satoken.cache.DefaultDao;
 import com.mx.spring.security.satoken.cache.DefaultStp;
 import com.mx.spring.security.satoken.cache.RedisDao;
@@ -26,6 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+
 @AutoConfiguration
 public class SecurityAutoConfiguration {
 
@@ -66,8 +67,39 @@ public class SecurityAutoConfiguration {
     // Redis 相关 Bean（仅在 spring-data-redis 存在时加载）
     // =========================
 
+    @Bean
+    @ConditionalOnMissingBean(IResourceHandler.class)
+    public IResourceHandler defaultResourceHandler() {
+        return new DefaultResourceHandler();
+    }
+
+    // =========================
+    // Handler 默认实现
+    // =========================
+
+    @Bean
+    @ConditionalOnMissingBean(ILoginHandler.class)
+    public ILoginHandler defaultLoginHandler() {
+        return new DefaultLoginHandler();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(IUserHandler.class)
+    public IUserHandler defaultUserHandler() {
+        return new DefaultUserHandler();
+    }
+
+    @Bean
+    public StpInterface defaultStp(SaUtil saUtil) {
+        return new DefaultStp(saUtil);
+    }
+
+    // =========================
+    // StpInterface
+    // =========================
+
     @Configuration(proxyBeanMethods = false)
-    @ConditionalOnClass(value = {RedisTemplate.class,StringRedisTemplate.class})
+    @ConditionalOnClass(value = {RedisTemplate.class, StringRedisTemplate.class})
     static class RedisConfiguration {
 
         @Bean
@@ -98,36 +130,5 @@ public class SecurityAutoConfiguration {
         public SaTokenDao redisDao(StringRedisTemplate stringRedisTemplate) {
             return new RedisDao(stringRedisTemplate);
         }
-    }
-
-    // =========================
-    // Handler 默认实现
-    // =========================
-
-    @Bean
-    @ConditionalOnMissingBean(IResourceHandler.class)
-    public IResourceHandler defaultResourceHandler() {
-        return new DefaultResourceHandler();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(ILoginHandler.class)
-    public ILoginHandler defaultLoginHandler() {
-        return new DefaultLoginHandler();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(IUserHandler.class)
-    public IUserHandler defaultUserHandler() {
-        return new DefaultUserHandler();
-    }
-
-    // =========================
-    // StpInterface
-    // =========================
-
-    @Bean
-    public StpInterface defaultStp(SaUtil saUtil) {
-        return new DefaultStp(saUtil);
     }
 }

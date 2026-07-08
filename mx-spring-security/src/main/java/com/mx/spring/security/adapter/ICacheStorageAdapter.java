@@ -84,6 +84,7 @@ public interface ICacheStorageAdapter {
 
     /**
      * 检查是否修改默认登录秒没
+     *
      * @param defaultPasswordKey
      * @return
      * @throws Exception

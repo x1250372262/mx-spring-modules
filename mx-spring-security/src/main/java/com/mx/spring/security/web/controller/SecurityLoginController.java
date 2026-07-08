@@ -48,11 +48,11 @@ public class SecurityLoginController {
     @NoLogin
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGIN_TITLE_MSG, i18nKey = LOG_LOGIN_TITLE_I18N_KEY)
     public LoginResult login(@NotBlank(message = USER_NAME_NOT_EMPTY_MSG)
-                          @I18nKey(USER_NAME_NOT_EMPTY_I18N_KEY)
-                          String userName,
+                             @I18nKey(USER_NAME_NOT_EMPTY_I18N_KEY)
+                             String userName,
                              @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
-                          @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
-                          String password) {
+                             @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
+                             String password) {
         return iSecurityLoginService.login(userName, password);
     }
 
@@ -69,7 +69,7 @@ public class SecurityLoginController {
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGOUT_TITLE_MSG, i18nKey = LOG_LOGOUT_TITLE_I18N_KEY)
     public void logout() {
         iSecurityLoginService.logout();
-         MxResult.ok();
+        MxResult.ok();
     }
 
     /**
@@ -108,17 +108,17 @@ public class SecurityLoginController {
      */
     @PostMapping("/password")
     public void password(@NotBlank(message = OLD_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(OLD_PASSWORD_NOT_EMPTY_I18N_KEY)
-                             String oldPassword,
-                             @NotBlank(message = NEW_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(NEW_PASSWORD_NOT_EMPTY_I18N_KEY)
-                             String newPassword,
-                             @NotBlank(message = RE_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(RE_PASSWORD_NOT_EMPTY_I18N_KEY)
-                             String rePassword,
-                             @NotBlank(message = PASSWORD_MODEL_NOT_EMPTY_MSG)
-                             @I18nKey(PASSWORD_MODEL_NOT_EMPTY_I18N_KEY)
-                             @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) {
+                         @I18nKey(OLD_PASSWORD_NOT_EMPTY_I18N_KEY)
+                         String oldPassword,
+                         @NotBlank(message = NEW_PASSWORD_NOT_EMPTY_MSG)
+                         @I18nKey(NEW_PASSWORD_NOT_EMPTY_I18N_KEY)
+                         String newPassword,
+                         @NotBlank(message = RE_PASSWORD_NOT_EMPTY_MSG)
+                         @I18nKey(RE_PASSWORD_NOT_EMPTY_I18N_KEY)
+                         String rePassword,
+                         @NotBlank(message = PASSWORD_MODEL_NOT_EMPTY_MSG)
+                         @I18nKey(PASSWORD_MODEL_NOT_EMPTY_I18N_KEY)
+                         @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) {
         iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
     }
 
@@ -133,11 +133,11 @@ public class SecurityLoginController {
     @PostMapping("/unlock")
     @NoLogin
     public void unlock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           String id,
-                           @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
-                           @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
-                           String password) {
+                       @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                       String id,
+                       @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
+                       @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
+                       String password) {
         iSecurityLoginService.unlock(id, password);
     }
 
@@ -150,8 +150,8 @@ public class SecurityLoginController {
      */
     @PostMapping("/lock")
     public void lock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                         @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                         String id) {
+                     @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                     String id) {
         iSecurityLoginService.lock(id);
     }
 
@@ -164,8 +164,8 @@ public class SecurityLoginController {
      */
     @PostMapping("/check/lock")
     public void checkLock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                              @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                              String id) {
+                          @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                          String id) {
         iSecurityLoginService.checkLock(id);
     }
 

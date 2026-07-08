@@ -32,6 +32,10 @@ public class DefaultDao implements SaTokenDaoByStringFollowObject {
 
 
     // ------------------------ Object 读写操作
+    /**
+     * 是否继续执行数据清理的线程标记
+     */
+    public volatile boolean refreshFlag;
 
     @Override
     public Object getObject(String key) {
@@ -73,11 +77,6 @@ public class DefaultDao implements SaTokenDaoByStringFollowObject {
         return getKeyTimeout(key);
     }
 
-    @Override
-    public void updateObjectTimeout(String key, long timeout) {
-        expireMap.put(key, (timeout == SaTokenDao.NEVER_EXPIRE) ? (SaTokenDao.NEVER_EXPIRE) : (System.currentTimeMillis() + timeout * 1000));
-    }
-
 
     // ------------------------ Session 读写操作
     // 使用接口默认实现
@@ -86,14 +85,19 @@ public class DefaultDao implements SaTokenDaoByStringFollowObject {
     // --------- 会话管理
 
     @Override
-    public List<String> searchData(String prefix, String keyword, int start, int size, boolean sortType) {
-        return SaFoxUtil.searchList(expireMap.asMap().keySet(), prefix, keyword, start, size, sortType);
+    public void updateObjectTimeout(String key, long timeout) {
+        expireMap.put(key, (timeout == SaTokenDao.NEVER_EXPIRE) ? (SaTokenDao.NEVER_EXPIRE) : (System.currentTimeMillis() + timeout * 1000));
     }
 
 
     // ------------------------ 以下是一个定时缓存的简单实现，采用：惰性检查 + 异步循环扫描
 
     // --------- 过期时间相关操作
+
+    @Override
+    public List<String> searchData(String prefix, String keyword, int start, int size, boolean sortType) {
+        return SaFoxUtil.searchList(expireMap.asMap().keySet(), prefix, keyword, start, size, sortType);
+    }
 
     /**
      * 如果指定的 key 已经过期，则立即清除它
@@ -111,6 +115,8 @@ public class DefaultDao implements SaTokenDaoByStringFollowObject {
             expireMap.invalidate(key);
         }
     }
+
+    // --------- 定时清理过期数据
 
     /**
      * 获取指定 key 的剩余存活时间 （单位：秒）
@@ -148,13 +154,6 @@ public class DefaultDao implements SaTokenDaoByStringFollowObject {
         }
         return timeout;
     }
-
-    // --------- 定时清理过期数据
-
-    /**
-     * 是否继续执行数据清理的线程标记
-     */
-    public volatile boolean refreshFlag;
 
     /**
      * 清理所有已经过期的 key

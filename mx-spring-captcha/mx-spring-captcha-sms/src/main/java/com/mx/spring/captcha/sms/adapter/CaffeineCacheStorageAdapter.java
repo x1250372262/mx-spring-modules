@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
  * @Date 2026/06/26.
  * @Time: 12:00.
  * @Description: 基于 Caffeine 的本地缓存适配器
- *
+ * <p>
  * expireAfterWrite(1, HOURS) 用于内存清理，防止过期条目堆积。
  * 业务层过期判断由 SmsCaptchaService.checkCode() 基于 SmsBean.expire 完成。
  */

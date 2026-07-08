@@ -30,10 +30,10 @@
         FROM ${tablePrefix}security_menu
         WHERE client = #{client}
         <if test="type!=null">
-        AND type = #{type}
+            AND type = #{type}
         </if>
         <if test="hideStatus!=null">
-        AND hide_status = #{hideStatus}
+            AND hide_status = #{hideStatus}
         </if>
         ORDER BY sort
     </select>
