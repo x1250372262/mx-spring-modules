@@ -2,14 +2,10 @@ package com.mx.spring.security.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.annotation.MxRestController;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.support.page.PageDTO;
-import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.dto.SecurityUserDTO;
-import com.mx.spring.security.base.model.SecurityUser;
-import com.mx.spring.security.base.vo.SecurityUserListVO;
-import com.mx.spring.security.base.vo.SecurityUserRoleVO;
-import com.mx.spring.security.base.vo.SecurityUserVO;
 import com.mx.spring.security.web.service.ISecurityUserService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -17,8 +13,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 import static com.mx.spring.security.base.constant.PermissionConstant.*;
 
@@ -49,8 +43,8 @@ public class SecurityUserController {
      */
     @GetMapping("/list")
     @SaCheckPermission(SECURITY_USER_LIST)
-    public Pages<SecurityUserListVO> list(String userName, String realName, Integer disableStatus, PageDTO pageDTO) {
-        return iUserService.list(userName, realName, disableStatus, pageDTO.toBean());
+    public MxResult list(String userName, String realName, Integer disableStatus, PageDTO pageDTO) {
+        return MxResult.okData(iUserService.list(userName, realName, disableStatus, pageDTO.toBean()));
     }
 
 
@@ -62,8 +56,8 @@ public class SecurityUserController {
      * @throws Exception
      */
     @GetMapping("/select")
-    public List<SecurityUser> select(Integer disableStatus) {
-        return iUserService.select(disableStatus);
+    public MxResult select(Integer disableStatus) {
+        return MxResult.okData(iUserService.select(disableStatus));
     }
 
     /**
@@ -76,11 +70,12 @@ public class SecurityUserController {
      */
     @PostMapping("/create")
     @SaCheckPermission(SECURITY_USER_CREATE)
-    public void create(@NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
-                       @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
-                       String password,
-                       @Validated SecurityUserDTO securityUserDTO) {
+    public MxResult create(@NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
+                           @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
+                           String password,
+                           @Validated SecurityUserDTO securityUserDTO) {
         iUserService.create(password, securityUserDTO.toBean());
+        return MxResult.ok();
     }
 
     /**
@@ -94,14 +89,15 @@ public class SecurityUserController {
      */
     @PostMapping("/status/{id}")
     @SaCheckPermission(SECURITY_USER_UPDATE_STATUS)
-    public void status(@PathVariable String id,
-                       @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
-                       @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
-                       Long lastModifyTime,
-                       @NotNull(message = STATUS_NOT_EMPTY_MSG)
-                       @I18nKey(STATUS_NOT_EMPTY_I18N_KEY)
-                       Integer status) {
+    public MxResult status(@PathVariable String id,
+                           @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                           @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
+                           Long lastModifyTime,
+                           @NotNull(message = STATUS_NOT_EMPTY_MSG)
+                           @I18nKey(STATUS_NOT_EMPTY_I18N_KEY)
+                           Integer status) {
         iUserService.status(id, lastModifyTime, status);
+        return MxResult.ok();
     }
 
     /**
@@ -114,11 +110,12 @@ public class SecurityUserController {
      */
     @PostMapping("/unlock/{id}")
     @SaCheckPermission(SECURITY_USER_UNLOCK)
-    public void unlock(@PathVariable String id,
-                       @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
-                       @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
-                       Long lastModifyTime) {
+    public MxResult unlock(@PathVariable String id,
+                           @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                           @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
+                           Long lastModifyTime) {
         iUserService.unlock(id, lastModifyTime);
+        return MxResult.ok();
     }
 
     /**
@@ -131,11 +128,12 @@ public class SecurityUserController {
      */
     @PostMapping("/resetPassword/{id}")
     @SaCheckPermission(SECURITY_USER_RESET_PASSWORD)
-    public void resetPassword(@PathVariable String id,
-                              @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
-                              @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
-                              Long lastModifyTime) {
+    public MxResult resetPassword(@PathVariable String id,
+                                  @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
+                                  @I18nKey(LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY)
+                                  Long lastModifyTime) {
         iUserService.resetPassword(id, lastModifyTime);
+        return MxResult.ok();
     }
 
     /**
@@ -147,8 +145,8 @@ public class SecurityUserController {
      */
     @GetMapping("/detail/{id}")
     @SaCheckPermission(SECURITY_USER_DETAIL)
-    public SecurityUserVO detail(@PathVariable String id) {
-        return iUserService.detail(id);
+    public MxResult detail(@PathVariable String id) {
+        return MxResult.okData(iUserService.detail(id));
     }
 
 
@@ -162,11 +160,11 @@ public class SecurityUserController {
      */
     @GetMapping("/role/list")
     @SaCheckPermission(SECURITY_USER_ROLE_LIST)
-    public Pages<SecurityUserRoleVO> roleList(@NotBlank(message = USER_ID_NOT_EMPTY_MSG)
-                                              @I18nKey(USER_ID_NOT_EMPTY_I18N_KEY)
-                                              String userId,
-                                              PageDTO pageDTO) {
-        return iUserService.roleList(userId, pageDTO.toBean());
+    public MxResult roleList(@NotBlank(message = USER_ID_NOT_EMPTY_MSG)
+                             @I18nKey(USER_ID_NOT_EMPTY_I18N_KEY)
+                             String userId,
+                             PageDTO pageDTO) {
+        return MxResult.okData(iUserService.roleList(userId, pageDTO.toBean()));
     }
 
     /**
@@ -179,13 +177,14 @@ public class SecurityUserController {
      */
     @PostMapping("/role/create")
     @SaCheckPermission(SECURITY_USER_ROLE_CREATE)
-    public void roleCreate(@NotBlank(message = USER_ID_NOT_EMPTY_MSG)
-                           @I18nKey(USER_ID_NOT_EMPTY_I18N_KEY)
-                           String userId,
-                           @NotBlank(message = ROLE_ID_NOT_EMPTY_MSG)
-                           @I18nKey(ROLE_ID_NOT_EMPTY_I18N_KEY)
-                           String roleId) {
+    public MxResult roleCreate(@NotBlank(message = USER_ID_NOT_EMPTY_MSG)
+                               @I18nKey(USER_ID_NOT_EMPTY_I18N_KEY)
+                               String userId,
+                               @NotBlank(message = ROLE_ID_NOT_EMPTY_MSG)
+                               @I18nKey(ROLE_ID_NOT_EMPTY_I18N_KEY)
+                               String roleId) {
         iUserService.roleCreate(userId, roleId);
+        return MxResult.ok();
     }
 
     /**
@@ -197,9 +196,10 @@ public class SecurityUserController {
      */
     @PostMapping("/role/delete")
     @SaCheckPermission(SECURITY_USER_ROLE_DELETE)
-    public void roleDelete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
-                           @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
-                           @RequestParam(value = "ids[]", required = false) String[] ids) {
+    public MxResult roleDelete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
+                               @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
+                               @RequestParam(value = "ids[]", required = false) String[] ids) {
         iUserService.roleDelete(ids);
+        return MxResult.ok();
     }
 }

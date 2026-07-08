@@ -1,12 +1,10 @@
 package com.mx.spring.security.web.controller;
 
 import com.mx.spring.dev.annotation.MxRestController;
-import com.mx.spring.security.base.vo.SecurityPermissionSelectVO;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.web.service.ISecurityPermissionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
-
-import java.util.List;
 
 
 /**
@@ -30,8 +28,8 @@ public class SecurityPermissionController {
      * @throws Exception
      */
     @RequestMapping("/select")
-    public List<SecurityPermissionSelectVO> select() {
-        return iPermissionService.select();
+    public MxResult select() {
+        return MxResult.okData(iPermissionService.select());
     }
 
 }

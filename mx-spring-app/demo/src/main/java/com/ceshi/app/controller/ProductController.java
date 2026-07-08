@@ -27,14 +27,15 @@ public class ProductController {
     private final IProductService iProductService;
 
     @GetMapping("/list")
-    public Pages<Product> list(String productName, PageDTO pageDTO) {
-        return iProductService.list(productName, pageDTO.toBean());
+    public MxResult list(String productName, PageDTO pageDTO) {
+        return MxResult.okData(iProductService.list(productName, pageDTO.toBean()));
     }
 
     @PostMapping("/create")
-    public void create(@NotBlank(message = "名称不能为空")
+    public MxResult create(@NotBlank(message = "名称不能为空")
                        String name) {
         iProductService.create(name);
+        return MxResult.ok();
     }
 
     @PostMapping("/update/{id}")
