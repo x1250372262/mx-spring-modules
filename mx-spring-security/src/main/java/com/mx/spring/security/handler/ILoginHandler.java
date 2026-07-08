@@ -21,7 +21,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginBefore(Map<String, String> params) throws MxException;
+    SecurityUser loginBefore(Map<String, String> params) throws MxException;
 
     /**
      * 登录成功
@@ -31,7 +31,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    Map<String,Object> loginSuccess(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录失败
@@ -41,7 +41,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    void loginFail(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
     /**
      * 登录完成事件
@@ -62,7 +62,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult logoutBefore(Map<String, String> params, String loginId) throws MxException;
+    void logoutBefore(Map<String, String> params, String loginId) throws MxException;
 
     /**
      * 退出之后
@@ -72,7 +72,7 @@ public interface ILoginHandler {
      * @return
      * @throws MxException
      */
-    MxResult logoutAfter(Map<String, String> params, String loginId) throws MxException;
+    void logoutAfter(Map<String, String> params, String loginId) throws MxException;
 
     /**
      * 自定义检查登录逻辑 默认不处理 验证失败抛出notLogin异常

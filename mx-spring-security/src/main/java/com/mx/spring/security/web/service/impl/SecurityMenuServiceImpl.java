@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import com.mx.spring.dev.constants.Constants;
-import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.SaUtil;
@@ -51,14 +51,13 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
 
     @Override
-    public MxResult nav() throws Exception {
+    public List<SecurityMenuNavVO> nav() {
         List<String> permissionList = iSecurityUserRoleService.securityUserPermissionList(saUtil.loginId());
-        List<SecurityMenuNavVO> navList = navList(saUtil.loginId(), permissionList, saUtil.isFounder());
-        return MxResult.ok().data(navList);
+        return navList(saUtil.loginId(), permissionList, saUtil.isFounder());
     }
 
     @Override
-    public List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder) throws Exception {
+    public List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder) {
         //取出来这个人所有的菜单
         List<SecurityMenuNavVO> menuAllList = iSecurityMenuMapper.findAll(null, Constants.BOOL_FALSE, config.getClient());
         List<SecurityMenuNavVO> resultList = BeanUtil.copyList(menuAllList, SecurityMenuNavVO::new, (s, t) -> t.setName(I18nHelper.getMsg(s.getI18nKey(), s.getName())));
@@ -111,23 +110,23 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
 
 
     @Override
-    public MxResult list() throws Exception {
+    public List<SecurityMenuListVO> list() {
         List<SecurityMenuNavVO> menuNavVOList = iSecurityMenuMapper.findAll(null, null, config.getClient());
         List<SecurityMenuListVO> menuListVOList = new ArrayList<>();
         if (CollUtil.isEmpty(menuNavVOList)) {
-            return MxResult.ok().data(menuListVOList);
+            return menuListVOList;
         }
         List<SecurityMenuNavVO> topMenuList = menuNavVOList.stream().filter(menuNavVO -> "0".equals(menuNavVO.getPid())).collect(Collectors.toList());
         menuListVOList = createTree(topMenuList, menuNavVOList);
         if (CollUtil.isNotEmpty(menuListVOList)) {
             menuListVOList = menuListVOList.stream().sorted(Comparator.comparing(SecurityMenuListVO::getSort)).collect(Collectors.toList());
         }
-        return MxResult.ok().data(menuListVOList);
+        return menuListVOList;
     }
 
     @Override
     @OperationLog(operationType = OperationType.CREATE, title = LOG_MENU_CREATE_TITLE_MSG, i18nKey = LOG_MENU_CREATE_TITLE_I18N_KEY)
-    public MxResult create(SecurityMenuBean menuBean) throws Exception {
+    public void create(SecurityMenuBean menuBean) {
         SecurityMenu menu = BeanUtil.copy(menuBean, SecurityMenu::new);
         long time = System.currentTimeMillis();
         String userId = saUtil.loginId();
@@ -137,38 +136,36 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
         menu.setCreateUser(userId);
         menu.setLastModifyTime(time);
         menu.setLastModifyUser(userId);
-        int result = iSecurityMenuMapper.insert(menu);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(iSecurityMenuMapper.insert(menu));
     }
 
     @Override
     @OperationLog(operationType = OperationType.UPDATE, title = LOG_MENU_UPDATE_TITLE_MSG, i18nKey = LOG_MENU_UPDATE_TITLE_I18N_KEY)
-    public MxResult update(String id, SecurityMenuBean menuBean) throws Exception {
+    public void update(String id, SecurityMenuBean menuBean) {
         SecurityMenu menu = iSecurityMenuMapper.selectById(id);
         if (menu == null) {
-            return MxResult.noData();
+            throw MxExceptionUtil.noData();
         }
         menu = BeanUtil.duplicate(menuBean, menu);
         menu.setLastModifyTime(System.currentTimeMillis());
         menu.setLastModifyUser(saUtil.loginId());
 
-        int result = iSecurityMenuMapper.updateById(menu);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(iSecurityMenuMapper.updateById(menu));
     }
 
     @Override
-    public MxResult detail(String id) throws Exception {
-        return MxResult.ok().data(iSecurityMenuMapper.selectVoById(id, SecurityMenuVO::new));
+    public SecurityMenuVO detail(String id) {
+        return iSecurityMenuMapper.selectVoById(id, SecurityMenuVO::new);
     }
 
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_MENU_DELETE_TITLE_MSG, i18nKey = LOG_MENU_DELETE_TITLE_I18N_KEY)
-    public MxResult delete(String id) throws Exception {
+    public void delete(String id) {
         SecurityMenu menu = iSecurityMenuMapper.findByParentId(id, List.of(SecurityMenu::getId));
         if (menu != null) {
-            return MxResult.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
+            throw MxExceptionUtil.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
         }
-        return MxResult.result(iSecurityMenuMapper.deleteById(id));
+        MxExceptionUtil.assertAffected(iSecurityMenuMapper.deleteById(id));
     }
 
 }

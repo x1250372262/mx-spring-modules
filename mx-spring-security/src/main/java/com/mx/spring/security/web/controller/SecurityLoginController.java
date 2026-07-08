@@ -5,7 +5,12 @@ import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.security.base.annotation.NoLogin;
+import com.mx.spring.security.base.annotation.OperationLog;
+import com.mx.spring.security.base.bean.LoginResult;
 import com.mx.spring.security.base.dto.SecurityLoginInfoDTO;
+import com.mx.spring.security.base.enums.OperationType;
+import com.mx.spring.security.base.vo.SecurityLoginVO;
+import com.mx.spring.security.base.vo.SecurityUserVO;
 import com.mx.spring.security.web.service.ISecurityLoginService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -41,12 +46,13 @@ public class SecurityLoginController {
      */
     @PostMapping("/login")
     @NoLogin
-    public MxResult login(@NotBlank(message = USER_NAME_NOT_EMPTY_MSG)
+    @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGIN_TITLE_MSG, i18nKey = LOG_LOGIN_TITLE_I18N_KEY)
+    public LoginResult login(@NotBlank(message = USER_NAME_NOT_EMPTY_MSG)
                           @I18nKey(USER_NAME_NOT_EMPTY_I18N_KEY)
                           String userName,
-                          @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
+                             @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
                           @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
-                          String password) throws Exception {
+                          String password) {
         return iSecurityLoginService.login(userName, password);
     }
 
@@ -60,8 +66,10 @@ public class SecurityLoginController {
      */
     @PostMapping("/logout")
     @NoLogin
-    public MxResult logout() throws Exception {
-        return iSecurityLoginService.logout();
+    @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGOUT_TITLE_MSG, i18nKey = LOG_LOGOUT_TITLE_I18N_KEY)
+    public void logout() {
+        iSecurityLoginService.logout();
+         MxResult.ok();
     }
 
     /**
@@ -71,8 +79,8 @@ public class SecurityLoginController {
      * @throws Exception
      */
     @GetMapping("/info")
-    public MxResult info() throws Exception {
-        return MxResult.ok().data(iSecurityLoginService.info());
+    public SecurityLoginVO info() {
+        return iSecurityLoginService.info();
     }
 
     /**
@@ -83,7 +91,7 @@ public class SecurityLoginController {
      * @throws Exception
      */
     @PostMapping("/update")
-    public MxResult update(@Validated SecurityLoginInfoDTO securityLoginInfoDTO) throws Exception {
+    public SecurityUserVO update(@Validated SecurityLoginInfoDTO securityLoginInfoDTO) {
         return iSecurityLoginService.update(securityLoginInfoDTO.toBean());
     }
 
@@ -99,7 +107,7 @@ public class SecurityLoginController {
      * @throws Exception
      */
     @PostMapping("/password")
-    public MxResult password(@NotBlank(message = OLD_PASSWORD_NOT_EMPTY_MSG)
+    public void password(@NotBlank(message = OLD_PASSWORD_NOT_EMPTY_MSG)
                              @I18nKey(OLD_PASSWORD_NOT_EMPTY_I18N_KEY)
                              String oldPassword,
                              @NotBlank(message = NEW_PASSWORD_NOT_EMPTY_MSG)
@@ -110,8 +118,8 @@ public class SecurityLoginController {
                              String rePassword,
                              @NotBlank(message = PASSWORD_MODEL_NOT_EMPTY_MSG)
                              @I18nKey(PASSWORD_MODEL_NOT_EMPTY_I18N_KEY)
-                             @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) throws Exception {
-        return iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
+                             @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) {
+        iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
     }
 
     /**
@@ -124,13 +132,13 @@ public class SecurityLoginController {
      */
     @PostMapping("/unlock")
     @NoLogin
-    public MxResult unlock(@NotBlank(message = ID_NOT_EMPTY_MSG)
+    public void unlock(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18nKey(ID_NOT_EMPTY_I18N_KEY)
                            String id,
                            @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
                            @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
-                           String password) throws Exception {
-        return iSecurityLoginService.unlock(id, password);
+                           String password) {
+        iSecurityLoginService.unlock(id, password);
     }
 
     /**
@@ -141,10 +149,10 @@ public class SecurityLoginController {
      * @throws Exception
      */
     @PostMapping("/lock")
-    public MxResult lock(@NotBlank(message = ID_NOT_EMPTY_MSG)
+    public void lock(@NotBlank(message = ID_NOT_EMPTY_MSG)
                          @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                         String id) throws Exception {
-        return iSecurityLoginService.lock(id);
+                         String id) {
+        iSecurityLoginService.lock(id);
     }
 
     /**
@@ -155,10 +163,10 @@ public class SecurityLoginController {
      * @throws Exception
      */
     @PostMapping("/check/lock")
-    public MxResult checkLock(@NotBlank(message = ID_NOT_EMPTY_MSG)
+    public void checkLock(@NotBlank(message = ID_NOT_EMPTY_MSG)
                               @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                              String id) throws Exception {
-        return iSecurityLoginService.checkLock(id);
+                              String id) {
+        iSecurityLoginService.checkLock(id);
     }
 
 }

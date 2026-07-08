@@ -20,7 +20,7 @@ public interface IUserHandler {
      * @return
      * @throws MxException
      */
-    MxResult createBefore(Map<String, String> params) throws MxException;
+    void createBefore(Map<String, String> params) throws MxException;
 
     /**
      * 添加用户之后
@@ -30,7 +30,7 @@ public interface IUserHandler {
      * @return
      * @throws MxException
      */
-    MxResult createAfter(Map<String, String> params, SecurityUser securityUser) throws MxException;
+    void createAfter(Map<String, String> params, SecurityUser securityUser) throws MxException;
 
 
 }

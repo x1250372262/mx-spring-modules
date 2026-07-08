@@ -5,6 +5,9 @@ import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.dev.support.page.PageDTO;
+import com.mx.spring.dev.support.page.Pages;
+import com.mx.spring.security.base.vo.SecurityOperationLogListVO;
+import com.mx.spring.security.base.vo.SecurityOperationLogVO;
 import com.mx.spring.security.web.service.ISecurityOperationLogService;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +42,7 @@ public class SecurityOperationLogController {
      */
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_LOG_LIST)
-    public MxResult list(String title, Long startTime, Long endTime, PageDTO pageDTO) throws Exception {
+    public Pages<SecurityOperationLogListVO> list(String title, Long startTime, Long endTime, PageDTO pageDTO) {
         return iLogService.list(title, startTime, endTime, pageDTO.toBean());
     }
 
@@ -53,7 +56,7 @@ public class SecurityOperationLogController {
      */
     @GetMapping("/detail/{id}")
     @SaCheckPermission(value = SECURITY_LOG_DETAIL)
-    public MxResult detail(@PathVariable String id) throws Exception {
+    public SecurityOperationLogVO detail(@PathVariable String id) {
         return iLogService.detail(id);
     }
 
@@ -66,9 +69,9 @@ public class SecurityOperationLogController {
      */
     @PostMapping("/delete")
     @SaCheckPermission(value = SECURITY_LOG_DELETE)
-    public MxResult delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
+    public void delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
                            @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
-                           @RequestParam(value = "ids[]", required = false) String[] ids) throws Exception {
-        return iLogService.delete(ids);
+                           @RequestParam(value = "ids[]", required = false) String[] ids) {
+         iLogService.delete(ids);
     }
 }

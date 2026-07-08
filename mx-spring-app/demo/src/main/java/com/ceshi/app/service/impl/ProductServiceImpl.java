@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ceshi.app.mapper.IProductMapper;
 import com.ceshi.app.model.Product;
 import com.ceshi.app.service.IProductService;
+import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
+import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,16 +28,16 @@ public class ProductServiceImpl implements IProductService {
     private final IProductMapper iProductMapper;
 
     @Override
-    public MxResult list(String productName, PageBean pageBean) {
+    public Pages<Product> list(String productName, PageBean pageBean) {
         Page<Product> productPages = iProductMapper.findAll(productName, PageHelper.in(pageBean));
-        return MxResult.okData(PageHelper.out(productPages));
+        return PageHelper.out(productPages);
     }
 
     @Override
-    public MxResult create(String name) {
+    public void create(String name) {
         Product product = iProductMapper.findByName(name);
         if (product != null) {
-            return MxResult.sameName();
+            throw MxExceptionUtil.sameName();
         }
         product = Product.builder()
                 .id(IdUtil.fastSimpleUUID())
@@ -43,7 +45,7 @@ public class ProductServiceImpl implements IProductService {
                 .createTime(System.currentTimeMillis())
                 .build();
         int result = iProductMapper.insert(product);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(result);
     }
 
     @Override

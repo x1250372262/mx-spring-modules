@@ -2,9 +2,11 @@ package com.mx.spring.security.web.service;
 
 
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.security.base.bean.LoginResult;
 import com.mx.spring.security.base.bean.SecurityLoginInfoBean;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.base.vo.SecurityLoginVO;
+import com.mx.spring.security.base.vo.SecurityUserVO;
 
 /**
  * @Author: mengxiang.
@@ -22,7 +24,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult login(String userName, String password) throws Exception;
+    LoginResult login(String userName, String password);
 
     /**
      * 扫码登录
@@ -31,7 +33,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult scanLogin(SecurityUser securityUser) throws Exception;
+    LoginResult scanLogin(SecurityUser securityUser);
 
 
     /**
@@ -40,7 +42,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult logout() throws Exception;
+    void logout();
 
 
     /**
@@ -49,7 +51,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    SecurityLoginVO info() throws Exception;
+    SecurityLoginVO info();
 
     /**
      * 修改登录人信息
@@ -58,7 +60,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult update(SecurityLoginInfoBean securityLoginInfoBean) throws Exception;
+    SecurityUserVO update(SecurityLoginInfoBean securityLoginInfoBean);
 
     /**
      * 修改密码
@@ -70,7 +72,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult password(String oldPassword, String newPassword, String rePassword, String mode) throws Exception;
+    void password(String oldPassword, String newPassword, String rePassword, String mode);
 
     /**
      * 解锁
@@ -80,7 +82,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult unlock(String id, String password) throws Exception;
+    void unlock(String id, String password);
 
     /**
      * 锁定
@@ -89,7 +91,7 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult lock(String id) throws Exception;
+    void lock(String id);
 
     /**
      * 检查是否加锁
@@ -98,5 +100,5 @@ public interface ISecurityLoginService {
      * @return
      * @throws Exception
      */
-    MxResult checkLock(String id) throws Exception;
+    void checkLock(String id);
 }

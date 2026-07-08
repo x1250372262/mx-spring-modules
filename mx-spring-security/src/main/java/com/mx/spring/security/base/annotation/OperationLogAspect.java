@@ -5,6 +5,8 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
+import com.mx.spring.dev.code.Code;
+import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.ip2region.IpRegionBean;
@@ -28,6 +30,7 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.AfterThrowing;
+import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
@@ -47,8 +50,15 @@ public class OperationLogAspect {
     private final MxSecurityConfig securityConfig;
     private final IResourceHandler resourceHandler;
 
+    private final ThreadLocal<LoginUser> preUser = new ThreadLocal<>();
+
     @Pointcut(value = "@annotation(com.mx.spring.security.base.annotation.OperationLog)")
     public void operationLog() {
+    }
+
+    @Before("operationLog()")
+    public void doBefore() {
+        preUser.set(saUtil.user());
     }
 
     @AfterReturning(value = "operationLog()", returning = "ret")
@@ -77,13 +87,31 @@ public class OperationLogAspect {
             if (operationLog == null) {
                 return;
             }
-            if (!(ret instanceof MxResult mxResult)) {
-                return;
+            // 返回值：先处理异常，再处理正常返回
+            String returnCode;
+            String returnMsg;
+            String returnResult;
+            if (e != null) {
+                returnCode = e instanceof MxException mxEx ? mxEx.getCode() : Code.ERROR.code();
+                returnMsg = e.getMessage();
+                returnResult = "";
+            } else if (ret instanceof MxResult mxResult) {
+                returnCode = mxResult.code();
+                returnMsg = mxResult.msg();
+                returnResult = mxResult.toJson();
+            } else {
+                returnCode = Code.SUCCESS.code();
+                returnMsg = "操作成功";
+                returnResult = ret != null ? JSON.toJSONString(ret) : "";
             }
             String userId = "未知";
             String userName = "未知";
             boolean isLogin = false;
+            // 登出后 saUtil.user() 为 null，用 @Before 中预先捕获的用户信息兜底
             LoginUser loginUser = saUtil.user();
+            if (loginUser == null) {
+                loginUser = preUser.get();
+            }
             HttpServletRequest request = WebUtil.getRequest();
             if (loginUser != null) {
                 isLogin = true;
@@ -118,9 +146,9 @@ public class OperationLogAspect {
                     .createTime(System.currentTimeMillis())
                     .requestUrl(request.getRequestURI())
                     .requestParam(JSON.toJSONString(JakartaServletUtil.getParams(request)))
-                    .returnCode(mxResult.code())
-                    .returnMessage(mxResult.msg())
-                    .returnResult(mxResult.toJson())
+                    .returnCode(returnCode)
+                    .returnMessage(returnMsg)
+                    .returnResult(returnResult)
                     .className(signature.getDeclaringTypeName())
                     .methodName(method.getName())
                     .os(userAgent.getOs().toString())

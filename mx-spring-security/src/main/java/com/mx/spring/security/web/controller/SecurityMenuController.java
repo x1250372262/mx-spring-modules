@@ -2,9 +2,11 @@ package com.mx.spring.security.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.annotation.MxRestController;
-import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.security.base.dto.SecurityMenuDTO;
+import com.mx.spring.security.base.vo.SecurityMenuListVO;
+import com.mx.spring.security.base.vo.SecurityMenuNavVO;
+import com.mx.spring.security.base.vo.SecurityMenuVO;
 import com.mx.spring.security.web.service.ISecurityMenuService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.List;
 
 import static com.mx.spring.security.base.constant.PermissionConstant.*;
 
@@ -37,7 +41,7 @@ public class SecurityMenuController {
      * @throws Exception
      */
     @GetMapping("/nav")
-    public MxResult nav() throws Exception {
+    public List<SecurityMenuNavVO> nav() {
         return iMenuService.nav();
     }
 
@@ -50,7 +54,7 @@ public class SecurityMenuController {
      */
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_MENU_LIST)
-    public MxResult list() throws Exception {
+    public List<SecurityMenuListVO> list() {
         return iMenuService.list();
     }
 
@@ -63,8 +67,8 @@ public class SecurityMenuController {
      */
     @PostMapping("/create")
     @SaCheckPermission(value = SECURITY_MENU_CREATE)
-    public MxResult create(@Validated SecurityMenuDTO menuDTO) throws Exception {
-        return iMenuService.create(menuDTO.toBean());
+    public void create(@Validated SecurityMenuDTO menuDTO) {
+        iMenuService.create(menuDTO.toBean());
     }
 
     /**
@@ -77,11 +81,11 @@ public class SecurityMenuController {
      */
     @PostMapping("/update")
     @SaCheckPermission(value = SECURITY_MENU_UPDATE)
-    public MxResult update(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           String id,
-                           @Validated SecurityMenuDTO menuDTO) throws Exception {
-        return iMenuService.update(id, menuDTO.toBean());
+    public void update(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                       @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                       String id,
+                       @Validated SecurityMenuDTO menuDTO) {
+        iMenuService.update(id, menuDTO.toBean());
     }
 
     /**
@@ -93,9 +97,9 @@ public class SecurityMenuController {
      */
     @GetMapping("/detail")
     @SaCheckPermission(value = SECURITY_MENU_DETAIL)
-    public MxResult detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           String id) throws Exception {
+    public SecurityMenuVO detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                                 @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                                 String id) {
         return iMenuService.detail(id);
     }
 
@@ -108,10 +112,10 @@ public class SecurityMenuController {
      */
     @PostMapping("/delete")
     @SaCheckPermission(value = SECURITY_MENU_DELETE)
-    public MxResult delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
-                           String id) throws Exception {
-        return iMenuService.delete(id);
+    public void delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
+                       @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                       String id) {
+        iMenuService.delete(id);
     }
 
 }

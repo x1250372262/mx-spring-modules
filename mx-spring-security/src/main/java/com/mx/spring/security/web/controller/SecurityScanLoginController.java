@@ -4,6 +4,7 @@ import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nKey;
 import com.mx.spring.security.base.annotation.NoLogin;
+import com.mx.spring.security.base.bean.ScanQrcode;
 import com.mx.spring.security.web.service.ISecurityScanLoginService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,7 @@ public class SecurityScanLoginController {
      * @throws Exception
      */
     @PostMapping("/generate/qrcode")
-    public MxResult generateQrcode() throws Exception {
+    public ScanQrcode generateQrcode() {
         return iSecurityScanLoginService.generateQrcode();
     }
 
@@ -46,9 +47,9 @@ public class SecurityScanLoginController {
      * @throws Exception
      */
     @PostMapping("/check/qrcode")
-    public MxResult checkQrcode(@NotBlank(message = "二维码标志不能为空")
+    public ScanQrcode checkQrcode(@NotBlank(message = "二维码标志不能为空")
                                 @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
-                                String loginKey) throws Exception {
+                                String loginKey) {
         return iSecurityScanLoginService.checkQrcode(loginKey);
     }
 
@@ -59,13 +60,13 @@ public class SecurityScanLoginController {
      * @throws Exception
      */
     @PostMapping("/")
-    public MxResult login(@NotBlank(message = SCAN_LOGIN_ID_NOT_EMPTY_MSG)
+    public void login(@NotBlank(message = SCAN_LOGIN_ID_NOT_EMPTY_MSG)
                           @I18nKey(SCAN_LOGIN_ID_NOT_EMPTY_I18N_KEY)
                           String loginId,
                           @NotBlank(message = SCAN_QR_CODE_FLAG_NOT_EMPTY_MSG)
                           @I18nKey(SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY)
-                          String loginKey) throws Exception {
-        return iSecurityScanLoginService.login(loginId, loginKey);
+                          String loginKey) {
+         iSecurityScanLoginService.login(loginId, loginKey);
     }
 
 
@@ -77,10 +78,10 @@ public class SecurityScanLoginController {
      * @throws Exception
      */
     @PostMapping("/scan")
-    public MxResult scan(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
+    public void scan(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
                          @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
-                         String loginKey) throws Exception {
-        return iSecurityScanLoginService.scan(loginKey);
+                         String loginKey) {
+         iSecurityScanLoginService.scan(loginKey);
     }
 
 
@@ -92,9 +93,9 @@ public class SecurityScanLoginController {
      * @throws Exception
      */
     @PostMapping("/cancel/login")
-    public MxResult cancelLogin(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
+    public void cancelLogin(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
                                 @I18nKey(SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY)
-                                String loginKey) throws Exception {
-        return iSecurityScanLoginService.cancelLogin(loginKey);
+                                String loginKey) {
+         iSecurityScanLoginService.cancelLogin(loginKey);
     }
 }

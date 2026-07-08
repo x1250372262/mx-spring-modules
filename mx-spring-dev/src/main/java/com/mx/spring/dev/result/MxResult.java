@@ -3,7 +3,6 @@ package com.mx.spring.dev.result;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mx.spring.dev.code.Code;
@@ -11,12 +10,9 @@ import com.mx.spring.dev.code.ICode;
 import com.mx.spring.dev.result.jackson.MxResultSerializer;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.json.JSON;
-import org.apache.commons.lang3.ObjectUtils;
 
 import java.io.Serializable;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -32,10 +28,7 @@ public class MxResult implements Serializable {
 
     private String msg;
 
-    private Map<String, Object> attrs = new HashMap<>();
-
-    /** 是否跳过 null 字段，默认 true */
-    private boolean skipNull = true;
+    private Object data;
 
     public MxResult(String code) {
         this.code = code;
@@ -186,49 +179,13 @@ public class MxResult implements Serializable {
         return this;
     }
 
-    @JsonIgnore
-    public boolean isSkipNull() {
-        return skipNull;
-    }
-
-    public MxResult skipNull(boolean skipNull) {
-        this.skipNull = skipNull;
+    public MxResult data(Object data) {
+        this.data = data;
         return this;
     }
 
     @JsonProperty
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    public Map<String, Object> attrs() {
-        return attrs;
-    }
-
-    public MxResult attrs(Map<String, Object> attrs) {
-        this.attrs = attrs;
-        return this;
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T> T attr(String attrKey) {
-        return (T) this.attrs.get(attrKey);
-    }
-
-    public MxResult attr(String attrKey, Object attrValue) {
-        this.attrs.put(attrKey, attrValue);
-        return this;
-    }
-
-    public MxResult attr(String attrKey, Object attrValue, Object defaultValue) {
-        this.attrs.put(attrKey, ObjectUtils.getIfNull(attrValue, defaultValue));
-        return this;
-    }
-
-    public MxResult data(Object attrValue) {
-        this.attrs.put("data", attrValue);
-        return this;
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T> T data() {
-        return (T) this.attrs.get("data");
+    public Object data() {
+        return this.data;
     }
 }

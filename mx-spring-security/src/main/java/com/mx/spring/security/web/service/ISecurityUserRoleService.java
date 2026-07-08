@@ -17,7 +17,7 @@ public interface ISecurityUserRoleService {
      * @return
      * @throws Exception
      */
-    List<String> securityUserPermissionList(String securityUserId) throws Exception;
+    List<String> securityUserPermissionList(String securityUserId);
 
 
 }

@@ -55,7 +55,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
      * 查询所有
      */
     default List<T> selectList() {
-        return this.selectList(null);
+        return this.selectList(lambdaQuery());
     }
 
 
@@ -63,7 +63,7 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
      * 查询所有
      */
     default Page<T> selectPage(Page<T> page) {
-        return this.selectPage(page, null);
+        return this.selectPage(page, lambdaQuery());
     }
 
     /**

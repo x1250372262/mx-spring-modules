@@ -31,7 +31,7 @@ public class SecurityUserRoleServiceImpl implements ISecurityUserRoleService {
 
 
     @Override
-    public List<String> securityUserPermissionList(String securityUserId) throws Exception {
+    public List<String> securityUserPermissionList(String securityUserId) {
         List<String> permissionList = new ArrayList<>();
         if (saUtil.isFounder(securityUserId)) {
             List<SecurityPermission> resultSet = iSecurityPermissionMapper.findAll(config.getClient());

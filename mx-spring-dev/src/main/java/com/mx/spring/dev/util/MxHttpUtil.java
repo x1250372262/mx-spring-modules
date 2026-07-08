@@ -43,7 +43,7 @@ public class MxHttpUtil {
         if (msg != null) {
             mxResult.msg(Convert.toStr(msg));
         }
-        mxResult.attrs(resultMap);
+        mxResult.data(resultMap);
         return mxResult;
     }
 

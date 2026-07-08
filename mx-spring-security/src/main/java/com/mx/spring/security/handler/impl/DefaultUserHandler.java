@@ -9,12 +9,10 @@ import java.util.Map;
 public class DefaultUserHandler implements IUserHandler {
 
     @Override
-    public MxResult createBefore(Map<String, String> params) throws MxException {
-        return MxResult.ok();
+    public void createBefore(Map<String, String> params) throws MxException {
     }
 
     @Override
-    public MxResult createAfter(Map<String, String> params, SecurityUser securityUser) throws MxException {
-        return MxResult.ok();
+    public void createAfter(Map<String, String> params, SecurityUser securityUser) throws MxException {
     }
 }

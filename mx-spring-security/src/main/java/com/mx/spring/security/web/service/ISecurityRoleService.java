@@ -2,8 +2,12 @@ package com.mx.spring.security.web.service;
 
 
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.dev.support.json.JSONObject;
 import com.mx.spring.dev.support.page.PageBean;
+import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.bean.SecurityRoleBean;
+import com.mx.spring.security.base.model.SecurityRole;
+import com.mx.spring.security.base.vo.SecurityRoleVO;
 
 /**
  * @Author: mengxiang.
@@ -22,7 +26,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult list(String name, PageBean pageBean) throws Exception;
+    Pages<SecurityRole> list(String name, PageBean pageBean);
 
     /**
      * 添加角色
@@ -31,7 +35,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult create(SecurityRoleBean roleBean) throws Exception;
+    void create(SecurityRoleBean roleBean);
 
     /**
      * 修改角色
@@ -42,7 +46,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult update(String id, Long lastModifyTime, SecurityRoleBean roleBean) throws Exception;
+    void update(String id, Long lastModifyTime, SecurityRoleBean roleBean);
 
     /**
      * 详情
@@ -51,7 +55,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult detail(String id) throws Exception;
+    SecurityRoleVO detail(String id);
 
     /**
      * 删除角色
@@ -60,7 +64,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult delete(String[] ids) throws Exception;
+    void delete(String[] ids);
 
     /**
      * 角色权限列表
@@ -69,7 +73,7 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult permissionList(String id) throws Exception;
+    JSONObject permissionList(String id);
 
     /**
      * 角色权限绑定
@@ -79,5 +83,5 @@ public interface ISecurityRoleService {
      * @return
      * @throws Exception
      */
-    MxResult permissionBind(String id, String[] permissions) throws Exception;
+    void permissionBind(String id, String[] permissions);
 }

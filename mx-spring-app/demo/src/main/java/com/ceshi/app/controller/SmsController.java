@@ -35,14 +35,14 @@
 //    }
 //
 //
-////    @PostMapping("/send/code")
-////    public MxResult sendCode(){
-////        SmsBean smsBean = smsCaptchaService.cacheCode(CacheType.REDIS,"mobile", "123456",5);
-////        return MxResult.okData(smsBean);
-////    }
-////
-////    @PostMapping("/check/code")
-////    public MxResult checkCode(String code){
-////        return smsCaptchaService.checkCode(CacheType.REDIS,"mobile", code);
-////    }
+/// /    @PostMapping("/send/code")
+/// /    public MxResult sendCode(){
+/// /        SmsBean smsBean = smsCaptchaService.cacheCode(CacheType.REDIS,"mobile", "123456",5);
+/// /        return MxResult.okData(smsBean);
+/// /    }
+/// /
+/// /    @PostMapping("/check/code")
+/// /    public MxResult checkCode(String code){
+/// /        return smsCaptchaService.checkCode(CacheType.REDIS,"mobile", code);
+/// /    }
 //}

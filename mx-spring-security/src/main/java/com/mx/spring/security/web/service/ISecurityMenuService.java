@@ -3,7 +3,9 @@ package com.mx.spring.security.web.service;
 
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.security.base.bean.SecurityMenuBean;
+import com.mx.spring.security.base.vo.SecurityMenuListVO;
 import com.mx.spring.security.base.vo.SecurityMenuNavVO;
+import com.mx.spring.security.base.vo.SecurityMenuVO;
 
 import java.util.List;
 
@@ -21,7 +23,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult nav() throws Exception;
+    List<SecurityMenuNavVO> nav();
 
     /**
      * 左侧导航栏数据
@@ -32,7 +34,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder) throws Exception;
+    List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder);
 
     /**
      * 菜单列表
@@ -40,7 +42,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult list() throws Exception;
+    List<SecurityMenuListVO> list();
 
     /**
      * 添加菜单
@@ -49,7 +51,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult create(SecurityMenuBean menuBean) throws Exception;
+    void create(SecurityMenuBean menuBean);
 
     /**
      * 修改菜单
@@ -59,7 +61,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult update(String id, SecurityMenuBean menuBean) throws Exception;
+    void update(String id, SecurityMenuBean menuBean);
 
     /**
      * 详情
@@ -68,7 +70,7 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult detail(String id) throws Exception;
+    SecurityMenuVO detail(String id);
 
     /**
      * 删除菜单
@@ -77,6 +79,6 @@ public interface ISecurityMenuService {
      * @return
      * @throws Exception
      */
-    MxResult delete(String id) throws Exception;
+    void delete(String id);
 
 }

@@ -103,8 +103,11 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MxException.class)
     public MxResult businessException(MxException e) {
-        log.warn("业务异常: {}", e.getMessage());
-        return MxResult.create(Code.SYSTEM_ERROR);
+        String msg = I18nHelper.getMsg(e.getI18nKey(), e.getMessage());
+        if(!e.isI18nFlag()){
+            msg = e.getMessage();
+        }
+        return MxResult.create(e.getCode()).msg(msg);
     }
 
     /**

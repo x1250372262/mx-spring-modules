@@ -27,10 +27,6 @@ public class OrderController {
 
     private final IOrderService iOrderService;
 
-    @GetMapping("/test")
-    public MxResult test(String name) {
-        return MxResult.okData(name).attr("age", 11);
-    }
 
     @GetMapping("/list")
     public MxResult list(String productName, PageDTO pageDTO) {

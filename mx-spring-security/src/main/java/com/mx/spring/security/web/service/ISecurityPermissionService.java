@@ -2,6 +2,9 @@ package com.mx.spring.security.web.service;
 
 
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.security.base.vo.SecurityPermissionSelectVO;
+
+import java.util.List;
 
 /**
  * @Author: mengxiang.
@@ -17,5 +20,5 @@ public interface ISecurityPermissionService {
      * @return
      * @throws Exception
      */
-    MxResult select() throws Exception;
+    List<SecurityPermissionSelectVO> select();
 }

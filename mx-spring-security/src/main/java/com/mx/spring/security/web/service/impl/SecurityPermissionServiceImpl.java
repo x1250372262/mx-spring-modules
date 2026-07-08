@@ -37,11 +37,11 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
     private final SaUtil saUtil;
 
     @Override
-    public MxResult select() throws Exception {
+    public List<SecurityPermissionSelectVO> select() {
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
         List<SecurityPermission> resultSet = iSecurityPermissionMapper.findAll(mxSecurityConfig.getClient());
         if (CollUtil.isEmpty(resultSet)) {
-            return MxResult.ok().data(permissionSelectVOList);
+            return permissionSelectVOList;
         }
         Map<String, List<SecurityPermission>> permissionMap = resultSet.stream().collect(Collectors.groupingBy(SecurityPermission::getGroupName));
         for (Map.Entry<String, List<SecurityPermission>> entry : permissionMap.entrySet()) {
@@ -56,6 +56,6 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
             permissionGroupVO.setPermissionVOList(permissionVOList);
             permissionSelectVOList.add(permissionGroupVO);
         }
-        return MxResult.ok().data(permissionSelectVOList);
+        return permissionSelectVOList;
     }
 }

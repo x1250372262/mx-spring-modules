@@ -3,9 +3,12 @@ package com.mx.spring.security.web.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mx.spring.dev.exception.MxException;
+import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.json.JSONObject;
 import com.mx.spring.dev.support.page.PageBean;
+import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
 import com.mx.spring.security.SaUtil;
@@ -56,19 +59,19 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
     private final SaUtil saUtil;
 
     @Override
-    public MxResult list(String name, PageBean pageBean) throws Exception {
+    public Pages<SecurityRole> list(String name, PageBean pageBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.ROLE, saUtil.loginId()), config.getClient());
         Page<SecurityRole> resultSet = iSecurityRoleMapper.findAll(resourceId, config.getClient(), name, PageHelper.in(pageBean));
-        return MxResult.ok().data(PageHelper.out(resultSet));
+        return PageHelper.out(resultSet);
     }
 
     @Override
     @OperationLog(operationType = OperationType.CREATE, title = LOG_ROLE_CREATE_TITLE_MSG, i18nKey = LOG_ROLE_CREATE_TITLE_I18N_KEY)
-    public MxResult create(SecurityRoleBean roleBean) throws Exception {
+    public void create(SecurityRoleBean roleBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.ROLE, saUtil.loginId()), config.getClient());
         SecurityRole role = iSecurityRoleMapper.findByClientAndResourceIdAndName(resourceId, config.getClient(), roleBean.getName());
         if (role != null) {
-            return MxResult.sameName();
+            throw MxExceptionUtil.sameName();
         }
         role = BeanUtil.copy(roleBean, SecurityRole::new);
         role.setId(IdUtil.fastSimpleUUID());
@@ -78,52 +81,50 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
         role.setCreateUser(saUtil.loginId());
         role.setLastModifyTime(System.currentTimeMillis());
         role.setLastModifyUser(saUtil.loginId());
-        int result = iSecurityRoleMapper.insert(role);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(iSecurityRoleMapper.insert(role));
     }
 
     @Override
     @OperationLog(operationType = OperationType.UPDATE, title = LOG_ROLE_UPDATE_TITLE_MSG, i18nKey = LOG_ROLE_UPDATE_TITLE_I18N_KEY)
-    public MxResult update(String id, Long lastModifyTime, SecurityRoleBean roleBean) throws Exception {
+    public void update(String id, Long lastModifyTime, SecurityRoleBean roleBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.ROLE, saUtil.loginId()), config.getClient());
         SecurityRole role = iSecurityRoleMapper.findByClientAndResourceIdAndNameNotId(id, resourceId, config.getClient(), roleBean.getName());
         if (role != null) {
-            return MxResult.sameName();
+            throw MxExceptionUtil.sameName();
         }
         role = iSecurityRoleMapper.selectById(id);
         if (role == null) {
-            return MxResult.noData();
+            throw MxExceptionUtil.noData();
         }
         if (MxResult.checkVersion(role.getLastModifyTime(), lastModifyTime)) {
-            return MxResult.noVersion();
+            throw MxExceptionUtil.noVersion();
         }
         role = BeanUtil.duplicate(roleBean, role);
         role.setLastModifyTime(System.currentTimeMillis());
         role.setLastModifyUser(saUtil.loginId());
-        int result = iSecurityRoleMapper.updateById(role);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(iSecurityRoleMapper.updateById(role));
     }
 
     @Override
-    public MxResult detail(String id) throws Exception {
-        return MxResult.ok().data(iSecurityRoleMapper.selectVoById(id, SecurityRoleVO::new));
+    public SecurityRoleVO detail(String id) {
+        return iSecurityRoleMapper.selectVoById(id, SecurityRoleVO::new);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     @OperationLog(operationType = OperationType.DELETE, title = LOG_ROLE_DELETE_TITLE_MSG, i18nKey = LOG_ROLE_DELETE_TITLE_I18N_KEY)
-    public MxResult delete(String[] ids) throws Exception {
+    public void delete(String[] ids) {
         List<String> idList = Arrays.asList(ids);
         iSecurityUserRoleMapper.deleteByRoleIds(idList);
-        return MxResult.result(iSecurityRoleMapper.deleteByIds(idList));
+        iSecurityRoleMapper.deleteByIds(idList);
     }
 
     @Override
-    public MxResult permissionList(String id) throws Exception {
+    public JSONObject permissionList(String id) {
         JSONObject jsonObject = new JSONObject();
         SecurityRole role = iSecurityRoleMapper.selectById(id);
         if (role == null) {
-            return MxResult.noData();
+            throw MxExceptionUtil.noData();
         }
         List<SecurityRolePermission> resultSet = iSecurityRolePermissionMapper.findAll(config.getClient(), id);
         if (CollUtil.isNotEmpty(resultSet)) {
@@ -133,16 +134,16 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
             }
             jsonObject.put("permissions", selectRoles);
         }
-        return MxResult.ok().data(jsonObject);
+        return jsonObject;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     @OperationLog(operationType = OperationType.OTHER, title = LOG_ROLE_PERMISSION_BIND_TITLE_MSG, i18nKey = LOG_ROLE_PERMISSION_BIND_TITLE_I18N_KEY)
-    public MxResult permissionBind(String id, String[] permissions) throws Exception {
+    public void permissionBind(String id, String[] permissions) {
         SecurityRole role = iSecurityRoleMapper.selectById(id);
         if (role == null) {
-            return MxResult.noData();
+            throw MxExceptionUtil.noData();
         }
         iSecurityRolePermissionMapper.deleteByClientAndRoleIdAndResourceId(config.getClient(), id);
         List<SecurityPermission> permissionList = iSecurityPermissionMapper.findAll(config.getClient());
@@ -170,6 +171,5 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
                 iSecurityRolePermissionMapper.insertBatch(rolePermissions);
             }
         }
-        return MxResult.ok();
     }
 }
