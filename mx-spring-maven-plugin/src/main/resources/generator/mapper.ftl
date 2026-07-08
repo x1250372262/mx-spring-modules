@@ -1,7 +1,6 @@
 package ${mapperPackageName};
 
 import ${entityFullClassName};
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -14,8 +13,4 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface I${modelName}Mapper extends MxBaseMapper<${modelName}> {
 
-    @Override
-    default SFunction<${modelName}, ?> pkField(){
-      return ${modelName}::getId;
-    }
 }

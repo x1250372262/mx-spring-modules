@@ -13,7 +13,6 @@ import com.mx.spring.security.base.bean.ScanQrcode;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import com.mx.spring.security.base.enums.ScanQrcodeEnum;
 import com.mx.spring.security.base.model.SecurityUser;
-import com.mx.spring.security.handler.Handler;
 import com.mx.spring.security.handler.ILoginHandler;
 import com.mx.spring.security.web.mapper.ISecurityUserMapper;
 import com.mx.spring.security.web.service.ISecurityLoginService;
