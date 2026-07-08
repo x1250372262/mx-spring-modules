@@ -21,10 +21,10 @@ public interface IProductMapper extends MxBaseMapper<Product> {
     }
 
     default Product findByName(String name) {
-        return selectOne(lambdaQuery().eq(Product::getName, name));
+        return getSafeOne(lambdaQuery().eq(Product::getName, name));
     }
 
     default Product findByNameNotId(String id, String name) {
-        return selectOne(lambdaQuery().eq(Product::getName, name).ne(Product::getId, id));
+        return getSafeOne(lambdaQuery().eq(Product::getName, name).ne(Product::getId, id));
     }
 }

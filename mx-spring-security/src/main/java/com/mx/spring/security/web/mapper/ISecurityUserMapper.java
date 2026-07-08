@@ -20,7 +20,7 @@ public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
 
     //默认方法区
     default SecurityUser findByUserNameAndClient(String userName, String client) {
-        return selectOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client));
+        return getSafeOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client));
     }
 
     /* * 根据条件查询
@@ -32,7 +32,7 @@ public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
      * @throws Exception
      */
     default SecurityUser findByUserNameAndClientAndResourceId(String userName, String client, String resourceId) {
-        return selectOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId));
+        return getSafeOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId));
     }
 
     default List<SecurityUser> findByDisableStatusAndClientAndResourceId(Integer disabledStatus, String client, String resourceId) {

@@ -42,7 +42,7 @@ public interface ISecurityUserRoleMapper extends MxBaseMapper<SecurityUserRole> 
      * @throws Exception
      */
     default SecurityUserRole findByUserIdAndRoleIdAndClient(String userId, String roleId, String client) {
-        return selectOne(lambdaQuery().eq(SecurityUserRole::getUserId, userId).eq(SecurityUserRole::getRoleId, roleId).eq(SecurityUserRole::getClient, client));
+        return getSafeOne(lambdaQuery().eq(SecurityUserRole::getUserId, userId).eq(SecurityUserRole::getRoleId, roleId).eq(SecurityUserRole::getClient, client));
     }
 
 

@@ -48,7 +48,7 @@ public interface ISecurityRoleMapper extends MxBaseMapper<SecurityRole> {
                 .eq(SecurityRole::getResourceId, resourceId)
                 .eq(SecurityRole::getClient, client)
                 .eq(SecurityRole::getName, name);
-        return selectOne(queryWrapper);
+        return getSafeOne(queryWrapper);
     }
 
     /**
@@ -67,7 +67,7 @@ public interface ISecurityRoleMapper extends MxBaseMapper<SecurityRole> {
                 .eq(SecurityRole::getClient, client)
                 .eq(SecurityRole::getName, name)
                 .ne(SecurityRole::getId, id);
-        return selectOne(queryWrapper);
+        return getSafeOne(queryWrapper);
     }
 
 }
