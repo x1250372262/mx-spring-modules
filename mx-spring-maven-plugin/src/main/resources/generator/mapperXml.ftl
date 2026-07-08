@@ -5,9 +5,9 @@
     <resultMap id="BaseResultMap" type="${entityFullClassName}">
         <id property="${primaryKeyName}" column="${primaryKeyColumnName}" jdbcType="${primaryKeyJdbcType}"/>
         <#list columnList as col>
-        <#if !col.isPrimaryKey>
-        <result property="${col.varName}" column="${col.columnName}" jdbcType="${col.jdbcType}"/>
-        </#if>
+            <#if !col.isPrimaryKey>
+                <result property="${col.varName}" column="${col.columnName}" jdbcType="${col.jdbcType}"/>
+            </#if>
         </#list>
     </resultMap>
 
