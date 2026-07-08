@@ -17,11 +17,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ISecurityRoleMapper extends MxBaseMapper<SecurityRole> {
 
-    @Override
-    default SFunction<SecurityRole, ?> pkField() {
-        return SecurityRole::getId;
-    }
-
     /**
      * 查询所有
      *

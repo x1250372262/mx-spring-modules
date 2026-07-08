@@ -104,8 +104,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
                 securityUser.setLoginLockStartTime(System.currentTimeMillis());
                 securityUser.setLoginLockEndTime(System.currentTimeMillis() + DateUtil.DAY);
             }
-            iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getLoginErrorCount, SecurityUser::getLoginLockStatus,
-                    SecurityUser::getLoginLockStartTime, SecurityUser::getLoginLockEndTime));
+            iSecurityUserMapper.updateById(securityUser);
             return MxResult.create(SECURITY_LOGIN_USER_NAME_OR_PASSWORD_ERROR);
         }
         r = loginHandler.loginSuccess(params, securityUser);
@@ -119,8 +118,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         securityUser.setLoginLockEndTime(0L);
         securityUser.setLoginTime(System.currentTimeMillis());
         securityUser.setLoginIp(JakartaServletUtil.getClientIP(WebUtil.getRequest()));
-        iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getLoginErrorCount, SecurityUser::getLoginLockStatus,
-                SecurityUser::getLoginLockStartTime, SecurityUser::getLoginLockEndTime, SecurityUser::getLoginIp, SecurityUser::getLoginTime));
+        iSecurityUserMapper.updateById(securityUser);
         StpUtil.login(securityUser.getId(), config.getDevice());
         SaTokenInfo saTokenInfo = StpUtil.getTokenInfo();
         LoginResult loginResult = BeanUtil.copy(saTokenInfo, LoginResult::new);
@@ -146,8 +144,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         securityUser.setLoginLockEndTime(0L);
         securityUser.setLoginTime(System.currentTimeMillis());
         securityUser.setLoginIp(JakartaServletUtil.getClientIP(WebUtil.getRequest()));
-        iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getLoginErrorCount, SecurityUser::getLoginLockStatus,
-                SecurityUser::getLoginLockStartTime, SecurityUser::getLoginLockEndTime, SecurityUser::getLoginIp, SecurityUser::getLoginTime));
+        iSecurityUserMapper.updateById(securityUser);
         StpUtil.login(securityUser.getId(), config.getDevice());
         SaTokenInfo saTokenInfo = StpUtil.getTokenInfo();
         LoginResult loginResult = BeanUtil.copy(saTokenInfo, LoginResult::new);
@@ -224,7 +221,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
 
-       iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getRealName, SecurityUser::getPhotoUri, SecurityUser::getMobile, SecurityUser::getGender, SecurityUser::getLastModifyTime, SecurityUser::getLastModifyUser));
+        iSecurityUserMapper.updateById(securityUser);
         //处理用户数据
         SecurityUserVO securityUserVO = iSecurityUserService.detailInfo(securityUser.getId());
         return MxResult.result(securityUser).attr("userInfo", securityUserVO);
@@ -257,7 +254,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
             saUtil.removeDefaultPassword(securityUser.getId());
             fields.add(SecurityUser::getDefaultPasswordStatus);
         }
-        int result = iSecurityUserMapper.update(securityUser, fields);
+        int result = iSecurityUserMapper.updateById(securityUser);
         return MxResult.result(result);
     }
 
@@ -265,7 +262,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_UNLOCK_TITLE_MSG, i18nKey = LOG_UNLOCK_TITLE_I18N_KEY)
     public MxResult unlock(String id, String password) throws Exception {
-        SecurityUser securityUser = iSecurityUserMapper.selectById(id, List.of(SecurityUser::getPassword, SecurityUser::getSalt));
+        SecurityUser securityUser = iSecurityUserMapper.selectById(id);
         password = DigestUtil.md5Hex(Base64.encode((password + securityUser.getSalt()).getBytes(StandardCharsets.UTF_8)));
         if (password.equals(securityUser.getPassword())) {
             saUtil.unlock(id);

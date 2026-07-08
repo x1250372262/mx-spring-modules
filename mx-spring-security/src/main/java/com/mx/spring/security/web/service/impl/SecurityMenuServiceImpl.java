@@ -152,9 +152,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
         menu.setLastModifyTime(System.currentTimeMillis());
         menu.setLastModifyUser(saUtil.loginId());
 
-        int result = iSecurityMenuMapper.update(menu, List.of(SecurityMenu::getParentId,SecurityMenu::getName,SecurityMenu::getI18nKey,SecurityMenu::getIcon,
-                SecurityMenu::getPath,SecurityMenu::getUrl,SecurityMenu::getSort,SecurityMenu::getType,
-                SecurityMenu::getHideStatus,SecurityMenu::getPermission,SecurityMenu::getLastModifyTime,SecurityMenu::getLastModifyUser));
+        int result = iSecurityMenuMapper.updateById(menu);
         return MxResult.result(result);
     }
 
@@ -166,7 +164,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_MENU_DELETE_TITLE_MSG, i18nKey = LOG_MENU_DELETE_TITLE_I18N_KEY)
     public MxResult delete(String id) throws Exception {
-        SecurityMenu menu = iSecurityMenuMapper.findByParentId(id,List.of(SecurityMenu::getId));
+        SecurityMenu menu = iSecurityMenuMapper.findByParentId(id, List.of(SecurityMenu::getId));
         if (menu != null) {
             return MxResult.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
         }

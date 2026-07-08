@@ -16,11 +16,6 @@ import java.util.List;
 @Mapper
 public interface ISecurityRolePermissionMapper extends MxBaseMapper<SecurityRolePermission> {
 
-    @Override
-    default SFunction<SecurityRolePermission, ?> pkField() {
-        return SecurityRolePermission::getId;
-    }
-
     /**
      * 查询所有
      *

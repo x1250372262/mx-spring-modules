@@ -72,11 +72,17 @@ public class PageHelper {
     }
 
     public static <S, T> Pages<T> out(Page<S> sources, Supplier<T> target) throws MxException {
+        if (sources == null) {
+            return new Pages<>();
+        }
         return MpBeanUtil.copyPage(sources, target);
     }
 
     /** 从 MyBatis-Plus IPage 转换 */
     public static <T> Pages<T> out(IPage<T> page) {
+        if (page == null) {
+            return new Pages<>();
+        }
         return new Pages<>(page.getCurrent(), page.getSize(),
                 page.getPages(), page.getTotal(), page.getRecords());
     }

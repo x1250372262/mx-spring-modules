@@ -18,11 +18,6 @@ import java.util.List;
 @Mapper
 public interface ISecurityMenuMapper extends MxBaseMapper<SecurityMenu> {
 
-    @Override
-    default SFunction<SecurityMenu, ?> pkField() {
-        return SecurityMenu::getId;
-    }
-
     /**
      * 根据类型和客户端获取
      *

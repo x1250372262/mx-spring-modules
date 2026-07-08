@@ -28,7 +28,7 @@
 //    @PostMapping("/test")
 //    public MxResult test(String text){
 //        //网建短信
-////        return smsService.send("mobile","验证码是123456，请于15分钟内填写，如非本人操作，请忽略本短信。");
+/// /        return smsService.send("mobile","验证码是123456，请于15分钟内填写，如非本人操作，请忽略本短信。");
 //        JSONObject jsonObject = new JSONObject();
 //        jsonObject.put("code","123456");
 //       return smsService.send("mobile", "code",jsonObject);

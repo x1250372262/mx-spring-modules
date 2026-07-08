@@ -19,11 +19,6 @@ import java.util.List;
 @Mapper
 public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
 
-    @Override
-    default SFunction<SecurityUser, ?> pkField() {
-        return SecurityUser::getId;
-    }
-
     //默认方法区
     default SecurityUser findByUserNameAndClient(String userName, String client) {
         return selectOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client));

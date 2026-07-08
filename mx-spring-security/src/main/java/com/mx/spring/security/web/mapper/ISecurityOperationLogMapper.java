@@ -17,11 +17,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ISecurityOperationLogMapper extends MxBaseMapper<SecurityOperationLog> {
 
-    @Override
-    default SFunction<SecurityOperationLog, ?> pkField() {
-        return SecurityOperationLog::getId;
-    }
-
     /**
      * 查询所有
      *

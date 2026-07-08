@@ -100,7 +100,7 @@ public class SecurityRoleServiceImpl implements ISecurityRoleService {
         role = BeanUtil.duplicate(roleBean, role);
         role.setLastModifyTime(System.currentTimeMillis());
         role.setLastModifyUser(saUtil.loginId());
-        int result = iSecurityRoleMapper.update(role, List.of(SecurityRole::getName,SecurityRole::getRemark,SecurityRole::getLastModifyTime,SecurityRole::getLastModifyUser));
+        int result = iSecurityRoleMapper.updateById(role);
         return MxResult.result(result);
     }
 

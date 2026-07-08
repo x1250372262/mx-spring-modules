@@ -132,7 +132,7 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
         securityUser.setDisableStatus(status);
-        int result = iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getDisableStatus,SecurityUser::getLastModifyTime,SecurityUser::getLastModifyUser));
+        int result = iSecurityUserMapper.updateById(securityUser);
         return MxResult.result(result);
     }
 
@@ -152,8 +152,7 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLoginLockStatus(Constants.BOOL_FALSE);
         securityUser.setLoginLockStartTime(0L);
         securityUser.setLoginLockEndTime(0L);
-        int result = iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getLastModifyTime,SecurityUser::getLastModifyUser,
-                SecurityUser::getLoginErrorCount,SecurityUser::getLoginLockStatus,SecurityUser::getLoginLockStartTime,SecurityUser::getLoginLockEndTime));
+        int result = iSecurityUserMapper.updateById(securityUser);
         return MxResult.result(result);
     }
 
@@ -174,7 +173,7 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setPassword(password);
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
-        int result = iSecurityUserMapper.update(securityUser, List.of(SecurityUser::getLastModifyTime,SecurityUser::getLastModifyUser,SecurityUser::getPassword));
+        int result = iSecurityUserMapper.updateById(securityUser);
         return MxResult.result(result);
     }
 
