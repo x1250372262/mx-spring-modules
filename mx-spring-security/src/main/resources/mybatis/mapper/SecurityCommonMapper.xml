@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mx.spring.security.web.mapper.ISecurityCommonMapper">
+
+    <!--创建人-->
+    <sql id="joinCreateUser">
+        LEFT JOIN sft_security_user su ON ${alias}.create_user = sc.id
+    </sql>
+    <!--最后修改人-->
+    <sql id="joinModifyUser">
+        LEFT JOIN sft_security_user se ON ${alias}.last_modify_user = sl.id
+    </sql>
+
+    <!-- 组合片段 -->
+    <sql id="commonUserJoins">
+        <include refid="joinCreateUser"/>
+        <include refid="joinModifyUser"/>
+    </sql>
+
+</mapper>
