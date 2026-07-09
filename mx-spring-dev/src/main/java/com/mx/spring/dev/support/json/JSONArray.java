@@ -1,6 +1,5 @@
 package com.mx.spring.dev.support.json;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -36,47 +35,20 @@ public class JSONArray implements Iterable<JSONObject> {
 
     // ==================== add ====================
 
-    public JSONArray add(Object value) {
-        switch (value) {
-            case null -> node.addNull();
-            case String s -> node.add(s);
-            case Integer i -> node.add(i);
-            case Long l -> node.add(l);
-            case Boolean b -> node.add(b);
-            case Double v -> node.add(v);
-            case JSONObject jsonObj -> node.add(jsonObj.objectNode());
-            case JSONArray jsonArr -> node.add(jsonArr.arrayNode());
-            case JsonNode jsonNode -> node.add(jsonNode);
-            default -> node.addPOJO(value);
+    public JSONArray add(JSONObject value) {
+        if (value == null) {
+            node.addNull();
+        } else {
+            node.add(value.objectNode());
         }
         return this;
     }
 
     // ==================== get ====================
 
-    public JSONObject getObj(int index) {
+    public JSONObject get(int index) {
         JsonNode n = node.get(index);
         return n == null || !n.isObject() ? null : new JSONObject((ObjectNode) n);
-    }
-
-    public JSONArray getArr(int index) {
-        JsonNode n = node.get(index);
-        return n == null || !n.isArray() ? null : new JSONArray((ArrayNode) n);
-    }
-
-    public String getStr(int index) {
-        JsonNode n = node.get(index);
-        return n == null || n.isNull() ? null : n.asText();
-    }
-
-    public Integer getInt(int index) {
-        JsonNode n = node.get(index);
-        return n == null || n.isNull() ? null : n.asInt();
-    }
-
-    public Long getLong(int index) {
-        JsonNode n = node.get(index);
-        return n == null || n.isNull() ? null : n.asLong();
     }
 
     // ==================== 转换 ====================
@@ -86,36 +58,9 @@ public class JSONArray implements Iterable<JSONObject> {
     }
 
     public <T> List<T> toList(Class<T> clazz) {
-        try {
-            return MAPPER.readValue(node.toString(),
-                    MAPPER.getTypeFactory().constructCollectionType(List.class, clazz));
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public List<Object> toList() {
-        List<Object> list = new ArrayList<>();
-        for (JsonNode n : node) {
-            if (n.isNull()) {
-                list.add(null);
-            } else if (n.isTextual()) {
-                list.add(n.asText());
-            } else if (n.isInt()) {
-                list.add(n.asInt());
-            } else if (n.isLong()) {
-                list.add(n.asLong());
-            } else if (n.isBoolean()) {
-                list.add(n.asBoolean());
-            } else if (n.isDouble()) {
-                list.add(n.asDouble());
-            } else if (n.isObject()) {
-                list.add(new JSONObject((ObjectNode) n));
-            } else if (n.isArray()) {
-                list.add(new JSONArray((ArrayNode) n));
-            } else {
-                list.add(n);
-            }
+        List<T> list = new ArrayList<>();
+        for (JSONObject obj : this) {
+            list.add(obj.toBean(clazz));
         }
         return list;
     }
@@ -124,9 +69,23 @@ public class JSONArray implements Iterable<JSONObject> {
     @SuppressWarnings("NullableProblems")
     public Iterator<JSONObject> iterator() {
         return StreamSupport.stream(node.spliterator(), false)
-                .filter(JsonNode::isObject)  // 过滤掉非对象节点
-                .map(n -> new JSONObject((ObjectNode) n)) // 转换为 JSONObject
+                // 过滤掉非对象节点
+                .filter(JsonNode::isObject)
+                // 转换为 JSONObject
+                .map(n -> new JSONObject((ObjectNode) n))
                 .iterator();
+    }
+
+    public static void main(String[] args) {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("name", "1");
+        jsonObject.put("age", "2");
+        JSONArray jsonArray = new JSONArray();
+        jsonArray.add(jsonObject);
+        for (JSONObject json : jsonArray) {
+            System.out.println(json.getStr("name"));
+            System.out.println(json.getStr("age"));
+        }
     }
 
     public int size() {
