@@ -7,14 +7,16 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 /**
  * Jackson ArrayNode 的便捷封装，用法类似 hutool 的 JSONArray
  *
  * @Author: mengxiang.
  */
-public class JSONArray {
+public class JSONArray implements Iterable<JSONObject> {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -116,6 +118,15 @@ public class JSONArray {
             }
         }
         return list;
+    }
+
+    @Override
+    @SuppressWarnings("NullableProblems")
+    public Iterator<JSONObject> iterator() {
+        return StreamSupport.stream(node.spliterator(), false)
+                .filter(JsonNode::isObject)  // 过滤掉非对象节点
+                .map(n -> new JSONObject((ObjectNode) n)) // 转换为 JSONObject
+                .iterator();
     }
 
     public int size() {
