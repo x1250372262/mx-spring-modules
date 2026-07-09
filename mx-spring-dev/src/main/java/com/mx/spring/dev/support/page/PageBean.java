@@ -82,4 +82,5 @@ public class PageBean implements Serializable {
         this.allowedSortFields.add(fieldName);
         return this;
     }
+
 }

@@ -28,8 +28,9 @@ public class PageHelper {
 
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final String ORDER_BY_DESC = "DESC";
 
-    public static <T> Page<T> in(PageBean pageBean) {
+    public static <T> Page<T> in(PageBean pageBean, String defaultOrderField, String defaultOrderSort) {
         if (pageBean == null) {
             return new Page<>(DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
         }
@@ -47,8 +48,21 @@ public class PageHelper {
             if (CollUtil.isNotEmpty(orderItems)) {
                 page.addOrder(orderItems);
             }
+        } else {
+            if (StringUtils.isNotBlank(defaultOrderField)) {
+                defaultOrderSort = StringUtils.upperCase(defaultOrderSort);
+                if (ORDER_BY_DESC.equals(defaultOrderSort)) {
+                    page.addOrder(OrderItem.desc(defaultOrderField.trim()));
+                } else {
+                    page.addOrder(OrderItem.asc(defaultOrderField.trim()));
+                }
+            }
         }
         return page;
+    }
+
+    public static <T> Page<T> in(PageBean pageBean) {
+        return in(pageBean, null, null);
     }
 
     /**
@@ -61,7 +75,7 @@ public class PageHelper {
     private static List<OrderItem> buildOrderItem(String[] fieldArray, String[] orderArray, Map<String, String> orderFieldMapping, Set<String> allowedSortFields) {
         List<OrderItem> list = new ArrayList<>();
         for (int i = 0; i < fieldArray.length; i++) {
-            String orderField = fieldArray[i];
+            String orderField = fieldArray[i].trim();
             // 如果白名单是空的，或者 当前字段不在白名单中，则跳过
             if (allowedSortFields == null || !allowedSortFields.contains(orderField)) {
                 continue;
@@ -71,7 +85,7 @@ public class PageHelper {
                 orderField = orderFieldMapping.get(orderField);
             }
             String orderSort = StringUtils.upperCase(orderArray.length == 1 ? orderArray[0] : orderArray[i]);
-            if ("DESC".equals(orderSort)) {
+            if (ORDER_BY_DESC.equals(orderSort)) {
                 list.add(OrderItem.desc(orderField));
             } else {
                 list.add(OrderItem.asc(orderField));
