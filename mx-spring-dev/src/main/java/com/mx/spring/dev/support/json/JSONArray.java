@@ -76,18 +76,6 @@ public class JSONArray implements Iterable<JSONObject> {
                 .iterator();
     }
 
-    public static void main(String[] args) {
-        JSONObject jsonObject = new JSONObject();
-        jsonObject.put("name", "1");
-        jsonObject.put("age", "2");
-        JSONArray jsonArray = new JSONArray();
-        jsonArray.add(jsonObject);
-        for (JSONObject json : jsonArray) {
-            System.out.println(json.getStr("name"));
-            System.out.println(json.getStr("age"));
-        }
-    }
-
     public int size() {
         return node.size();
     }
