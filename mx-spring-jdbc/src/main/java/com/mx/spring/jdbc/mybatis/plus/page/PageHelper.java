@@ -14,6 +14,8 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -41,7 +43,7 @@ public class PageHelper {
         //默认正序
         String orderSort = StringUtils.defaultIfBlank(pageBean.getOrderSort(), "ASC");
         if (StringUtils.isNotBlank(orderField)) {
-            List<OrderItem> orderItems = buildOrderItem(orderField.split(StrUtil.COMMA), orderSort.split(StrUtil.COMMA));
+            List<OrderItem> orderItems = buildOrderItem(orderField.split(StrUtil.COMMA), orderSort.split(StrUtil.COMMA), pageBean.getOrderFieldMapping(), pageBean.getAllowedSortFields());
             if (CollUtil.isNotEmpty(orderItems)) {
                 page.addOrder(orderItems);
             }
@@ -56,10 +58,18 @@ public class PageHelper {
      * {order:"asc,asc",field:"id,name"} order by id asc,name asc
      * {order:"asc,desc",field:"id,createTime"} order by id asc,create_time desc
      */
-    private static List<OrderItem> buildOrderItem(String[] fieldArray, String[] orderArray) {
+    private static List<OrderItem> buildOrderItem(String[] fieldArray, String[] orderArray, Map<String, String> orderFieldMapping, Set<String> allowedSortFields) {
         List<OrderItem> list = new ArrayList<>();
         for (int i = 0; i < fieldArray.length; i++) {
             String orderField = fieldArray[i];
+            // 如果白名单是空的，或者 当前字段不在白名单中，则跳过
+            if (allowedSortFields == null || !allowedSortFields.contains(orderField)) {
+                continue;
+            }
+            // 【核心修改】：如果配置了映射，则将前端传来的别名替换为真实的 SQL 表达式
+            if (orderFieldMapping != null && orderFieldMapping.containsKey(orderField)) {
+                orderField = orderFieldMapping.get(orderField);
+            }
             String orderSort = StringUtils.upperCase(orderArray.length == 1 ? orderArray[0] : orderArray[i]);
             if ("DESC".equals(orderSort)) {
                 list.add(OrderItem.desc(orderField));

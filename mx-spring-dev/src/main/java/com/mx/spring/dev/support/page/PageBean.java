@@ -6,6 +6,10 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * @Author: mengxiang.
@@ -41,4 +45,41 @@ public class PageBean implements Serializable {
      */
     private String orderSort;
 
+    // 1. 白名单：存放允许直接排序的普通字段
+    private Set<String> allowedSortFields;
+
+    // 新增：用于在 Service 层替换复杂排序表达式的映射
+    private Map<String, String> orderFieldMapping;
+
+    public PageBean(Integer page, Integer pageSize, String orderField, String orderSort) {
+        this.page = page;
+        this.pageSize = pageSize;
+        this.orderField = orderField;
+        this.orderSort = orderSort;
+    }
+
+    /**
+     * 设置排序字段映射
+     *
+     * @param alias          前端传入的别名
+     * @param realExpression 真实的 SQL 排序表达式
+     */
+    public PageBean addOrderMapping(String alias, String realExpression) {
+        if (this.orderFieldMapping == null) {
+            this.orderFieldMapping = new HashMap<>();
+        }
+        this.orderFieldMapping.put(alias, realExpression);
+        return this;
+    }
+
+    /**
+     * 添加允许的普通排序字段
+     */
+    public PageBean addAllowedSortField(String fieldName) {
+        if (this.allowedSortFields == null) {
+            this.allowedSortFields = new HashSet<>();
+        }
+        this.allowedSortFields.add(fieldName);
+        return this;
+    }
 }
