@@ -1,6 +1,5 @@
 package com.mx.spring.dev.support.page;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.Data;
 
 import java.io.Serial;
@@ -60,11 +59,5 @@ public class Pages<T> implements Serializable {
         this.pageSize = pageSize;
         this.pageCount = pageCount;
         this.recordCount = recordCount;
-    }
-
-    /** 从 MyBatis-Plus IPage 转换 */
-    public static <T> Pages<T> from(IPage<T> page) {
-        return new Pages<>(page.getCurrent(), page.getSize(),
-                page.getPages(), page.getTotal(), page.getRecords());
     }
 }
