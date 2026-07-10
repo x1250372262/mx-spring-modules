@@ -157,6 +157,8 @@ public class OperationLogAspect {
                 if (IpUtil.isIPv4(ip) && !Ipv4Util.isInnerIP(ip)) {
                     IpRegionBean ipRegionBean = IpRegionUtil.parse(ip);
                     securityOperationLog.setLocation(ipRegionBean.getCountry() + ipRegionBean.getProvince() + ipRegionBean.getCity() + ipRegionBean.getIsp());
+                } else {
+                    securityOperationLog.setLocation("");
                 }
             }
             applicationContext.publishEvent(new OperationLogEvent(this,securityOperationLog));
