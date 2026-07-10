@@ -161,7 +161,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_MENU_DELETE_TITLE_MSG, i18nKey = LOG_MENU_DELETE_TITLE_I18N_KEY)
     public void delete(String id) {
-        SecurityMenu menu = iSecurityMenuMapper.findByParentId(id, List.of(SecurityMenu::getId));
+        SecurityMenu menu = iSecurityMenuMapper.findByParentId(id);
         if (menu != null) {
             throw MxExceptionUtil.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
         }

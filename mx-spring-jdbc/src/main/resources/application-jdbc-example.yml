@@ -15,7 +15,7 @@ mybatis-plus:
     banner: false
     db-config:
       table-prefix: mx_  # 配置 MyBatis-Plus 操作表的默认前缀
-
+      column-format: "`%s`" #关键词自动加引号
 spring:
   datasource:
     datasource:

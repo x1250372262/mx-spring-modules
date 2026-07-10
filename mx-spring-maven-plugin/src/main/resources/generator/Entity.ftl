@@ -29,7 +29,7 @@ public static final String TABLE_NAME = "${tableName}";
     <#if field.varName == primaryKeyName>
         @TableId(value = Fields.${field.columnName?upper_case}, type = IdType.${idType})
     <#else>
-        @TableField(value = Fields.${field.columnName?upper_case})
+        @TableField(value = Fields.${field.columnName?upper_case}, keepGlobalFormat = true)
     </#if>
     private ${field.varType} ${field.varName};
 

@@ -1,6 +1,5 @@
 package com.mx.spring.security.web.mapper;
 
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import com.mx.spring.security.base.model.SecurityMenu;
 import com.mx.spring.security.base.vo.SecurityMenuNavVO;
@@ -36,7 +35,7 @@ public interface ISecurityMenuMapper extends MxBaseMapper<SecurityMenu> {
      * @return
      * @throws Exception
      */
-    default SecurityMenu findByParentId(String parentId, List<SFunction<SecurityMenu, ?>> fields) {
-        return getSafeOne(lambdaQuery().eq(SecurityMenu::getParentId, parentId).select(fields));
+    default SecurityMenu findByParentId(String parentId) {
+        return getSafeOne(lambdaQuery().eq(SecurityMenu::getParentId, parentId));
     }
 }
