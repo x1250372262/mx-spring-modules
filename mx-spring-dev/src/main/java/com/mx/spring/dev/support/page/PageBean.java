@@ -6,10 +6,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @Author: mengxiang.
@@ -46,7 +43,7 @@ public class PageBean implements Serializable {
     private String orderSort;
 
     // 1. 白名单：存放允许直接排序的普通字段
-    private Set<String> allowedSortFields;
+    private List<String> allowedSortFields;
 
     // 新增：用于在 Service 层替换复杂排序表达式的映射
     private Map<String, String> orderFieldMapping;
@@ -77,7 +74,7 @@ public class PageBean implements Serializable {
      */
     public PageBean addAllowedSortField(String fieldName) {
         if (this.allowedSortFields == null) {
-            this.allowedSortFields = new HashSet<>();
+            this.allowedSortFields = new ArrayList<>();
         }
         this.allowedSortFields.add(fieldName);
         return this;

@@ -72,7 +72,7 @@ public class PageHelper {
      * {order:"asc,asc",field:"id,name"} order by id asc,name asc
      * {order:"asc,desc",field:"id,createTime"} order by id asc,create_time desc
      */
-    private static List<OrderItem> buildOrderItem(String[] fieldArray, String[] orderArray, Map<String, String> orderFieldMapping, Set<String> allowedSortFields) {
+    private static List<OrderItem> buildOrderItem(String[] fieldArray, String[] orderArray, Map<String, String> orderFieldMapping, List<String> allowedSortFields) {
         List<OrderItem> list = new ArrayList<>();
         for (int i = 0; i < fieldArray.length; i++) {
             String orderField = fieldArray[i].trim();
@@ -80,9 +80,14 @@ public class PageHelper {
             if (allowedSortFields == null || !allowedSortFields.contains(orderField)) {
                 continue;
             }
+            boolean isMapping = false;
             // 【核心修改】：如果配置了映射，则将前端传来的别名替换为真实的 SQL 表达式
             if (orderFieldMapping != null && orderFieldMapping.containsKey(orderField)) {
                 orderField = orderFieldMapping.get(orderField);
+                isMapping = true;
+            }
+            if(!isMapping){
+                orderField = StrUtil.toUnderlineCase(orderField);
             }
             String orderSort = StringUtils.upperCase(orderArray.length == 1 ? orderArray[0] : orderArray[i]);
             if (ORDER_BY_DESC.equals(orderSort)) {
