@@ -15,7 +15,6 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -30,7 +29,7 @@ public class PageHelper {
     private static final int DEFAULT_PAGE_SIZE = 10;
     private static final String ORDER_BY_DESC = "DESC";
 
-    public static <T> Page<T> in(PageBean pageBean, String defaultOrderField, String defaultOrderSort) {
+    public static <T> Page<T> in(PageBean pageBean) {
         if (pageBean == null) {
             return new Page<>(DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
         }
@@ -48,21 +47,8 @@ public class PageHelper {
             if (CollUtil.isNotEmpty(orderItems)) {
                 page.addOrder(orderItems);
             }
-        } else {
-            if (StringUtils.isNotBlank(defaultOrderField)) {
-                defaultOrderSort = StringUtils.upperCase(defaultOrderSort);
-                if (ORDER_BY_DESC.equals(defaultOrderSort)) {
-                    page.addOrder(OrderItem.desc(defaultOrderField.trim()));
-                } else {
-                    page.addOrder(OrderItem.asc(defaultOrderField.trim()));
-                }
-            }
         }
         return page;
-    }
-
-    public static <T> Page<T> in(PageBean pageBean) {
-        return in(pageBean, null, null);
     }
 
     /**
@@ -86,7 +72,7 @@ public class PageHelper {
                 orderField = orderFieldMapping.get(orderField);
                 isMapping = true;
             }
-            if(!isMapping){
+            if (!isMapping) {
                 orderField = StrUtil.toUnderlineCase(orderField);
             }
             String orderSort = StringUtils.upperCase(orderArray.length == 1 ? orderArray[0] : orderArray[i]);

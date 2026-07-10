@@ -12,9 +12,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.context.MessageSourceResolvable;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
@@ -29,7 +29,6 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.lang.reflect.Field;
-import java.util.stream.Collectors;
 
 /**
  * @Author: mengxiang.
@@ -104,7 +103,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MxException.class)
     public MxResult businessException(MxException e) {
         String msg = I18nHelper.getMsg(e.getI18nKey(), e.getMessage());
-        if(!e.isI18nFlag()){
+        if (!e.isI18nFlag()) {
             msg = e.getMessage();
         }
         return MxResult.create(e.getCode()).msg(msg);

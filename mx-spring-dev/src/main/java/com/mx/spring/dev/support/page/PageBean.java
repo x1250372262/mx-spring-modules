@@ -3,10 +3,14 @@ package com.mx.spring.dev.support.page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @Author: mengxiang.
@@ -78,6 +82,13 @@ public class PageBean implements Serializable {
         }
         this.allowedSortFields.add(fieldName);
         return this;
+    }
+
+    public void applyDefaultSort(String defaultField, String defaultSort) {
+        if (StringUtils.isBlank(this.orderField) && StringUtils.isNotBlank(defaultField)) {
+            this.orderField = defaultField;
+            this.orderSort = defaultSort;
+        }
     }
 
 }

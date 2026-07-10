@@ -42,11 +42,6 @@ public class MxResult implements Serializable {
     public MxResult() {
     }
 
-    @JsonIgnore
-    public boolean isSuccess() {
-        return Code.SUCCESS.code().equals(code());
-    }
-
     public static MxResult create() {
         return new MxResult();
     }
@@ -128,7 +123,6 @@ public class MxResult implements Serializable {
         return fail().data(data);
     }
 
-
     public static MxResult sameName() {
         String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
         return MxResult.create(Code.FIELDS_EXISTS.code()).msg(StrUtil.format(i18nMsg, "名称"));
@@ -153,6 +147,11 @@ public class MxResult implements Serializable {
 
     public static boolean checkVersion(Object var1, Object var2) {
         return !Objects.equals(var1, var2);
+    }
+
+    @JsonIgnore
+    public boolean isSuccess() {
+        return Code.SUCCESS.code().equals(code());
     }
 
     public String toJson() {

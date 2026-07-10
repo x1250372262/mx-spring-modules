@@ -1,6 +1,5 @@
 package com.mx.spring.dev.result.jackson;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,7 +7,6 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import com.mx.spring.dev.result.MxResult;
 
 import java.io.IOException;
-import java.util.Map;
 
 public class MxResultSerializer extends JsonSerializer<MxResult> {
 

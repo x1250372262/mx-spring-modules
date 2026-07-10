@@ -2,12 +2,10 @@ package com.mx.spring.dev.util;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.json.JSON;
-import com.mx.spring.dev.support.json.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashMap;
@@ -64,9 +62,9 @@ public class MxHttpUtil {
     }
 
     public static void main(String[] args) {
-        Map<String,Object> param = new HashMap<>();
-        param.put("productName","手机");
-       MxResult result =  get("http://localhost:8080/mx/demo/product/list", param);
+        Map<String, Object> param = new HashMap<>();
+        param.put("productName", "手机");
+        MxResult result = get("http://localhost:8080/mx/demo/product/list", param);
         System.out.println(result.toJson());
     }
 }

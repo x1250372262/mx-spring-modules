@@ -1,4 +1,5 @@
 package com.mx.spring.dev.util;
+
 import cn.hutool.core.convert.Convert;
 
 import java.math.BigDecimal;
@@ -23,18 +24,6 @@ public class MathCalcUtil {
 
     private RoundingMode roundingMode = RoundingMode.HALF_EVEN;
 
-    public static MathCalcUtil bind(double value) {
-        return new MathCalcUtil(value);
-    }
-
-    public static MathCalcUtil bind(String value) {
-        return new MathCalcUtil(value);
-    }
-
-    public static MathCalcUtil bind(BigDecimal value) {
-        return new MathCalcUtil(value);
-    }
-
     private MathCalcUtil(double value) {
         this.value = new BigDecimal(Double.toString(value));
     }
@@ -45,6 +34,18 @@ public class MathCalcUtil {
 
     private MathCalcUtil(BigDecimal value) {
         this.value = value;
+    }
+
+    public static MathCalcUtil bind(double value) {
+        return new MathCalcUtil(value);
+    }
+
+    public static MathCalcUtil bind(String value) {
+        return new MathCalcUtil(value);
+    }
+
+    public static MathCalcUtil bind(BigDecimal value) {
+        return new MathCalcUtil(value);
     }
 
     //

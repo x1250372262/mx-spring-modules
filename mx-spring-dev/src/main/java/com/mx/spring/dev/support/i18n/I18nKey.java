@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
  * @Time: 12:00.
  * @Description: 校验字段国际化 key 标记，不配时回退到注解自身的 message
  */
-@Target({ElementType.FIELD,ElementType.PARAMETER})
+@Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface I18nKey {
     String value();

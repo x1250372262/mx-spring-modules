@@ -18,16 +18,11 @@ public class IpRegionBean implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
-
-    private String country;
-
-    private String province;
-
-    private String city;
-
-    private String isp;
-
     private static final String ZERO = "0";
+    private String country;
+    private String province;
+    private String city;
+    private String isp;
 
     public IpRegionBean(String country, String province, String city, String isp) {
         this.country = normalize(country);

@@ -1,10 +1,7 @@
 package com.mx.spring.dev.exception;
 
-import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.code.ICode;
-import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.support.i18n.I18nHelper;
 import lombok.Getter;
 
 /**
@@ -18,7 +15,6 @@ public class MxException extends RuntimeException {
     private final String i18nKey;
 
     private boolean i18nFlag = true;
-
 
 
     public MxException(String message) {
@@ -45,7 +41,7 @@ public class MxException extends RuntimeException {
         this.i18nKey = code.i18nKey();
     }
 
-    public MxException(ICode code, String message,boolean is18n) {
+    public MxException(ICode code, String message, boolean is18n) {
         super(message);
         this.code = code.code();
         this.i18nKey = code.i18nKey();

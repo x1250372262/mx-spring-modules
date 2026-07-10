@@ -13,32 +13,33 @@ import com.mx.spring.dev.support.i18n.I18nHelper;
  */
 public class MxExceptionUtil {
 
-    public static MxException create(ICode code){
+    public static MxException create(ICode code) {
         return new MxException(code);
     }
 
-    public static MxException create(ICode code,String msg){
-        return new MxException(code,msg);
+    public static MxException create(ICode code, String msg) {
+        return new MxException(code, msg);
     }
 
-    public static MxException noData(){
+    public static MxException noData() {
         return new MxException(Code.NO_DATA);
     }
 
-    public static MxException error(){
+    public static MxException error() {
         return new MxException(Code.ERROR);
     }
-    public static MxException sameName(){
+
+    public static MxException sameName() {
         String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
-        return new MxException(Code.FIELDS_EXISTS, StrUtil.format(i18nMsg, "名称"),false);
+        return new MxException(Code.FIELDS_EXISTS, StrUtil.format(i18nMsg, "名称"), false);
     }
 
-    public static MxException sameData(String msg){
+    public static MxException sameData(String msg) {
         String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
-        return new MxException(Code.FIELDS_EXISTS,StrUtil.format(i18nMsg, msg),false);
+        return new MxException(Code.FIELDS_EXISTS, StrUtil.format(i18nMsg, msg), false);
     }
 
-    public static MxException noVersion(){
+    public static MxException noVersion() {
         return new MxException(Code.VERSION_NOT_SAME);
     }
 
@@ -57,9 +58,9 @@ public class MxExceptionUtil {
         }
     }
 
-    public static void assertAffected(int rows, ICode code,String msg) {
+    public static void assertAffected(int rows, ICode code, String msg) {
         if (rows <= 0) {
-            throw new MxException(code,msg);
+            throw new MxException(code, msg);
         }
     }
 
@@ -78,9 +79,9 @@ public class MxExceptionUtil {
         }
     }
 
-    public static void assertAffected(boolean isSuccess, ICode code,String msg) {
+    public static void assertAffected(boolean isSuccess, ICode code, String msg) {
         if (!isSuccess) {
-            throw new MxException(code,msg);
+            throw new MxException(code, msg);
         }
     }
 
