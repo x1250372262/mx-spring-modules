@@ -63,4 +63,25 @@ public class MxExceptionUtil {
         }
     }
 
+    /**
+     * 检测 MyBatis 影响行数，小于等于 0 直接抛异常
+     */
+    public static void assertAffected(boolean isSuccess) {
+        if (!isSuccess) {
+            throw error();
+        }
+    }
+
+    public static void assertAffected(boolean isSuccess, ICode code) {
+        if (!isSuccess) {
+            throw new MxException(code);
+        }
+    }
+
+    public static void assertAffected(boolean isSuccess, ICode code,String msg) {
+        if (!isSuccess) {
+            throw new MxException(code,msg);
+        }
+    }
+
 }
