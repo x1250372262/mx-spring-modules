@@ -161,7 +161,7 @@ public class OperationLogAspect {
                     securityOperationLog.setLocation("");
                 }
             }
-            applicationContext.publishEvent(new OperationLogEvent(securityOperationLog));
+            applicationContext.publishEvent(new OperationLogEvent(this,securityOperationLog));
         } catch (Exception exp) {
             log.error("==日志记录异常==");
             log.error("异常信息:{}", exp.getMessage());

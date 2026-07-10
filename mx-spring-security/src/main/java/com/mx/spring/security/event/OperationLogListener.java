@@ -23,7 +23,7 @@ public class OperationLogListener {
     @Order
     @EventListener(OperationLogEvent.class)
     public void saveSysLog(OperationLogEvent event) {
-        SecurityOperationLog securityOperationLog = (SecurityOperationLog) event.getSource();
+        SecurityOperationLog securityOperationLog = event.getSecurityOperationLog();
         if (securityOperationLog != null) {
             iSecurityOperationLogMapper.insert(securityOperationLog);
         }

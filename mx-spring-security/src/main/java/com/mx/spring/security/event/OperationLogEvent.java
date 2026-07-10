@@ -1,14 +1,21 @@
 package com.mx.spring.security.event;
 
-import org.springframework.context.ApplicationEvent;
+import com.mx.spring.dev.support.event.MxBaseEvent;
+import com.mx.spring.security.base.model.SecurityOperationLog;
+import lombok.Data;
 
 /**
  * @Author: mengxiang.
  * @create: 2021-09-06 17:20
  * @Description:
  */
-public class OperationLogEvent extends ApplicationEvent {
-    public OperationLogEvent(Object object) {
+@Data
+public class OperationLogEvent extends MxBaseEvent {
+
+    public final SecurityOperationLog securityOperationLog;
+
+    public OperationLogEvent(Object object, SecurityOperationLog securityOperationLog) {
         super(object);
+        this.securityOperationLog = securityOperationLog;
     }
 }
