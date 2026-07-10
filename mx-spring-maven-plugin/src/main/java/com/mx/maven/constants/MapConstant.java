@@ -22,5 +22,6 @@ public class MapConstant {
     public static final String COLUMN_LIST = "columnList";
     public static final String PRIMARY_KEY_COLUMN_NAME = "primaryKeyColumnName";
     public static final String PRIMARY_KEY_JDBC_TYPE = "primaryKeyJdbcType";
+    public static final String KEEP_GLOBAL_FORMAT = "keepGlobalFormat";
 
 }

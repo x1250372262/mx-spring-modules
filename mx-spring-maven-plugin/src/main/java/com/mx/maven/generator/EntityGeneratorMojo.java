@@ -114,6 +114,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         String tableListStr = YmlUtil.getStr(entityYml, "table-list", "");
         String tableExcludeStr = YmlUtil.getStr(entityYml, "table-exclude-list", "");
         boolean generateMapper = YmlUtil.getBool(entityYml, "generate-mapper", false);
+        boolean keepGlobalFormat = YmlUtil.getBool(entityYml, "keep-global-format", false);
 
         // Mapper 配置（generateMapper=true 时才需要）
         // 支持两种格式：
@@ -186,7 +187,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
             String modelName = resolveModelName(tableName, prefixes);
             String rawTableName = stripPrefix(tableName, prefixes);
             // 生成实体类
-            buildModel(tableMeta, modelName, rawTableName, packageName, idType, entityOutputDir);
+            buildModel(tableMeta, modelName, rawTableName, packageName, idType, entityOutputDir, keepGlobalFormat);
             // 是否生成 Mapper（每个目标独立配置包名、输出目录、xml路径）
             if (generateMapper) {
                 for (MapperTarget target : mapperTargets) {
@@ -200,7 +201,8 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
     // ==================== Mapper ====================
 
     private void buildModel(TableMeta tableMeta, String modelName, String tableName,
-                            String packageName, String idType, String baseDir) {
+                            String packageName, String idType, String baseDir,
+                            boolean keepGlobalFormat) {
         Map<String, Object> propMap = baseProp();
         propMap.put(PACKAGE_NAME, packageName);
         propMap.put(TABLE_NAME, tableName);
@@ -212,6 +214,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         }
         String pkField = tableMeta.getPkSet().get(0);
         propMap.put(PRIMARY_KEY_NAME, StringUtils.uncapitalize(ModelUtil.propertyNameToFieldName(pkField)));
+        propMap.put(KEEP_GLOBAL_FORMAT, keepGlobalFormat);
 
         List<Attr> fieldList = new ArrayList<>();
         List<Attr> fieldConstantList = new ArrayList<>();

@@ -38,6 +38,8 @@ mx:
       output-dir:
       # 默认 false，只生成实体类
       generate-mapper: true
+      # 是否添加是否保持使用全局
+      keep-global-format: true
 
     mapper:
       # 映射器接口包名（必填），如 com.example.mapper
