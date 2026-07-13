@@ -37,7 +37,17 @@ public class UploadController {
             file.transferTo(tempFile);
             return uploadService.upload(tempFile);
         } finally {
-            FileUtil.del(tempFile);
+            for (int i = 0; i < 3; i++) {
+                if (FileUtil.del(tempFile)) {
+                    break;
+                }
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+//            FileUtil.del(tempFile);
         }
     }
 
