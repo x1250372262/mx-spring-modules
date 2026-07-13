@@ -10,7 +10,7 @@ import java.util.Date;
  * @Time: 12:00.
  * @Description: 日期工具类
  */
-public class DateUtil {
+public class DateTimeUtil {
 
     public static final long SECOND = 1000L;
 
@@ -32,7 +32,7 @@ public class DateUtil {
 
     public static final String YYYY_MM_DD_HH_MM = "yyyy-MM-dd HH:mm";
 
-    private DateUtil() {
+    private DateTimeUtil() {
 
     }
 
