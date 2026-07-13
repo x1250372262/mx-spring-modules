@@ -28,5 +28,4 @@ public class FileInfo implements Serializable {
     private Upload upload;
     private String newFileName;
     private String resourcePath;
-    private InputStream inputStream;
 }

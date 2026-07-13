@@ -1,5 +1,6 @@
 package com.mx.spring.upload.adapter.impl;
 
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.upload.UploadConfig;
@@ -9,6 +10,7 @@ import io.minio.PutObjectArgs;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
+import java.io.InputStream;
 
 import static com.mx.spring.dev.result.MxResult.create;
 import static com.mx.spring.dev.result.MxResult.ok;
@@ -46,10 +48,10 @@ public class MinioUploadAdapter extends AbstractUploadAdapter {
         if (StringUtils.isNotBlank(config.getPrefix())) {
             fileName = config.getPrefix() + fileName;
         }
-        try {
+        try (InputStream in = FileUtil.getInputStream(srcFile.toPath())) {
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(config.getMinio().getBucket()).object(fileName)
-                    .stream(fileInfo.getInputStream(), fileInfo.getFileSize(), -1)
+                    .stream(in, fileInfo.getFileSize(), -1)
                     .contentType(fileInfo.getType()).build());
             return ok();
         } catch (Exception e) {

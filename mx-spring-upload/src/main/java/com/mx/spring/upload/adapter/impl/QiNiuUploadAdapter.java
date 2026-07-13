@@ -1,10 +1,10 @@
 package com.mx.spring.upload.adapter.impl;
 
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.upload.UploadConfig;
 import com.mx.spring.upload.bean.FileInfo;
-import com.qiniu.common.QiniuException;
 import com.qiniu.storage.Configuration;
 import com.qiniu.storage.Region;
 import com.qiniu.storage.UploadManager;
@@ -12,6 +12,7 @@ import com.qiniu.util.Auth;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
+import java.io.InputStream;
 
 import static com.mx.spring.dev.result.MxResult.create;
 import static com.mx.spring.dev.result.MxResult.ok;
@@ -52,10 +53,10 @@ public class QiNiuUploadAdapter extends AbstractUploadAdapter {
         if (StringUtils.isNotBlank(config.getPrefix())) {
             fileName = config.getPrefix() + fileName;
         }
-        try {
-            uploadManager.put(fileInfo.getInputStream(), fileName, upToken, null, null);
+        try (InputStream in = FileUtil.getInputStream(srcFile.toPath())) {
+            uploadManager.put(in, fileName, upToken, null, null);
             return ok();
-        } catch (QiniuException e) {
+        } catch (Exception e) {
             return create(UPLOAD_ERROR).msg(StrUtil.format(UPLOAD_ERROR.msg(), e.getMessage()));
         }
     }

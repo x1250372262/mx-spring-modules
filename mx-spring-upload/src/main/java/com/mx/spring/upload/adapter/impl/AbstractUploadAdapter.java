@@ -213,8 +213,7 @@ public abstract class AbstractUploadAdapter implements IUploadAdapter {
         Upload upload = getUpload(type, hash);
         String newFileName = getNewFileName(type, hash, extName);
         String resourcePath = getResourcePath(type);
-        return new FileInfo(hash, file.length(), fileName, extName, type, upload, newFileName,
-                resourcePath, FileUtil.getInputStream(file));
+        return new FileInfo(hash, file.length(), fileName, extName, type, upload, newFileName,resourcePath);
     }
 
     protected Thumbnails.Builder<BufferedImage> createThumb(File file, String type, String extName) throws Exception {

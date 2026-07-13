@@ -1,5 +1,7 @@
 package com.mx.spring.upload.adapter.impl;
 
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.StrUtil;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.model.PutObjectRequest;
@@ -9,10 +11,12 @@ import com.mx.spring.upload.bean.FileInfo;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
+import java.io.InputStream;
 
 import static com.mx.spring.dev.result.MxResult.create;
 import static com.mx.spring.dev.result.MxResult.ok;
 import static com.mx.spring.upload.code.UploadCode.UPLOAD_ALI_CONFIG_ERROR;
+import static com.mx.spring.upload.code.UploadCode.UPLOAD_ERROR;
 
 /**
  * @Author: mengxiang.
@@ -45,9 +49,13 @@ public class AliUploadAdapter extends AbstractUploadAdapter {
         if (StringUtils.isNotBlank(config.getPrefix())) {
             fileName = config.getPrefix() + fileName;
         }
-        PutObjectRequest req = new PutObjectRequest(config.getAli().getBucket(), fileName, fileInfo.getInputStream());
-        ossClient.putObject(req);
-        return ok();
+        try (InputStream in = FileUtil.getInputStream(srcFile.toPath())) {
+            PutObjectRequest req = new PutObjectRequest(config.getAli().getBucket(), fileName, in);
+            ossClient.putObject(req);
+            return ok();
+        } catch (Exception e) {
+            return create(UPLOAD_ERROR).msg(StrUtil.format(UPLOAD_ERROR.msg(), e.getMessage()));
+        }
     }
 
     @Override
