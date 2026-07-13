@@ -9,7 +9,7 @@ import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.util.BeanUtil;
-import com.mx.spring.dev.util.DateUtil;
+import com.mx.spring.dev.util.DateTimeUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.annotation.OperationLog;
@@ -74,7 +74,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         //锁住了
         if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() < securityUser.getLoginLockEndTime()) {
             String msg = SECURITY_LOGIN_USER_LOCKED.msg();
-            msg = StrUtil.format(msg, DateUtil.formatTime(securityUser.getLoginLockEndTime(), DateUtil.YYYY_MM_DD_HH_MM_SS));
+            msg = StrUtil.format(msg, DateTimeUtil.formatTime(securityUser.getLoginLockEndTime(), DateTimeUtil.YYYY_MM_DD_HH_MM_SS));
             throw MxExceptionUtil.create(SECURITY_LOGIN_USER_LOCKED, msg);
         } else if (Objects.equals(Constants.BOOL_TRUE, securityUser.getLoginLockStatus()) && System.currentTimeMillis() > securityUser.getLoginLockEndTime()) {
             securityUser.setLoginLockStatus(Constants.BOOL_FALSE);
@@ -92,7 +92,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
             if (config.getErrorCount() > 0 && securityUser.getLoginErrorCount() >= config.getErrorCount()) {
                 securityUser.setLoginLockStatus(Constants.BOOL_TRUE);
                 securityUser.setLoginLockStartTime(System.currentTimeMillis());
-                securityUser.setLoginLockEndTime(System.currentTimeMillis() + DateUtil.DAY);
+                securityUser.setLoginLockEndTime(System.currentTimeMillis() + DateTimeUtil.DAY);
             }
             iSecurityUserMapper.updateById(securityUser);
             throw MxExceptionUtil.create(SECURITY_LOGIN_USER_NAME_OR_PASSWORD_ERROR);
