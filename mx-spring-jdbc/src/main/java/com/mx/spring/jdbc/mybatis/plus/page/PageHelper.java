@@ -102,4 +102,12 @@ public class PageHelper {
         return new Pages<>(page.getCurrent(), page.getSize(),
                 page.getPages(), page.getTotal(), page.getRecords());
     }
+
+    public static <T> Page<T> noPage(){
+        return new Page<>(1,-1);
+    }
+
+    public static <T> Page<T> in(int page,int pageSize){
+        return new Page<>(page,pageSize);
+    }
 }

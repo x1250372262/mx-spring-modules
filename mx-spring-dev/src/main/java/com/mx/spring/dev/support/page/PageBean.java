@@ -59,6 +59,11 @@ public class PageBean implements Serializable {
         this.orderSort = orderSort;
     }
 
+    public PageBean(Integer page, Integer pageSize) {
+        this.page = page;
+        this.pageSize = pageSize;
+    }
+
     /**
      * 设置排序字段映射
      *
