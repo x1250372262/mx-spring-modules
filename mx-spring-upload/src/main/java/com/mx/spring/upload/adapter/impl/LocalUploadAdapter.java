@@ -35,14 +35,14 @@ public class LocalUploadAdapter extends AbstractUploadAdapter {
     @Override
     protected MxResult saveFile(File srcFile, FileInfo fileInfo) {
         if (fileStorageDir == null || !fileStorageDir.exists()) {
-            fileStorageDir = FileUtil.mkdir(config.getLocal().getFileStoragePath());
+            fileStorageDir = new File(config.getLocal().getFileStoragePath());
         }
         try {
             File targetFile = new File(fileStorageDir, fileInfo.getNewFileName());
             if (!targetFile.getParentFile().exists()) {
                 FileUtil.mkdir(targetFile.getParentFile());
             }
-            FileUtil.writeBytes(FileUtil.readBytes(srcFile), targetFile);
+            FileUtil.copy(srcFile, targetFile, true);
             return ok();
         } catch (Exception e) {
             return create(UPLOAD_ERROR).msg(StrUtil.format(UPLOAD_ERROR.msg(), e.getMessage()));
