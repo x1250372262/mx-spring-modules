@@ -11,10 +11,9 @@
         LEFT JOIN sft_security_user se ON ${alias}.last_modify_user = sl.id
     </sql>
 
-    <!-- 组合片段 -->
     <sql id="commonUserJoins">
-        <include refid="joinCreateUser"/>
-        <include refid="joinModifyUser"/>
+        <include refid="com.mx.spring.security.web.mapper.ISecurityCommonMapper.joinCreateUser"/>
+        <include refid="com.mx.spring.security.web.mapper.ISecurityCommonMapper.joinModifyUser"/>
     </sql>
 
 </mapper>
