@@ -11,5 +11,8 @@
         LEFT JOIN sft_security_user sl ON ${alias}.last_modify_user = sl.id
     </sql>
 
-
+    <sql id="commonUserJoins">
+        <include refid="com.mx.spring.security.web.mapper.ISecurityCommonMapper.joinCreateUser"/>
+        <include refid="com.mx.spring.security.web.mapper.ISecurityCommonMapper.joinModifyUser"/>
+    </sql>
 </mapper>
