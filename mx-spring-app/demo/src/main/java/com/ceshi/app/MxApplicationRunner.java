@@ -22,6 +22,6 @@ public class MxApplicationRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        netty.websocketManager().start();
+//        netty.websocketManager().start();
     }
 }

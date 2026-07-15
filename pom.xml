@@ -21,6 +21,7 @@
         <module>mx-spring-redis</module>
         <module>mx-spring-security</module>
         <module>mx-spring-sms</module>
+        <module>mx-spring-task</module>
         <module>mx-spring-upload</module>
         <module>mx-spring-work-robot</module>
     </modules>
@@ -330,6 +331,11 @@
             <dependency>
                 <groupId>com.mx.modules</groupId>
                 <artifactId>mx-spring-sms</artifactId>
+                <version>${version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mx.modules</groupId>
+                <artifactId>mx-spring-task</artifactId>
                 <version>${version}</version>
             </dependency>
             <dependency>

@@ -45,6 +45,7 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
                 "/mx/security/login/logout",
                 "/mx/security/scan/login/**",
                 "/mx/upload/**",
+                "/mx/task/**",
                 "/druid/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();
         if (StringUtils.isNotBlank(excludePathPatterns)) {

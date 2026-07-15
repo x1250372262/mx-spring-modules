@@ -24,8 +24,12 @@
         </dependency>
         <dependency>
             <groupId>com.mx.modules</groupId>
-            <artifactId>mx-spring-redis</artifactId>
+            <artifactId>mx-spring-task</artifactId>
         </dependency>
+<!--        <dependency>-->
+<!--            <groupId>com.mx.modules</groupId>-->
+<!--            <artifactId>mx-spring-redis</artifactId>-->
+<!--        </dependency>-->
         <dependency>
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-netty</artifactId>
@@ -59,7 +63,7 @@
                 <groupId>com.mx.modules</groupId>
                 <artifactId>mx-spring-maven-plugin</artifactId>
             </plugin>
-            <!-- 打 jar 时排除配置文件（运行时从 conf/ 加载） -->
+<!--             打 jar 时排除配置文件（运行时从 conf/ 加载）-->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

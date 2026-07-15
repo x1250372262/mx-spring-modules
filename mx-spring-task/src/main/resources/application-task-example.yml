@@ -1,0 +1,16 @@
+mx:
+  task:
+    # 是否开启任务模块，默认 true
+    enabled: true
+
+    # 调度线程池大小，默认 4
+    pool-size: 4
+
+    # 任务级配置，会覆盖 @MxJob 注解中的值
+    jobs:
+      clearCache:
+        cron: "0 */10 * * * ?"      # 覆盖注解中的 cron
+        auto-start: true             # 覆盖注解中的 autoStart
+      syncOrder:
+        cron: "0 */1 * * * ?"
+        auto-start: false

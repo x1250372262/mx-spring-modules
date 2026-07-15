@@ -13,7 +13,7 @@ import org.springframework.context.annotation.ComponentScan;
  * @Description: 全局异常处理
  */
 @MxSpringBootApplication
-@ComponentScan(basePackages = "com.ceshi")
+@ComponentScan(basePackages = "com.ceshi.app")
 @Slf4j
 @MapperScan(basePackages = "com.ceshi.app.mapper")
 public class MxAppApplication {
