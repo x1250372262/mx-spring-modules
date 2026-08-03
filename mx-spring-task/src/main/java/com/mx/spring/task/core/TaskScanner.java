@@ -59,6 +59,7 @@ public class TaskScanner implements ApplicationListener<ApplicationReadyEvent> {
             String name = annotation.name();
             // provider → 注解兜底
             String cron = StringUtils.defaultIfBlank(configProvider.getCron(name), annotation.cron());
+            // 即使没有 cron 也注册，方便后续通过接口动态配置 cron 后再启动
             if (StringUtils.isBlank(cron)) {
                 log.error("任务 {} 未配置 cron 表达式，跳过注册", name);
                 continue;

@@ -1,6 +1,8 @@
 package com.mx.spring.task.config;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.HashMap;
@@ -33,17 +35,19 @@ public class TaskConfig {
     private Map<String, JobConfig> jobs = new HashMap<>();
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class JobConfig {
 
         /**
          * cron表达式，覆盖注解中的 cron
          */
-        private String cron;
+        private String cron = "";
 
         /**
          * 是否自动启动，覆盖注解中的 autoStart
          */
-        private Boolean autoStart;
+        private Boolean autoStart = true;
 
     }
 

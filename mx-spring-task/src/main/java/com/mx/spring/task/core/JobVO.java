@@ -13,19 +13,23 @@ import lombok.Data;
 public class JobVO {
 
     private String name;
+    private String jobId;
     private String cron;
     private Boolean autoStart;
     private Long initialDelay;
     private String description;
+    private Boolean oneShot;
     private String status;
 
     public static JobVO from(JobInfo info) {
         return JobVO.builder()
                 .name(info.getName())
+                .jobId(info.getJobId())
                 .cron(info.getCron())
                 .autoStart(info.isAutoStart())
                 .initialDelay(info.getInitialDelay())
                 .description(info.getDescription())
+                .oneShot(info.isOneShot())
                 .status(info.getStatus().name())
                 .build();
     }

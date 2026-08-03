@@ -13,6 +13,8 @@ import com.mx.spring.dev.support.qrcode.bean.QrCodeResult;
 import com.mx.spring.dev.util.DateTimeUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -29,6 +31,7 @@ import java.nio.charset.Charset;
 @Component
 @Getter
 @RequiredArgsConstructor
+@ConditionalOnClass(name = "com.google.zxing.qrcode.decoder.ErrorCorrectionLevel")
 public class QrCodeFactory {
 
     private final MxConfig mxConfig;

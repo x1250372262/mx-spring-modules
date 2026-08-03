@@ -1,15 +1,20 @@
 package com.mx.spring.task.core;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.mx.spring.dev.exception.MxExceptionUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.config.CronTask;
 import org.springframework.scheduling.config.ScheduledTask;
 import org.springframework.scheduling.config.ScheduledTaskRegistrar;
+import org.springframework.scheduling.support.CronExpression;
 
 import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,20 +56,130 @@ public class TaskManager implements DisposableBean {
         if (jobs.containsKey(name)) {
             throw new IllegalArgumentException("任务已存在:" + name);
         }
-        if (jobInfo.getCron() == null || jobInfo.getCron().isBlank()) {
-            throw new IllegalArgumentException("任务 cron 不能为空:" + name);
-        }
         jobs.put(name, jobInfo);
         log.info("注册任务:{}", name);
+        // 没有 cron 的任务先注册但不启动，等待动态配置 cron 后再启动
         if (jobInfo.isAutoStart()) {
             start(name);
         }
     }
 
+    // ======================== 动态任务注册（便捷方法） ========================
+
+    /**
+     * 注册并启动一个动态任务
+     *
+     * @param name  任务唯一名称，如 reminder_123
+     * @param jobId 业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron  cron 表达式
+     * @param job   任务执行逻辑
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, IMxJob job) {
+        return register(name, jobId, cron, false, job, null);
+    }
+
+    /**
+     * 注册并启动一个动态任务
+     *
+     * @param name    任务唯一名称
+     * @param jobId   业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron    cron 表达式
+     * @param oneShot 是否一次性任务，执行完自动移除
+     * @param job     任务执行逻辑
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, boolean oneShot, IMxJob job) {
+        return register(name, jobId, cron, oneShot, job, null);
+    }
+
+    /**
+     * 注册并启动一个动态任务
+     *
+     * @param name    任务唯一名称
+     * @param jobId   业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron    cron 表达式
+     * @param oneShot 是否一次性任务，执行完自动移除
+     * @param job     任务执行逻辑
+     * @param data    扩展参数，执行时通过 {@link JobContext#getData()} 获取
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, boolean oneShot, IMxJob job, Map<String, Object> data) {
+        JobInfo jobInfo = JobInfo.builder()
+                .name(name)
+                .jobId(jobId)
+                .cron(cron)
+                .autoStart(true)
+                .oneShot(oneShot)
+                .job(job)
+                .data(data)
+                .build();
+        register(jobInfo);
+        return jobInfo;
+    }
+
+    /**
+     * 注册并启动一个动态任务（任务为 Spring 托管的 Bean）
+     *
+     * @param name     任务唯一名称
+     * @param jobId    业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron     cron 表达式
+     * @param jobClass 任务执行类（必须是 Spring Bean），内部通过 {@link SpringUtil#getBean(Class)} 获取实例
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, Class<? extends IMxJob> jobClass) {
+        return register(name, jobId, cron, false, jobClass, null);
+    }
+
+    /**
+     * 注册并启动一个动态任务（任务为 Spring 托管的 Bean）
+     *
+     * @param name     任务唯一名称
+     * @param jobId    业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron     cron 表达式
+     * @param oneShot  是否一次性任务，执行完自动移除
+     * @param jobClass 任务执行类（必须是 Spring Bean），内部通过 {@link SpringUtil#getBean(Class)} 获取实例
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, boolean oneShot, Class<? extends IMxJob> jobClass) {
+        return register(name, jobId, cron, oneShot, jobClass, null);
+    }
+
+    /**
+     * 注册并启动一个动态任务（任务为 Spring 托管的 Bean）
+     *
+     * @param name    任务唯一名称
+     * @param jobId   业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron    cron 表达式
+     * @param oneShot 是否一次性任务，执行完自动移除
+     * @param jobClass     任务执行类（必须是 Spring Bean），内部通过 {@link SpringUtil#getBean(Class)} 获取实例
+     * @param data    扩展参数，执行时通过 {@link JobContext#getData()} 获取
+     * @return 注册后的任务信息
+     */
+    public JobInfo register(String name, String jobId, String cron, boolean oneShot, Class<? extends IMxJob> jobClass, Map<String, Object> data) {
+        JobInfo jobInfo = JobInfo.builder()
+                .name(name)
+                .jobId(jobId)
+                .cron(cron)
+                .autoStart(true)
+                .oneShot(oneShot)
+                .job(SpringUtil.getBean(jobClass))
+                .data(data)
+                .build();
+        register(jobInfo);
+        return jobInfo;
+    }
+
+
+
     // ======================== 启动 / 停止 ========================
 
     public void start(String name) {
         JobInfo jobInfo = getJob(name);
+        if (StringUtils.isBlank(jobInfo.getCron())) {
+            log.warn("任务 {} 未配置 cron 表达式，无法启动，请先通过接口设置 cron", name);
+            return;
+        }
         if (scheduledTasks.containsKey(name) || delayFutures.containsKey(name)) {
             log.warn("任务已经在运行中:{}", name);
             return;
@@ -90,7 +205,19 @@ public class TaskManager implements DisposableBean {
         ScheduledTask scheduledTask = registrar.scheduleCronTask(cronTask);
         scheduledTasks.put(name, scheduledTask);
         jobInfo.setStatus(JobInfo.JobStatus.RUNNING);
-        log.info("启动任务:{} cron:{}", name, jobInfo.getCron());
+        logNextExecution(name, jobInfo);
+    }
+
+    /**
+     * 打印下次执行时间，便于确认任务何时会真正触发
+     */
+    private void logNextExecution(String name, JobInfo jobInfo) {
+        try {
+            ZonedDateTime next = CronExpression.parse(jobInfo.getCron()).next(ZonedDateTime.now());
+            log.info("启动任务:{} cron:{} 下次执行:{}", name, jobInfo.getCron(), next);
+        } catch (Exception e) {
+            log.info("启动任务:{} cron:{}", name, jobInfo.getCron());
+        }
     }
 
     public void stop(String name) {
@@ -114,15 +241,37 @@ public class TaskManager implements DisposableBean {
         names.forEach(this::stop);
     }
 
+    /**
+     * 移除任务：停止调度并从任务列表中删除（用于一次性任务执行完毕或业务取消）
+     */
+    public void remove(String name) {
+        stop(name);
+        jobs.remove(name);
+        log.info("移除任务:{}", name);
+    }
+
     // ======================== 执行 ========================
 
     public void execute(String name) {
+        JobInfo jobInfo = getJob(name);
         try {
             log.info("执行任务:{}", name);
-            getJob(name).getJob().execute();
+            JobContext context = JobContext.builder()
+                    .jobName(jobInfo.getName())
+                    .jobId(jobInfo.getJobId())
+                    .cron(jobInfo.getCron())
+                    .description(jobInfo.getDescription())
+                    .data(jobInfo.getData())
+                    .build();
+            jobInfo.getJob().execute(context);
             log.info("任务执行成功:{}", name);
         } catch (Exception e) {
             log.error("任务执行异常:{}", name, e);
+        } finally {
+            // 一次性任务执行完后自动移除
+            if (jobInfo.isOneShot()) {
+                remove(name);
+            }
         }
     }
 
@@ -133,11 +282,15 @@ public class TaskManager implements DisposableBean {
      */
     public synchronized void updateCron(String name, String cron) {
         JobInfo jobInfo = getJob(name);
+        if (StringUtils.isBlank(cron)) {
+            throw new IllegalArgumentException("任务 cron 不能为空:" + name);
+        }
         boolean running = isRunning(name);
         // 1. 先更新内存
         stop(name);
         jobInfo.setCron(cron);
-        if (running) {
+        // 运行中 或 配置了自动启动（含原先无 cron 现在刚补上）→ 启动
+        if (running || jobInfo.isAutoStart()) {
             start(name);
         }
         // 2. 再持久化到 provider

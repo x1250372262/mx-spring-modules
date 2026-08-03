@@ -94,4 +94,13 @@ public class JobController {
         return MxResult.ok();
     }
 
+    /**
+     * 移除任务（一次性任务执行完毕或业务取消）
+     */
+    @PostMapping("/remove")
+    public MxResult remove(@NotBlank(message = "任务名称不能为空") @RequestParam String name) {
+        taskManager.remove(name);
+        return MxResult.ok();
+    }
+
 }

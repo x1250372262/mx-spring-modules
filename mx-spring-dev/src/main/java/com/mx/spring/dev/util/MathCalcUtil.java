@@ -48,11 +48,10 @@ public class MathCalcUtil {
         return new MathCalcUtil(value);
     }
 
-    //
 
     public MathCalcUtil scale(int scale) {
         if (scale < 0) {
-            throw new IllegalArgumentException("the scale must be a positive integer or zero.");
+            throw new IllegalArgumentException("必须是正整数或零。");
         }
         this.scale = scale;
         return this;
@@ -98,7 +97,6 @@ public class MathCalcUtil {
         return this;
     }
 
-    //
 
     public MathCalcUtil add(double value) {
         this.value = this.value.add(new BigDecimal(Double.toString(value)));
@@ -115,7 +113,6 @@ public class MathCalcUtil {
         return this;
     }
 
-    //
 
     public MathCalcUtil sub(double value) {
         this.value = this.value.subtract(new BigDecimal(Double.toString(value)));
@@ -132,7 +129,6 @@ public class MathCalcUtil {
         return this;
     }
 
-    //
 
     public MathCalcUtil mul(double value) {
         this.value = this.value.multiply(new BigDecimal(Double.toString(value)));
@@ -149,8 +145,6 @@ public class MathCalcUtil {
         return this;
     }
 
-    //
-
     public MathCalcUtil div(double value) {
         return div(new BigDecimal(Double.toString(value)));
     }
@@ -164,52 +158,79 @@ public class MathCalcUtil {
         return this;
     }
 
-    //
-
+    /**
+     * 获取当前值并四舍五入
+     * @return
+     */
     public MathCalcUtil round() {
         value = value.setScale((scale >= 0 ? scale : DEFAULT_DIV_SCALE), roundingMode);
         return this;
     }
 
-    //
-
     /**
-     * 获取当前值对象
-     *
-     * @return 返回当前值对象
-     * @since 2.1.0
+     * 获取当前值
+     * @return
      */
     public BigDecimal value() {
         return value;
     }
 
-    // ==================== 类型转换 ====================
 
+    /**
+     * 转成BigDecimal
+     * @return
+     */
     public BigDecimal toBigDecimal() {
         int s = scale >= 0 ? scale : DEFAULT_DIV_SCALE;
         return value.setScale(s, roundingMode);
     }
 
+    /**
+     * 转成字符串
+     * @return
+     */
     public String toStr() {
         return Convert.toStr(toBigDecimal());
     }
 
+    /**
+     * 转成int
+     * @return
+     */
     public int toInt() {
         return Convert.toInt(toBigDecimal());
     }
 
+    /**
+     * 转成long
+     * @return
+     */
     public long toLong() {
         return Convert.toLong(toBigDecimal());
     }
 
+    /**
+     * 转成double
+     * @return
+     */
     public double toDouble() {
         return Convert.toDouble(toBigDecimal());
     }
 
+    /**
+     * 转成float
+     * @return
+     */
     public float toFloat() {
         return Convert.toFloat(toBigDecimal());
     }
 
+    /**
+     * 转成指定类型
+     * @param clazz
+     * @return
+     * @param <T>
+     */
     public <T> T to(Class<T> clazz) {
         return Convert.convert(clazz, toBigDecimal());
     }

@@ -29,7 +29,7 @@ public class OrderController {
 
 
     @GetMapping("/list")
-    public MxResult list(String productName, PageDTO pageDTO) {
+    public MxResult list(@NotBlank(message = "产品") String productName, PageDTO pageDTO) {
         return iOrderService.list(productName, pageDTO.toBean());
     }
 
