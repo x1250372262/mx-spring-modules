@@ -23,6 +23,10 @@
             <artifactId>mx-spring-security</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-task</artifactId>
         </dependency>

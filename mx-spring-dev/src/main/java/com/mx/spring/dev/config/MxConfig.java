@@ -30,6 +30,24 @@ public class MxConfig {
      */
     private I18n i18n = new I18n();
 
+    /**
+     * 二维码配置
+     */
+    private Qrcode qrcode = new Qrcode();
+
+    @Data
+    public static class Qrcode {
+        /**
+         * 二维码文件保存路径，必填
+         */
+        private String filePath;
+
+        /**
+         * 二维码访问 URL 前缀，空则使用相对地址
+         */
+        private String webUrl;
+    }
+
     @Data
     public static class I18n {
         /**

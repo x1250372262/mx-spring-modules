@@ -1,1 +1,2 @@
 com.mx.spring.dev.config.JacksonConfig
+com.mx.spring.dev.config.MxDevAutoConfiguration

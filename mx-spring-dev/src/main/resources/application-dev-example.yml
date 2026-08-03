@@ -5,6 +5,12 @@ mx:
     # @MxRequestMapping 扫描的基础包，默认 com.mx
     base-packages:
       - com.mx
+    #二维码配置
+    qrcode:
+      #文件存储路径
+      file-path:
+      #访问url
+      web-url:
     # i18n 国际化配置
     i18n:
       # 是否启用国际化

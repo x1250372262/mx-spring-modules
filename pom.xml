@@ -41,6 +41,7 @@
         <!-- 常用工具 -->
         <commons.lang3.version>3.20.0</commons.lang3.version>
         <hutool.all.version>5.8.46</hutool.all.version>
+        <zxing.version>3.5.3</zxing.version>
         <!-- Redis -->
         <redisson.spring.boot.version>4.4.0</redisson.spring.boot.version>
         <commons.pool2.version>2.13.1</commons.pool2.version>
@@ -118,6 +119,11 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.all.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.zxing</groupId>
+                <artifactId>core</artifactId>
+                <version>${zxing.version}</version>
             </dependency>
             <!--mysql-->
             <dependency>

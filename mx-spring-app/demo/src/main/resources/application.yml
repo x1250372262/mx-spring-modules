@@ -117,6 +117,10 @@ mx:
     format-request: true
     base-packages:
       - com.ceshi
+    # 二维码配置
+    qrcode:
+      file-path: /Users/xujianpeng/ideaProject/zijixiangmu/最新维护/spring/mx-spring-modules/mx-spring-app/demo/upload/file/
+#      web-url: http://localhost:8000/file/
   task:
     # 是否开启任务模块，默认 true
     enabled: true

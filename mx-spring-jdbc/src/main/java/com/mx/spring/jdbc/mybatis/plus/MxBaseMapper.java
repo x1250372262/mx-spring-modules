@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
 import com.mx.spring.dev.util.BeanUtil;
@@ -95,6 +96,14 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
      */
     default T getSafeOne(LambdaQueryWrapper<T> queryWrapper) {
         return this.selectOne(queryWrapper.last("limit 1"));
+    }
+
+    /**
+     * 安全获取单条记录（自动加 LIMIT 1，不抛异常）
+     * 适用场景：明确知道可能有多条数据，但业务上只需要取第一条（如获取最新一条日志）
+     */
+    default T getSafeOne(SFunction<T, ?> sFunction,Object value) {
+        return this.selectOne(lambdaQuery().eq(sFunction,value).last("limit 1"));
     }
 
 

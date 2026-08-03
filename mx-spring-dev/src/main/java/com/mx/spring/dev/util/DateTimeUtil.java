@@ -30,6 +30,8 @@ public class DateTimeUtil {
 
     public static final String YYYY_MM = "yyyy-MM";
 
+    public static final String YYYY = "yyyy";
+
     public static final String YYYY_MM_DD_HH_MM = "yyyy-MM-dd HH:mm";
 
     private DateTimeUtil() {

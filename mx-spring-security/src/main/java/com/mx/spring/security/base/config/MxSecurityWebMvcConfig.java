@@ -28,7 +28,7 @@ import java.util.Map;
 @Configuration
 @RequiredArgsConstructor
 @Slf4j
-@EnableConfigurationProperties({MxSecurityConfig.class, MxConfig.class})
+@EnableConfigurationProperties(MxSecurityConfig.class)
 public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
 
     private final MxSecurityConfig mxSecurityConfig;
@@ -46,6 +46,7 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
                 "/mx/security/scan/login/**",
                 "/mx/upload/**",
                 "/mx/task/**",
+                "/mx/qrcode/**",
                 "/druid/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();
         if (StringUtils.isNotBlank(excludePathPatterns)) {
