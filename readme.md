@@ -14,6 +14,7 @@
 | **[mx-spring-sms](mx-spring-sms/)**                   | 📩 短信：腾讯云 / 阿里云 / 中网                          |
 | **[mx-spring-captcha](mx-spring-captcha/)**           | 🤖 验证码服务（Caffeine / Redis）                    |
 | **[mx-spring-excel](mx-spring-excel/)**               | 📊 EasyExcel + Jxls 模板                        |
+| **[mx-spring-task](mx-spring-task/)**                 | ⏰ Quartz 定时任务（7 字段 cron 含年份），动态注册/启停      |
 | **[mx-spring-netty](mx-spring-netty/)**               | 🌐 TCP Server/Client + WebSocket              |
 | **[mx-spring-mqtt](mx-spring-mqtt/)**                 | 📡 MQTT 多客户端                                  |
 | **[mx-spring-modbus](mx-spring-modbus/)**             | ⚙️ Modbus TCP 从站                              |
