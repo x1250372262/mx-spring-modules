@@ -1,12 +1,13 @@
 package com.mx.spring.security.base.exception;
 
+import com.mx.spring.dev.exception.MxException;
+
 /**
- * @Author: mengxiang.
- * @Date 2025/04/24.
- * @Time: 11:00.
- * @Description:
+ * 登录异常
+ *
+ * @author mengxiang
  */
-public class MxLoginException extends RuntimeException {
+public class MxLoginException extends MxException {
 
     public MxLoginException(String message) {
         super(message);

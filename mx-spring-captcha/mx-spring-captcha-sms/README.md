@@ -15,7 +15,7 @@
 ```xml
 
 <dependency>
-    <groupId>com.mx.srping</groupId>
+    <groupId>com.mx.spring</groupId>
     <artifactId>mx-spring-captcha-sms</artifactId>
     <version>1.0.0</version>
 </dependency>

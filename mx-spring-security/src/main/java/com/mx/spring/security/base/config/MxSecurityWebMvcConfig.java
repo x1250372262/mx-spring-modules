@@ -9,13 +9,13 @@ import com.mx.spring.security.interceptor.SecurityUserInterceptor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;
+import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -45,7 +45,6 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
                 "/mx/security/login/logout",
                 "/mx/security/scan/login/**",
                 "/mx/upload/**",
-                "/mx/task/**",
                 "/mx/qrcode/**",
                 "/druid/**");
         String excludePathPatterns = mxSecurityConfig.getExcludePathPatterns();

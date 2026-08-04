@@ -268,106 +268,137 @@ mx:
         secret-key: your_key
 
   # ============================================================================
-  # 5.5 mx-spring-netty 网络通信模块配置
+  # 5.5 mx-spring-task 定时任务模块配置
+  #    前缀: mx.task
+  # ============================================================================
+  task:
+    enabled: true                                    # 是否启用任务模块，默认 true
+    pool-size: 4                                     # 调度线程池大小（仅 Quartz 默认生效）
+
+    # 任务级配置，key 为任务名称，会覆盖 @MxJob 注解中的值
+    jobs:
+      clearCache:
+        cron: "0 */10 * * * ?"                       # cron 表达式（支持 7 字段含年份）
+        auto-start: true                             # 是否自动启动，默认 true
+      syncOrder:
+        cron: "0 */1 * * * ?"
+        auto-start: false
+
+  # ============================================================================
+  # 5.6 mx-spring-netty 网络通信模块配置
   #    前缀: mx.netty
   # ============================================================================
   netty:
     # ========== TCP 服务端 ==========
     server:
-      name: server_default|ceshi                     # 服务端名称列表，| 分割，不能和客户端重名
-      default:
-        host: 127.0.0.1
-        port: 8080
-        heart-beat-time: 60|0|0                     # 心跳：读空闲|写空闲|读写空闲（秒），空=不维护
-      ceshi:
-        host: 127.0.0.1
-        port: 8081
-        heart-beat-time: 60|0|0
-        heart-beat-class:                           # 心跳实现类全限定名，继承 AbstractHeartBeatHandler
+      enabled: false                                 # 是否启用 Netty 服务端
+      name: default|ceshi                            # 服务端名称列表，| 分割，不能和客户端重名
+      servers:
+        default:
+          host: 127.0.0.1
+          port: 8080
+          heart-beat-time: 60|0|0                    # 心跳：读空闲|写空闲|读写空闲（秒），空=不维护
+          heart-beat-class:                          # 心跳实现类全限定名，继承 AbstractHeartBeatHandler
+        ceshi:
+          host: 127.0.0.1
+          port: 8081
+          heart-beat-time: 60|0|0
+          heart-beat-class:
 
     # ========== TCP 客户端 ==========
     client:
-      name: client_default                           # 客户端名称列表，| 分割，不能和服务端重名
-      default:
-        remote-address: 127.0.0.1:8080              # 远程地址 ip:port，多个用 | 分割
-        heart-beat-time: 60|0|0
-        heart-beat-class:
-        reconnect: # 断线重连
-          enabled: true
-          max-attempts: 10                           # 最大重连次数，<=0 无限次
-          interval: 5                                # 重连间隔（秒），<=0 不重连
+      enabled: false                                 # 是否启用 Netty 客户端
+      name: default|ceshi                            # 客户端名称列表，| 分割，不能和服务端重名
+      clients:
+        default:
+          remote-address: 127.0.0.1:8080             # 远程地址 ip:port，多个用 | 分割
+          heart-beat-time: 60|0|0
+          heart-beat-class:
+          reconnect: # 断线重连
+            enabled: true
+            max-attempts: 10                         # 最大重连次数，<=0 无限次
+            interval: 5                              # 重连间隔（秒），<=0 不重连
+        ceshi:
+          remote-address: 127.0.0.1:7777
+          heart-beat-time: 60|0|0
+          heart-beat-class:
+          reconnect:
+            enabled: true
+            max-attempts: 3
+            interval: 10
 
     # ========== WebSocket ==========
     websocket:
-      name: websocket_server                         # WebSocket 服务端名称
+      enabled: false                                 # 是否启用 WebSocket
+      name: websocket                                # WebSocket 服务端名称
       port: 8756
       mapping: /websocket                            # 请求路径前缀
       heart-beat-time: 60|0|0
       heart-beat-class:
 
   # ============================================================================
-  # 5.6 mx-spring-mqtt 客户端模块配置
+  # 5.7 mx-spring-mqtt 客户端模块配置
   #    前缀: mx.mqtt
   # ============================================================================
   mqtt:
     enabled: true
     auto-init: false                                 # 是否启动后自动连接所有客户端
     name: default|other                              # 客户端名称列表，| 分割
+    clients:
+      # -------- 默认客户端 --------
+      default:
+        url: tcp://127.0.0.1:1883
+        client-id: mqttClientId-{uuid}               # 支持 {time} 和 {uuid} 占位符
+        username: admin
+        password: 123456
+        clean-session: true                          # false 时可接收离线消息
+        manual-acks: false                           # 是否手动确认消息
+        connection-timeout: 30                       # 连接超时（秒）
+        keep-alive-interval: 60                      # 心跳间隔（秒）
+        max-inflight: 10                             # 最大空中消息数
+        version: 3.1.1                               # MQTT 版本：3.1 / 3.1.1
+        automatic-reconnection: false                # 是否由 Paho 自动重连
+        reconnect-delay: 128000                      # 重连最大延迟（毫秒）
+        storage-dir:                                 # 持久化存储目录，空=内存模式
+        callback-class:                              # 自定义回调类全限定名，空=默认空回调
+        # SSL/TLS 配置
+        ssl:
+          enabled: false
+          truststore:                                # /path/to/truststore.jks
+          truststore-password:
+          truststore-type: JKS
+          keystore:                                  # /path/to/keystore.jks
+          keystore-password:
+          keystore-type: JKS
+          protocol: TLSv1.2
+        # 遗嘱消息（Last Will Testament）
+        will:
+          enabled: false
+          topic:                                     # /client/will
+          payload: offline
+          qos: 1
+          retained: false
 
-    # -------- 默认客户端 --------
-    default:
-      url: tcp://127.0.0.1:1883
-      client-id: mqttClientId-{uuid}                 # 支持 {time} 和 {uuid} 占位符
-      username: admin
-      password: 123456
-      clean-session: true                            # false 时可接收离线消息
-      manual-acks: false                             # 是否手动确认消息
-      connection-timeout: 30                         # 连接超时（秒）
-      keep-alive-interval: 60                        # 心跳间隔（秒）
-      max-inflight: 10                               # 最大空中消息数
-      version: 3.1.1                                 # MQTT 版本：3.1 / 3.1.1
-      automatic-reconnection: false                  # 是否由 Paho 自动重连
-      reconnect-delay: 128000                        # 重连最大延迟（毫秒）
-      storage-dir:                                   # 持久化存储目录，空=内存模式
-      callback-class:                                # 自定义回调类全限定名，空=默认空回调
-      # SSL/TLS 配置
-      ssl:
-        enabled: false
-        truststore:                                  # /path/to/truststore.jks
-        truststore-password:
-        truststore-type: JKS
-        keystore:                                    # /path/to/keystore.jks
-        keystore-password:
-        keystore-type: JKS
-        protocol: TLSv1.2
-      # 遗嘱消息（Last Will Testament）
-      will:
-        enabled: false
-        topic:                                       # /client/will
-        payload: offline
-        qos: 1
-        retained: false
-
-    # -------- 第二个客户端 --------
-    other:
-      url: tcp://127.0.0.1:1884
-      client-id: otherClientId
-      username:
-      password:
-      clean-session: true
-      connection-timeout: 30
-      keep-alive-interval: 60
-      max-inflight: 10
-      version: 3.1.1
-      automatic-reconnection: false
-      reconnect-delay: 128000
-      ssl:
-        enabled: false
-      will:
-        enabled: false
+      # -------- 第二个客户端 --------
+      other:
+        url: tcp://127.0.0.1:1884
+        client-id: otherClientId
+        username:
+        password:
+        clean-session: true
+        connection-timeout: 30
+        keep-alive-interval: 60
+        max-inflight: 10
+        version: 3.1.1
+        automatic-reconnection: false
+        reconnect-delay: 128000
+        ssl:
+          enabled: false
+        will:
+          enabled: false
 
   # ============================================================================
-  # 5.7 mx-spring-modbus TCP 从站模块配置
+  # 5.8 mx-spring-modbus TCP 从站模块配置
   #    前缀: mx.modbus
   # ============================================================================
   modbus:
@@ -379,7 +410,7 @@ mx:
     service-request-handler:                         # 自定义 ServiceRequestHandler 全限定类名
 
   # ============================================================================
-  # 5.8 mx-spring-maven-plugin 代码生成插件配置
+  # 5.9 mx-spring-maven-plugin 代码生成插件配置
   #    前缀: mx.plugin
   # ============================================================================
   plugin:

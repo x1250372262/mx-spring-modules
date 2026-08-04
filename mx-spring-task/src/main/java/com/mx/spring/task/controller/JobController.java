@@ -1,11 +1,11 @@
 package com.mx.spring.task.controller;
 
+import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.task.core.JobVO;
 import com.mx.spring.task.core.TaskManager;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  *
  * @author mengxiang
  */
-@RestController
+@MxRestController
 @RequestMapping("/mx/task")
 @RequiredArgsConstructor
 public class JobController {

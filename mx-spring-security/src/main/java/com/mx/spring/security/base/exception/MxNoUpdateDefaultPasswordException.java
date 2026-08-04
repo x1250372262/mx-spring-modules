@@ -1,12 +1,13 @@
 package com.mx.spring.security.base.exception;
 
+import com.mx.spring.dev.exception.MxException;
+
 /**
- * @Author: mengxiang.
- * @Date 2025/04/24.
- * @Time: 11:00.
- * @Description:
+ * 未修改默认密码异常
+ *
+ * @author mengxiang
  */
-public class MxNoUpdateDefaultPasswordException extends RuntimeException {
+public class MxNoUpdateDefaultPasswordException extends MxException {
 
     public MxNoUpdateDefaultPasswordException(String message) {
         super(message);

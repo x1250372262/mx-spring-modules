@@ -12,7 +12,7 @@ Redis 集成模块，提供 RedisTemplate 自动配置和 Redisson 分布式锁�
 ```xml
 
 <dependency>
-    <groupId>com.mx.srping</groupId>
+    <groupId>com.mx.spring</groupId>
     <artifactId>mx-spring-redis</artifactId>
     <version>1.0.0</version>
 </dependency>

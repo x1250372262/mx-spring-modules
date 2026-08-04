@@ -1,12 +1,13 @@
 package com.mx.spring.redis.exception;
 
+import com.mx.spring.dev.exception.MxException;
+
 /**
- * @Author: mengxiang.
- * @Date 2026/7/6.
- * @Time: 13:16.
- * @Description:
+ * 分布式锁异常
+ *
+ * @author mengxiang
  */
-public class RedisLockException extends RuntimeException {
+public class RedisLockException extends MxException {
 
     public RedisLockException(String message) {
         super(message);
