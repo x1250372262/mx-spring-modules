@@ -2,16 +2,13 @@ package com.mx.spring.netty.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
- * @Author: mengxiang.
- * @Date 2026/06/26.
- * @Time: 12:00.
- * @Description: WebSocket 配置类，对应配置前缀 mx.netty.websocket
+ * WebSocket 配置，对应配置前缀 mx.netty.websocket
+ *
+ * @author mengxiang
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "mx.netty.websocket")
 public class NettyWebsocketConfig {
 

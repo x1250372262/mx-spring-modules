@@ -2,18 +2,15 @@ package com.mx.spring.netty.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 /**
- * @Author: mengxiang.
- * @Date 2026/06/26.
- * @Time: 12:00.
- * @Description: 服务端配置类，对应配置前缀 mx.netty.server
+ * 服务端配置，对应配置前缀 mx.netty.server
+ *
+ * @author mengxiang
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "mx.netty.server")
 public class NettyServerConfig {
 

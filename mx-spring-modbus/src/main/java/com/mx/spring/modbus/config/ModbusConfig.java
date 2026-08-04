@@ -2,7 +2,6 @@ package com.mx.spring.modbus.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * @Author: mengxiang.
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Component;
  * }</pre>
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "mx.modbus")
 public class ModbusConfig {
 
