@@ -57,17 +57,13 @@ public class TaskScanner implements ApplicationListener<ApplicationReadyEvent> {
                 continue;
             }
             String name = annotation.name();
-            // provider → 注解兜底
+            // provider → 注解兜底，两者都为空时任务仍注册（状态 STOPPED），等待动态配置 cron
             String cron = StringUtils.defaultIfBlank(configProvider.getCron(name), annotation.cron());
-            // 即使没有 cron 也注册，方便后续通过接口动态配置 cron 后再启动
-            if (StringUtils.isBlank(cron)) {
-                log.error("任务 {} 未配置 cron 表达式，跳过注册", name);
-                continue;
-            }
+            Boolean autoStart = configProvider.isAutoStart(name);
             taskManager.register(JobInfo.builder()
                     .name(name)
                     .cron(cron)
-                    .autoStart(annotation.autoStart())
+                    .autoStart(autoStart != null ? autoStart : annotation.autoStart())
                     .initialDelay(annotation.initialDelay())
                     .description(annotation.description())
                     .job(job)

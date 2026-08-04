@@ -4,48 +4,47 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.mx.spring.dev.exception.MxExceptionUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.quartz.CronScheduleBuilder;
+import org.quartz.CronTrigger;
+import org.quartz.JobBuilder;
+import org.quartz.JobDetail;
+import org.quartz.JobKey;
+import org.quartz.Scheduler;
+import org.quartz.SchedulerException;
+import org.quartz.TriggerBuilder;
+import org.quartz.TriggerKey;
 import org.springframework.beans.factory.DisposableBean;
-import org.springframework.scheduling.TaskScheduler;
-import org.springframework.scheduling.config.CronTask;
-import org.springframework.scheduling.config.ScheduledTask;
-import org.springframework.scheduling.config.ScheduledTaskRegistrar;
-import org.springframework.scheduling.support.CronExpression;
 
 import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledFuture;
 
 import static com.mx.spring.task.code.TaskCode.TASK_NOT_EXIT;
 
 /**
  * 任务管理器
  * <p>
- * 封装 Spring 原生的 {@link ScheduledTaskRegistrar} + {@link CronTask} + {@link ScheduledTask}，
- * 提供运行时的启停、修改 cron、立即执行、执行日志等功能。
+ * 底层调度引擎使用 Quartz（支持 7 字段 cron 含年份），对外 API 与前端接口保持不变。
+ * 每个任务对应一个 Quartz {@link JobDetail} + {@link CronTrigger}，触发后由 {@link MxQuartzJob}
+ * 转接到 {@link #execute(String)} 执行。
  *
  * @author mengxiang
  */
 @Slf4j
 public class TaskManager implements DisposableBean {
 
-    private final ScheduledTaskRegistrar registrar;
-    private final TaskScheduler taskScheduler;
+    private final Scheduler scheduler;
     private final IMxJobConfigProvider configProvider;
 
     private final Map<String, JobInfo> jobs = new ConcurrentHashMap<>();
-    private final Map<String, ScheduledTask> scheduledTasks = new ConcurrentHashMap<>();
-    private final Map<String, ScheduledFuture<?>> delayFutures = new ConcurrentHashMap<>();
+    private final Map<String, TriggerKey> triggerKeys = new ConcurrentHashMap<>();
 
-    public TaskManager(TaskScheduler taskScheduler,
+    public TaskManager(Scheduler scheduler,
                        IMxJobConfigProvider configProvider) {
-        this.taskScheduler = taskScheduler;
-        this.registrar = new ScheduledTaskRegistrar();
-        this.registrar.setTaskScheduler(taskScheduler);
+        this.scheduler = scheduler;
         this.configProvider = configProvider;
     }
 
@@ -148,12 +147,12 @@ public class TaskManager implements DisposableBean {
     /**
      * 注册并启动一个动态任务（任务为 Spring 托管的 Bean）
      *
-     * @param name    任务唯一名称
-     * @param jobId   业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
-     * @param cron    cron 表达式
-     * @param oneShot 是否一次性任务，执行完自动移除
-     * @param jobClass     任务执行类（必须是 Spring Bean），内部通过 {@link SpringUtil#getBean(Class)} 获取实例
-     * @param data    扩展参数，执行时通过 {@link JobContext#getData()} 获取
+     * @param name     任务唯一名称
+     * @param jobId    业务 ID，执行时通过 {@link JobContext#getJobId()} 获取
+     * @param cron     cron 表达式
+     * @param oneShot  是否一次性任务，执行完自动移除
+     * @param jobClass 任务执行类（必须是 Spring Bean），内部通过 {@link SpringUtil#getBean(Class)} 获取实例
+     * @param data     扩展参数，执行时通过 {@link JobContext#getData()} 获取
      * @return 注册后的任务信息
      */
     public JobInfo register(String name, String jobId, String cron, boolean oneShot, Class<? extends IMxJob> jobClass, Map<String, Object> data) {
@@ -170,7 +169,17 @@ public class TaskManager implements DisposableBean {
         return jobInfo;
     }
 
-
+    /**
+     * 将指定时间转换为一次性执行的 cron 表达式（含年份）
+     * <p>
+     * 如 2027-08-05 14:00:00 → {@code 0 0 14 5 8 ? 2027}（仅在 2027 年 8 月 5 日 14:00:00 触发一次）
+     *
+     * @param date 触发时间
+     * @return Quartz cron 表达式（7 字段，含年份）
+     */
+    public static String toOneShotCron(Date date) {
+        return cn.hutool.core.date.DateUtil.format(date, "ss mm HH dd MM ? yyyy");
+    }
 
     // ======================== 启动 / 停止 ========================
 
@@ -180,32 +189,38 @@ public class TaskManager implements DisposableBean {
             log.warn("任务 {} 未配置 cron 表达式，无法启动，请先通过接口设置 cron", name);
             return;
         }
-        if (scheduledTasks.containsKey(name) || delayFutures.containsKey(name)) {
+        if (triggerKeys.containsKey(name)) {
             log.warn("任务已经在运行中:{}", name);
             return;
         }
-        long delay = jobInfo.getInitialDelay();
-        if (delay > 0) {
-            jobInfo.setStatus(JobInfo.JobStatus.WAITING);
-            ScheduledFuture<?> delayFuture = taskScheduler.schedule(
-                    () -> doSchedule(name),
-                    Instant.now().plusSeconds(delay)
-            );
-            delayFutures.put(name, delayFuture);
-            log.info("任务将在 {} 秒后首次执行:{}", delay, name);
-        } else {
-            doSchedule(name);
+        try {
+            JobKey jobKey = JobKey.jobKey(name);
+            if (scheduler.checkExists(jobKey)) {
+                scheduler.deleteJob(jobKey);
+            }
+            JobDetail jobDetail = JobBuilder.newJob(MxQuartzJob.class)
+                    .withIdentity(jobKey)
+                    .usingJobData(MxQuartzJob.TASK_NAME_KEY, name)
+                    .build();
+            CronTrigger trigger = TriggerBuilder.newTrigger()
+                    .withIdentity(TriggerKey.triggerKey(name))
+                    .withSchedule(CronScheduleBuilder.cronSchedule(jobInfo.getCron()))
+                    .build();
+            long delay = jobInfo.getInitialDelay();
+            if (delay > 0) {
+                trigger = trigger.getTriggerBuilder()
+                        .startAt(Date.from(Instant.now().plusSeconds(delay)))
+                        .build();
+                jobInfo.setStatus(JobInfo.JobStatus.WAITING);
+            } else {
+                jobInfo.setStatus(JobInfo.JobStatus.RUNNING);
+            }
+            scheduler.scheduleJob(jobDetail, trigger);
+            triggerKeys.put(name, trigger.getKey());
+            logNextExecution(name, jobInfo);
+        } catch (Exception e) {
+            log.error("启动任务失败:{}", name, e);
         }
-    }
-
-    private void doSchedule(String name) {
-        JobInfo jobInfo = getJob(name);
-        delayFutures.remove(name);
-        CronTask cronTask = new CronTask(() -> execute(name), jobInfo.getCron());
-        ScheduledTask scheduledTask = registrar.scheduleCronTask(cronTask);
-        scheduledTasks.put(name, scheduledTask);
-        jobInfo.setStatus(JobInfo.JobStatus.RUNNING);
-        logNextExecution(name, jobInfo);
     }
 
     /**
@@ -213,7 +228,8 @@ public class TaskManager implements DisposableBean {
      */
     private void logNextExecution(String name, JobInfo jobInfo) {
         try {
-            ZonedDateTime next = CronExpression.parse(jobInfo.getCron()).next(ZonedDateTime.now());
+            org.quartz.CronExpression cronExpression = new org.quartz.CronExpression(jobInfo.getCron());
+            Date next = cronExpression.getNextValidTimeAfter(new Date());
             log.info("启动任务:{} cron:{} 下次执行:{}", name, jobInfo.getCron(), next);
         } catch (Exception e) {
             log.info("启动任务:{} cron:{}", name, jobInfo.getCron());
@@ -221,24 +237,22 @@ public class TaskManager implements DisposableBean {
     }
 
     public void stop(String name) {
-        ScheduledFuture<?> delayFuture = delayFutures.remove(name);
-        if (delayFuture != null) {
-            delayFuture.cancel(false);
+        TriggerKey triggerKey = triggerKeys.remove(name);
+        if (triggerKey == null) {
+            return;
         }
-        ScheduledTask scheduledTask = scheduledTasks.remove(name);
-        if (scheduledTask != null) {
-            scheduledTask.cancel();
+        try {
+            scheduler.unscheduleJob(triggerKey);
+            scheduler.deleteJob(JobKey.jobKey(name));
+        } catch (SchedulerException e) {
+            log.error("停止任务失败:{}", name, e);
         }
-        if (delayFuture != null || scheduledTask != null) {
-            getJob(name).setStatus(JobInfo.JobStatus.STOPPED);
-            log.info("停止任务:{}", name);
-        }
+        getJob(name).setStatus(JobInfo.JobStatus.STOPPED);
+        log.info("停止任务:{}", name);
     }
 
     public void stopAll() {
-        List<String> names = new ArrayList<>(scheduledTasks.keySet());
-        names.addAll(delayFutures.keySet());
-        names.forEach(this::stop);
+        new ArrayList<>(triggerKeys.keySet()).forEach(this::stop);
     }
 
     /**
@@ -254,6 +268,9 @@ public class TaskManager implements DisposableBean {
 
     public void execute(String name) {
         JobInfo jobInfo = getJob(name);
+        if (jobInfo.getStatus() == JobInfo.JobStatus.WAITING) {
+            jobInfo.setStatus(JobInfo.JobStatus.RUNNING);
+        }
         try {
             log.info("执行任务:{}", name);
             JobContext context = JobContext.builder()
@@ -321,7 +338,7 @@ public class TaskManager implements DisposableBean {
     }
 
     public boolean isRunning(String name) {
-        return scheduledTasks.containsKey(name) || delayFutures.containsKey(name);
+        return triggerKeys.containsKey(name);
     }
 
     public JobInfo.JobStatus getStatus(String name) {

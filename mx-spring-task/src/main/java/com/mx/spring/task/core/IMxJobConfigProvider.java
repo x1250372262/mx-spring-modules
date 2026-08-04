@@ -18,11 +18,18 @@ import org.springframework.lang.Nullable;
 public interface IMxJobConfigProvider {
 
     /**
-     * 获取任务配置
-     * @param jobName
-     * @return
+     * 获取任务 cron 表达式
      */
     String getCron(String jobName);
+
+    /**
+     * 获取任务是否自动启动
+     *
+     * @return null = 未配置，走注解兜底
+     */
+    default Boolean isAutoStart(String jobName) {
+        return null;
+    }
 
     /**
      * 保存任务配置

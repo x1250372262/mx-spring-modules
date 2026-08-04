@@ -5,15 +5,16 @@ import com.mx.spring.task.core.IMxJobConfigProvider;
 import com.mx.spring.task.core.TaskManager;
 import com.mx.spring.task.core.TaskScanner;
 import lombok.RequiredArgsConstructor;
+import org.quartz.Scheduler;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.autoconfigure.quartz.SchedulerFactoryBeanCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.scheduling.TaskScheduler;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
  * 任务自动配置
@@ -39,20 +40,15 @@ public class MxTaskAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean
-    public TaskScheduler taskScheduler() {
-        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(taskConfig.getPoolSize());
-        scheduler.setThreadNamePrefix("mx-task-");
-        scheduler.initialize();
-        return scheduler;
+    public SchedulerFactoryBeanCustomizer quartzJobCustomizer(AutowireCapableBeanFactory beanFactory) {
+        return factory -> factory.setJobFactory(new AutowireJobFactory(beanFactory));
     }
 
     @Bean
     @ConditionalOnMissingBean
-    public TaskManager taskManager(TaskScheduler taskScheduler,
+    public TaskManager taskManager(Scheduler scheduler,
                                    IMxJobConfigProvider configProvider) {
-        return new TaskManager(taskScheduler, configProvider);
+        return new TaskManager(scheduler, configProvider);
     }
 
     @Bean

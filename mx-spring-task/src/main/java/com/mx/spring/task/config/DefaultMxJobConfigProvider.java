@@ -26,4 +26,13 @@ public class DefaultMxJobConfigProvider implements IMxJobConfigProvider {
         }
         return jobConfig.getCron();
     }
+
+    @Override
+    public Boolean isAutoStart(String jobName) {
+        TaskConfig.JobConfig jobConfig = taskConfig.getJobs().get(jobName);
+        if (jobConfig == null) {
+            return null;
+        }
+        return jobConfig.getAutoStart();
+    }
 }

@@ -8,6 +8,24 @@
 
 ```xml
 <plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.11.0</version>
+    <configuration>
+        <source>${maven.compiler.source}</source>
+        <target>${maven.compiler.target}</target>
+        <encoding>${project.build.sourceEncoding}</encoding>
+        <parameters>true</parameters>
+        <annotationProcessorPaths>
+            <path>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>1.18.46</version>
+            </path>
+        </annotationProcessorPaths>
+    </configuration>
+</plugin>
+<plugin>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-maven-plugin</artifactId>
     <version>1.0.0</version>
