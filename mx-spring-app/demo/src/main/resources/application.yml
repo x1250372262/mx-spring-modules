@@ -89,6 +89,34 @@ spring:
             connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;druid.stat.logSlowSql=true
             use-global-data-source-stat: true           # 全局数据源统计
           type: com.alibaba.druid.pool.DruidDataSource
+        clickHouse:
+          url: jdbc:clickhouse://localhost:8123/sft_tej
+          username: default
+          password: aaaaaa123
+          driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+          druid:
+#            # ===== 基础连接 =====
+            initial-size: 5
+            min-idle: 5
+            max-active: 20
+            max-wait: 60000
+            validation-query: SELECT 1 FROM system.one
+            test-while-idle: true
+            test-on-borrow: false
+            test-on-return: false
+            # ===== 连接回收与保活 =====
+            time-between-eviction-runs-millis: 60000
+            min-evictable-idle-time-millis: 300000
+            keep-alive: true
+            keep-alive-between-time-millis: 120000
+            # ===== 连接泄漏检测 =====
+            remove-abandoned: true
+            remove-abandoned-timeout-millis: 600000
+            log-abandoned: true
+            # ===== 过滤器（去掉 wall，它是 MySQL 的 SQL 防火墙）=====
+            filters: stat,slf4j
+          type: com.alibaba.druid.pool.DruidDataSource
+
   # -------- Redis --------
   data:
     redis:
@@ -354,10 +382,17 @@ mx:
   plugin:
     # 数据库连接
     datasource:
-      url: jdbc:mysql://localhost:3306/mx_demo?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
-      username: root
-      password: aaaaaa123
-      driver-class-name: com.mysql.cj.jdbc.Driver
+      # 数据库类型（可选），默认 mysql，可选值：mysql / clickhouse
+      db-type: clickhouse
+#      db-type: mysql
+      # JDBC 驱动类名（可选），不填则根据 db-type 自动选择
+#      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:clickhouse://localhost:8123/sft_tej
+      username: default
+#      url: jdbc:mysql://localhost:3306/mx_demo?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
+#      username: root
+#      password: aaaaaa123
+
 
     # 实体生成配置
     entity:
@@ -365,9 +400,10 @@ mx:
       package-name: com.ceshi.app.model               # 实体类包名（必填）
       id-type: INPUT                                 # 主键策略：AUTO/ASSIGN_ID/ASSIGN_UUID/INPUT/NONE
       table-prefix: mx_                         # 表名前缀，| 分割
-      table-list: mx_product|mx_order                   # 要生成的表，| 分割，留空=全部
+      table-list: mx_station_cmd_record                   # 要生成的表，| 分割，留空=全部
+#      table-list: mx_product|mx_order                   # 要生成的表，| 分割，留空=全部
       table-exclude-list:                    # 排除的表，| 分割
-      generate-mapper: false                         # 是否同时生成 Mapper 和 XML
+      generate-mapper: true                         # 是否同时生成 Mapper 和 XML
 
     # Mapper 生成配置（generate-mapper=true 时必填）
     mapper:

@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import com.mx.maven.bean.Attr;
 import com.mx.maven.bean.ColumnInfo;
 import com.mx.maven.bean.TableMeta;
+import com.mx.maven.db.DbProvider;
+import com.mx.maven.db.DbProviderFactory;
 import com.mx.maven.util.DbUtil;
 import com.mx.maven.util.ModelUtil;
 import com.mx.maven.util.PrintUtil;
@@ -13,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.Mojo;
 
+import java.sql.Connection;
 import java.util.*;
 
 import static com.mx.maven.constants.FtlTemplatesConstant.*;
@@ -31,73 +34,26 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
     private static final String DEFAULT_XML_PATH = "mapper";
     private static final String DEFAULT_BASE_MAPPER = "com.mx.spring.jdbc.mybatis.plus.MxBaseMapper";
 
-    /**
-     * MySQL TYPE_NAME ➜ MyBatis jdbcType
-     */
-    private static final Map<String, String> JDBC_TYPE_MAP = new LinkedHashMap<>();
-
-    static {
-        JDBC_TYPE_MAP.put("TINYINT", "TINYINT");
-        JDBC_TYPE_MAP.put("SMALLINT", "SMALLINT");
-        JDBC_TYPE_MAP.put("MEDIUMINT", "INTEGER");
-        JDBC_TYPE_MAP.put("INT", "INTEGER");
-        JDBC_TYPE_MAP.put("INTEGER", "INTEGER");
-        JDBC_TYPE_MAP.put("BIGINT", "BIGINT");
-        JDBC_TYPE_MAP.put("FLOAT", "FLOAT");
-        JDBC_TYPE_MAP.put("DOUBLE", "DOUBLE");
-        JDBC_TYPE_MAP.put("REAL", "DOUBLE");
-        JDBC_TYPE_MAP.put("DECIMAL", "DECIMAL");
-        JDBC_TYPE_MAP.put("NUMERIC", "DECIMAL");
-        JDBC_TYPE_MAP.put("CHAR", "CHAR");
-        JDBC_TYPE_MAP.put("VARCHAR", "VARCHAR");
-        JDBC_TYPE_MAP.put("TINYTEXT", "LONGVARCHAR");
-        JDBC_TYPE_MAP.put("TEXT", "LONGVARCHAR");
-        JDBC_TYPE_MAP.put("MEDIUMTEXT", "LONGVARCHAR");
-        JDBC_TYPE_MAP.put("LONGTEXT", "LONGVARCHAR");
-        JDBC_TYPE_MAP.put("DATE", "DATE");
-        JDBC_TYPE_MAP.put("TIME", "TIME");
-        JDBC_TYPE_MAP.put("YEAR", "DATE");
-        JDBC_TYPE_MAP.put("DATETIME", "TIMESTAMP");
-        JDBC_TYPE_MAP.put("TIMESTAMP", "TIMESTAMP");
-        JDBC_TYPE_MAP.put("BIT", "BIT");
-        JDBC_TYPE_MAP.put("BINARY", "BINARY");
-        JDBC_TYPE_MAP.put("VARBINARY", "VARBINARY");
-        JDBC_TYPE_MAP.put("TINYBLOB", "BLOB");
-        JDBC_TYPE_MAP.put("BLOB", "BLOB");
-        JDBC_TYPE_MAP.put("MEDIUMBLOB", "BLOB");
-        JDBC_TYPE_MAP.put("LONGBLOB", "BLOB");
-        JDBC_TYPE_MAP.put("JSON", "LONGVARCHAR");
-        JDBC_TYPE_MAP.put("ENUM", "VARCHAR");
-        JDBC_TYPE_MAP.put("SET", "VARCHAR");
-    }
-
-    private static String toJdbcType(String mysqlType) {
-        if (StringUtils.isBlank(mysqlType)) {
-            return "VARCHAR";
-        }
-        String upper = mysqlType.toUpperCase().replace(" UNSIGNED", "").trim();
-        int paren = upper.indexOf('(');
-        if (paren > 0) {
-            upper = upper.substring(0, paren);
-        }
-        return JDBC_TYPE_MAP.getOrDefault(upper, upper);
-    }
-
-    // ==================== 实体类 ====================
-
     @Override
     public void execute() throws MojoExecutionException {
         Map<String, Object> dsYml = YmlUtil.getSection("mx.plugin.datasource");
         Map<String, Object> entityYml = YmlUtil.getSection("mx.plugin.entity");
         Map<String, Object> mapperYml = YmlUtil.getSection("mx.plugin.mapper");
 
+        String dbType = YmlUtil.getStr(dsYml, "db-type", "mysql");
         String driverClass = YmlUtil.getStr(dsYml, "driver-class-name");
         String url = YmlUtil.getStr(dsYml, "url");
         String username = YmlUtil.getStr(dsYml, "username");
         String password = YmlUtil.getStr(dsYml, "password");
-        if (StringUtils.isBlank(driverClass) || StringUtils.isBlank(url)
-                || StringUtils.isBlank(username) || StringUtils.isBlank(password)) {
+        if (StringUtils.isBlank(url) || StringUtils.isBlank(username)) {
             throw new RuntimeException("mx.plugin.datasource 配置不完整");
+        }
+
+        String ckPrimaryKeyColumn = YmlUtil.getStr(entityYml, "ck-primary-key");
+
+        DbProvider dbProvider = DbProviderFactory.create(dbType, ckPrimaryKeyColumn);
+        if (StringUtils.isBlank(driverClass)) {
+            driverClass = dbProvider.getDefaultDriverClass();
         }
 
         String dbName = YmlUtil.getStr(entityYml, "db-name");
@@ -116,46 +72,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         boolean generateMapper = YmlUtil.getBool(entityYml, "generate-mapper", false);
         boolean keepGlobalFormat = YmlUtil.getBool(entityYml, "keep-global-format", false);
 
-        // Mapper 配置（generateMapper=true 时才需要）
-        // 支持两种格式：
-        // 1. 旧格式（扁平）: mapper.package-name / output-dir / xml-path
-        // 2. 新格式（分组）: mapper.company.package-name / output-dir / xml-path
-        //                    mapper.admin.package-name / output-dir / xml-path
-        List<MapperTarget> mapperTargets = new ArrayList<>();
-        if (generateMapper) {
-            // 判断是否为新格式：有子 key 且不是 package-name
-            if (mapperYml.containsKey("package-name")) {
-                // 旧格式：单目标
-                String pkg = YmlUtil.getStr(mapperYml, "package-name");
-                if (StringUtils.isBlank(pkg)) {
-                    throw new RuntimeException("mx.plugin.mapper.package-name 不能为空");
-                }
-                String dir = YmlUtil.getStr(mapperYml, "output-dir");
-                String bm = YmlUtil.getStr(mapperYml, "base-mapper", DEFAULT_BASE_MAPPER);
-                String xml = YmlUtil.getStr(mapperYml, "xml-path", DEFAULT_XML_PATH);
-                mapperTargets.add(new MapperTarget(pkg, dir, xml, bm));
-            } else {
-                // 新格式：遍历命名目标
-                for (Map.Entry<String, Object> entry : mapperYml.entrySet()) {
-                    if (!(entry.getValue() instanceof Map)) {
-                        continue;
-                    }
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> targetMap = (Map<String, Object>) entry.getValue();
-                    String pkg = YmlUtil.getStr(targetMap, "package-name");
-                    if (StringUtils.isBlank(pkg)) {
-                        throw new RuntimeException("mx.plugin.mapper." + entry.getKey() + ".package-name 不能为空");
-                    }
-                    String dir = YmlUtil.getStr(targetMap, "output-dir");
-                    String bm = YmlUtil.getStr(targetMap, "base-mapper", DEFAULT_BASE_MAPPER);
-                    String xml = YmlUtil.getStr(targetMap, "xml-path", DEFAULT_XML_PATH);
-                    mapperTargets.add(new MapperTarget(pkg, dir, xml, bm));
-                }
-            }
-            if (mapperTargets.isEmpty()) {
-                throw new RuntimeException("mx.plugin.mapper 至少需要配置一个目标");
-            }
-        }
+        List<MapperTarget> mapperTargets = buildMapperTargets(mapperYml, generateMapper);
 
         String[] prefixes = StringUtils.split(tablePrefix, '|');
         List<String> tableExcludeList = new ArrayList<>();
@@ -169,36 +86,73 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
             tableList.addAll(Arrays.asList(tableArr));
         }
 
-        if (CollUtil.isEmpty(tableList)) {
-            tableList = DbUtil.getTableNames(driverClass, url, username, password);
-        }
-        if (CollUtil.isEmpty(tableList)) {
-            PrintUtil.out(YELLOW, "未找到任何数据表");
-            return;
-        }
-        for (String tableName : tableList) {
-            if (tableExcludeList.contains(tableName)) {
-                continue;
+        try (Connection conn = DbUtil.connection(driverClass, url, username, password)) {
+            if (CollUtil.isEmpty(tableList)) {
+                tableList = dbProvider.getTableNames(conn);
             }
-            TableMeta tableMeta = DbUtil.getTableMeta(dbName, tableName, driverClass, url, username, password);
-            if (tableMeta == null) {
-                continue;
+            if (CollUtil.isEmpty(tableList)) {
+                PrintUtil.out(YELLOW, "未找到任何数据表");
+                return;
             }
-            String modelName = resolveModelName(tableName, prefixes);
-            String rawTableName = stripPrefix(tableName, prefixes);
-            // 生成实体类
-            buildModel(tableMeta, modelName, rawTableName, packageName, idType, entityOutputDir, keepGlobalFormat);
-            // 是否生成 Mapper（每个目标独立配置包名、输出目录、xml路径）
-            if (generateMapper) {
-                for (MapperTarget target : mapperTargets) {
-                    buildMapper(tableMeta, modelName, tableName, packageName,
-                            target.packageName, target.baseMapper, target.xmlPath, target.outputDir);
+            for (String tableName : tableList) {
+                if (tableExcludeList.contains(tableName)) {
+                    continue;
+                }
+                TableMeta tableMeta = dbProvider.getTableMeta(conn, dbName, tableName);
+                if (tableMeta == null) {
+                    continue;
+                }
+                String modelName = resolveModelName(tableName, prefixes);
+                String rawTableName = stripPrefix(tableName, prefixes);
+                buildModel(tableMeta, modelName, rawTableName, packageName, idType, entityOutputDir, keepGlobalFormat);
+                if (generateMapper) {
+                    for (MapperTarget target : mapperTargets) {
+                        buildMapper(tableMeta, modelName, tableName, packageName,
+                                target.packageName, target.baseMapper, target.xmlPath, target.outputDir, dbProvider);
+                    }
                 }
             }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
-    // ==================== Mapper ====================
+    private List<MapperTarget> buildMapperTargets(Map<String, Object> mapperYml, boolean generateMapper) {
+        List<MapperTarget> targets = new ArrayList<>();
+        if (!generateMapper) {
+            return targets;
+        }
+        if (mapperYml.containsKey("package-name")) {
+            String pkg = YmlUtil.getStr(mapperYml, "package-name");
+            if (StringUtils.isBlank(pkg)) {
+                throw new RuntimeException("mx.plugin.mapper.package-name 不能为空");
+            }
+            String dir = YmlUtil.getStr(mapperYml, "output-dir");
+            String bm = YmlUtil.getStr(mapperYml, "base-mapper", DEFAULT_BASE_MAPPER);
+            String xml = YmlUtil.getStr(mapperYml, "xml-path", DEFAULT_XML_PATH);
+            targets.add(new MapperTarget(pkg, dir, xml, bm));
+        } else {
+            for (Map.Entry<String, Object> entry : mapperYml.entrySet()) {
+                if (!(entry.getValue() instanceof Map)) {
+                    continue;
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> targetMap = (Map<String, Object>) entry.getValue();
+                String pkg = YmlUtil.getStr(targetMap, "package-name");
+                if (StringUtils.isBlank(pkg)) {
+                    throw new RuntimeException("mx.plugin.mapper." + entry.getKey() + ".package-name 不能为空");
+                }
+                String dir = YmlUtil.getStr(targetMap, "output-dir");
+                String bm = YmlUtil.getStr(targetMap, "base-mapper", DEFAULT_BASE_MAPPER);
+                String xml = YmlUtil.getStr(targetMap, "xml-path", DEFAULT_XML_PATH);
+                targets.add(new MapperTarget(pkg, dir, xml, bm));
+            }
+        }
+        if (targets.isEmpty()) {
+            throw new RuntimeException("mx.plugin.mapper 至少需要配置一个目标");
+        }
+        return targets;
+    }
 
     private void buildModel(TableMeta tableMeta, String modelName, String tableName,
                             String packageName, String idType, String baseDir,
@@ -231,11 +185,10 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         outJavaFile(modelName + ".java", propMap, packageName, ENTITY, baseDir);
     }
 
-    // ==================== 工具方法 ====================
-
     private void buildMapper(TableMeta tableMeta, String modelName, String tableName,
                              String entityPackageName, String mapperPackageName,
-                             String baseMapper, String xmlPath, String baseDir) {
+                             String baseMapper, String xmlPath, String baseDir,
+                             DbProvider dbProvider) {
         String entityFullClassName = entityPackageName + "." + modelName;
 
         if (tableMeta.getPkSet().size() > 1) {
@@ -252,7 +205,7 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
             Map<String, Object> col = new LinkedHashMap<>();
             col.put("varName", attr.getVarName());
             col.put("columnName", attr.getColumnName());
-            col.put("jdbcType", toJdbcType(ci.getJdbcType()));
+            col.put("jdbcType", dbProvider.toJdbcType(ci.getJdbcType()));
             col.put("varType", ci.getColumnType());
             col.put("isPrimaryKey", pkColumnName.equals(entry.getKey()));
             columnList.add(col);
@@ -265,8 +218,9 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         propMap.put(MODEL_NAME, modelName);
         propMap.put(PRIMARY_KEY_NAME, pkVarName);
         propMap.put(PRIMARY_KEY_COLUMN_NAME, pkColumnName);
-        propMap.put(PRIMARY_KEY_JDBC_TYPE, pkColumnInfo != null ? toJdbcType(pkColumnInfo.getJdbcType()) : "VARCHAR");
+        propMap.put(PRIMARY_KEY_JDBC_TYPE, pkColumnInfo != null ? dbProvider.toJdbcType(pkColumnInfo.getJdbcType()) : "VARCHAR");
         propMap.put(COLUMN_LIST, columnList);
+        propMap.put("isClickHouse", dbProvider.isClickHouse());
 
         outJavaFile("I" + modelName + "Mapper.java", propMap, mapperPackageName, MAPPER, baseDir);
         outResourceFile(xmlPath, modelName + "Mapper.xml", propMap, MAPPER_XML, baseDir);
@@ -284,8 +238,6 @@ public class EntityGeneratorMojo extends BaseGeneratorMojo {
         }
         return tableName;
     }
-
-    // ==================== Mapper 输出目标 ====================
 
     private static class MapperTarget {
         final String packageName;

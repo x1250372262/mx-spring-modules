@@ -9,9 +9,13 @@ mx:
   plugin:
     # ---------- 数据库连接（必填）----------
     datasource:
-      # JDBC 驱动类名
+      # 数据库类型（可选），默认 mysql，可选值：mysql / clickhouse
+      db-type: mysql
+      # JDBC 驱动类名（可选），不填则根据 db-type 自动选择
       driver-class-name: com.mysql.cj.jdbc.Driver
-      # 数据库连接地址，注意指定 serverTimezone
+      # 数据库连接地址
+      # MySQL:     jdbc:mysql://localhost:3306/dbName?serverTimezone=Asia/Shanghai
+      # ClickHouse: jdbc:clickhouse://localhost:8123/dbName
       url: jdbc:mysql://localhost:3306/dbName?autoReconnect=true&allowPublicKeyRetrieval=true&characterEncoding=utf-8&useUnicode=true&serverTimezone=Asia/Shanghai
       # 数据库用户名
       username: root
@@ -36,6 +40,10 @@ mx:
       table-exclude-list:
       # 输出路径
       output-dir:
+      # ClickHouse 专用：手动指定逻辑主键列名（可选）
+      # ClickHouse 无传统主键概念，默认取第一个列作为逻辑主键
+      # 可通过此配置手动指定主键列
+      ck-primary-key:
       # 默认 false，只生成实体类
       generate-mapper: true
       # 是否添加是否保持使用全局

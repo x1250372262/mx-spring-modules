@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ceshi.app.mapper.IStationCmdRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.ceshi.app.model.StationCmdRecord">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+                <result property="stationId" column="station_id" jdbcType="VARCHAR"/>
+                <result property="companyId" column="company_id" jdbcType="VARCHAR"/>
+                <result property="workshopId" column="workshop_id" jdbcType="VARCHAR"/>
+                <result property="controId" column="contro_id" jdbcType="VARCHAR"/>
+                <result property="type" column="type" jdbcType="VARCHAR"/>
+                <result property="time" column="time" jdbcType="VARCHAR"/>
+                <result property="direction" column="direction" jdbcType="SMALLINT"/>
+                <result property="payload" column="payload" jdbcType="VARCHAR"/>
+                <result property="createTime" column="create_time" jdbcType="BIGINT"/>
+                <result property="lastModifyTime" column="last_modify_time" jdbcType="BIGINT"/>
+                <result property="ackTime" column="ack_time" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, station_id, company_id, workshop_id, contro_id, type, time, direction, payload, create_time, last_modify_time, ack_time
+    </sql>
+
+
+</mapper>

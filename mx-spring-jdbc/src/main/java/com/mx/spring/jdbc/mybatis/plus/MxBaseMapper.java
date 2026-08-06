@@ -102,8 +102,8 @@ public interface MxBaseMapper<T> extends BaseMapper<T> {
      * 安全获取单条记录（自动加 LIMIT 1，不抛异常）
      * 适用场景：明确知道可能有多条数据，但业务上只需要取第一条（如获取最新一条日志）
      */
-    default T getSafeOne(SFunction<T, ?> sFunction,Object value) {
-        return this.selectOne(lambdaQuery().eq(sFunction,value).last("limit 1"));
+    default T getSafeOne(SFunction<T, ?> sFunction, Object value) {
+        return this.selectOne(lambdaQuery().eq(sFunction, value).last("limit 1"));
     }
 
 
