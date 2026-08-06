@@ -160,6 +160,7 @@ public class MathCalcUtil {
 
     /**
      * 获取当前值并四舍五入
+     *
      * @return
      */
     public MathCalcUtil round() {
@@ -169,6 +170,7 @@ public class MathCalcUtil {
 
     /**
      * 获取当前值
+     *
      * @return
      */
     public BigDecimal value() {
@@ -178,6 +180,7 @@ public class MathCalcUtil {
 
     /**
      * 转成BigDecimal
+     *
      * @return
      */
     public BigDecimal toBigDecimal() {
@@ -187,6 +190,7 @@ public class MathCalcUtil {
 
     /**
      * 转成字符串
+     *
      * @return
      */
     public String toStr() {
@@ -195,6 +199,7 @@ public class MathCalcUtil {
 
     /**
      * 转成int
+     *
      * @return
      */
     public int toInt() {
@@ -203,6 +208,7 @@ public class MathCalcUtil {
 
     /**
      * 转成long
+     *
      * @return
      */
     public long toLong() {
@@ -211,6 +217,7 @@ public class MathCalcUtil {
 
     /**
      * 转成double
+     *
      * @return
      */
     public double toDouble() {
@@ -219,6 +226,7 @@ public class MathCalcUtil {
 
     /**
      * 转成float
+     *
      * @return
      */
     public float toFloat() {
@@ -227,9 +235,10 @@ public class MathCalcUtil {
 
     /**
      * 转成指定类型
+     *
      * @param clazz
-     * @return
      * @param <T>
+     * @return
      */
     public <T> T to(Class<T> clazz) {
         return Convert.convert(clazz, toBigDecimal());

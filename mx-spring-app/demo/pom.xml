@@ -30,10 +30,10 @@
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-task</artifactId>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>com.mx.modules</groupId>-->
-<!--            <artifactId>mx-spring-redis</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>com.mx.modules</groupId>
+            <artifactId>mx-spring-redis</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-netty</artifactId>

@@ -18,6 +18,12 @@
     </properties>
 
     <dependencies>
+        <!-- 测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- redis分布式锁框架（可选，需要时在业务模块显式引入） -->
         <dependency>
             <groupId>org.redisson</groupId>

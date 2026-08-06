@@ -4,11 +4,12 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.mx.spring.dev.exception.MxException;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.LinkedHashSet;
@@ -23,12 +24,10 @@ import java.util.Set;
 @Slf4j
 public class JSONObject {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
-
     private final ObjectNode node;
 
     public JSONObject() {
-        this.node = MAPPER.createObjectNode();
+        this.node = JSON.getMapper().createObjectNode();
     }
 
     JSONObject(ObjectNode node) {
@@ -55,6 +54,7 @@ public class JSONObject {
             case Double v -> node.put(key, v);
             case Float v -> node.put(key, v);
             case byte[] bytes -> node.put(key, bytes);
+            case Byte b -> node.put(key, (int) b);
             case JSONObject jsonObj -> node.set(key, jsonObj.node);
             case JSONArray jsonArr -> node.set(key, jsonArr.arrayNode());
             case JsonNode jsonNode -> node.set(key, jsonNode);
@@ -66,37 +66,105 @@ public class JSONObject {
     // ==================== get / 取值 ====================
 
     public String getStr(String key) {
-        JsonNode n = node.get(key);
-        return n == null || n.isNull() ? null : n.asText();
+        return getStr(key, null);
     }
 
     public String getStr(String key, String defaultValue) {
-        String v = getStr(key);
-        return v != null ? v : defaultValue;
+        JsonNode n = node.get(key);
+        if (n != null && !n.isNull()) {
+            return n.asText();
+        }
+        return defaultValue;
     }
 
     public Integer getInt(String key) {
+        return getInt(key, null);
+    }
+
+    public Integer getInt(String key, Integer defaultValue) {
         JsonNode n = node.get(key);
-        return n == null || n.isNull() ? null : n.asInt();
+        if (n != null && !n.isNull()) {
+            return n.asInt();
+        }
+        return defaultValue;
     }
 
     public Long getLong(String key) {
-        JsonNode n = node.get(key);
-        return n == null || n.isNull() ? null : n.asLong();
+        return getLong(key, null);
     }
 
-    public Boolean getBool(String key) {
+    public Long getLong(String key, Long defaultValue) {
         JsonNode n = node.get(key);
-        return n == null || n.isNull() ? null : n.asBoolean();
+        if (n != null && !n.isNull()) {
+            return n.asLong();
+        }
+        return defaultValue;
+    }
+
+    public Double getDouble(String key) {
+        return getDouble(key, null);
+    }
+
+    public Double getDouble(String key, Double defaultValue) {
+        JsonNode n = node.get(key);
+        if (n != null && !n.isNull()) {
+            return n.asDouble();
+        }
+        return defaultValue;
     }
 
     public BigDecimal getDecimal(String key) {
+        return getDecimal(key, null);
+    }
+
+    public BigDecimal getDecimal(String key, BigDecimal defaultValue) {
+        JsonNode n = node.get(key);
+        if (n != null && !n.isNull()) {
+            return n.decimalValue();
+        }
+        return defaultValue;
+    }
+
+    public Boolean getBool(String key) {
+        return getBool(key, null);
+    }
+
+    public Boolean getBool(String key, Boolean defaultValue) {
+        JsonNode n = node.get(key);
+        if (n != null && !n.isNull()) {
+            return n.asBoolean();
+        }
+        return defaultValue;
+    }
+
+    public Byte getByte(String key) {
+        return getByte(key, null);
+    }
+
+
+    public Byte getByte(String key, Byte defaultValue) {
+        JsonNode n = node.get(key);
+        if (n != null && !n.isNull()) {
+            return (byte) n.asInt();
+        }
+        return defaultValue;
+    }
+
+    /**
+     * 获取二进制 byte 数组（底层自动处理 Base64 解码）
+     */
+    public byte[] getBytes(String key) {
         JsonNode n = node.get(key);
         if (n == null || n.isNull()) {
             return null;
         }
-        return n.decimalValue();
+        try {
+            return n.binaryValue();
+        } catch (IOException e) {
+            throw new MxException("JSON转换失败", e);
+        }
     }
+
 
     public JSONObject getObj(String key) {
         JsonNode n = node.get(key);
@@ -126,31 +194,35 @@ public class JSONObject {
     // ==================== 转换 ====================
 
     public String toJsonString() {
-        return node.toString();
+        try {
+            return JSON.getMapper().writeValueAsString(node);
+        } catch (JsonProcessingException e) {
+            throw new MxException("JSON转换失败", e);
+        }
     }
 
     public String toPrettyString() {
         try {
-            return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(node);
+            return JSON.getMapper().writerWithDefaultPrettyPrinter().writeValueAsString(node);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            throw new MxException("JSON转换失败", e);
         }
     }
 
     public <T> T toBean(Class<T> clazz) {
         try {
-            return MAPPER.treeToValue(node, clazz);
+            return JSON.getMapper().treeToValue(node, clazz);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            throw new MxException("JSON转换失败", e);
         }
     }
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> toMap() {
         try {
-            return MAPPER.treeToValue(node, Map.class);
+            return JSON.getMapper().treeToValue(node, Map.class);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            throw new MxException("JSON转换失败", e);
         }
     }
 

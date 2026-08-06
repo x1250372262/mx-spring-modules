@@ -14,7 +14,6 @@ import com.mx.spring.dev.util.DateTimeUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -60,7 +59,7 @@ public class QrCodeFactory {
         return this;
     }
 
-    public QrCodeResult create(String content, String characterSet, int width, int height, int margin,ErrorCorrectionLevel level, String format) {
+    public QrCodeResult create(String content, String characterSet, int width, int height, int margin, ErrorCorrectionLevel level, String format) {
         String filePath = mxConfig.getQrcode().getFilePath();
         if (StrUtil.isBlank(content)) {
             throw new MxException("二维码内容不能为空");
@@ -116,23 +115,23 @@ public class QrCodeFactory {
         return qrCodeResult;
     }
 
-    public QrCodeResult create(String content, int width, int height, int margin,ErrorCorrectionLevel level, String format){
+    public QrCodeResult create(String content, int width, int height, int margin, ErrorCorrectionLevel level, String format) {
         return create(content, CharsetUtil.UTF_8, width, height, margin, level, format);
     }
 
-    public QrCodeResult create(String content, int width, int height, int margin, String format){
+    public QrCodeResult create(String content, int width, int height, int margin, String format) {
         return create(content, width, height, margin, null, format);
     }
 
-    public QrCodeResult create(String content, int width, int height, int margin){
+    public QrCodeResult create(String content, int width, int height, int margin) {
         return create(content, width, height, margin, null);
     }
 
-    public QrCodeResult create(String content, int width, int height){
+    public QrCodeResult create(String content, int width, int height) {
         return create(content, width, height, 0);
     }
 
-    public QrCodeResult create(String content, int width){
+    public QrCodeResult create(String content, int width) {
         return create(content, width, 0);
     }
 

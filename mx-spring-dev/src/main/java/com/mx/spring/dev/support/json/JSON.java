@@ -27,11 +27,11 @@ import java.util.TimeZone;
 public class JSON {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    private static final ObjectWriter WRITER;
-    private static final ObjectWriter WRITER_PRETTY;
-    private static final ObjectWriter WRITER_SKIP_NULL;
-    private static final ObjectWriter WRITER_SKIP_NULL_PRETTY;
+    private static ObjectMapper SKIP_NULL_MAPPER;
+    private static ObjectWriter WRITER;
+    private static ObjectWriter WRITER_PRETTY;
+    private static ObjectWriter WRITER_SKIP_NULL;
+    private static ObjectWriter WRITER_SKIP_NULL_PRETTY;
 
     static {
         MAPPER.setTimeZone(TimeZone.getTimeZone("GMT+8"));
@@ -39,12 +39,23 @@ public class JSON {
         MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         MAPPER.registerModule(new com.fasterxml.jackson.module.blackbird.BlackbirdModule());
 
+        SKIP_NULL_MAPPER = MAPPER.copy();
+        SKIP_NULL_MAPPER.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
+        refreshWriters();
+    }
+
+    private JSON() {
+    }
+
+    static ObjectMapper getMapper() {
+        return MAPPER;
+    }
+
+    private static void refreshWriters() {
         WRITER = MAPPER.writer();
         WRITER_PRETTY = MAPPER.writerWithDefaultPrettyPrinter();
-        ObjectMapper skipNullMapper = MAPPER.copy();
-        skipNullMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        WRITER_SKIP_NULL = skipNullMapper.writer();
-        WRITER_SKIP_NULL_PRETTY = skipNullMapper.writerWithDefaultPrettyPrinter();
+        WRITER_SKIP_NULL = SKIP_NULL_MAPPER.writer();
+        WRITER_SKIP_NULL_PRETTY = SKIP_NULL_MAPPER.writerWithDefaultPrettyPrinter();
     }
 
     /**
@@ -56,7 +67,7 @@ public class JSON {
      */
     public static String toJSONString(Object data, boolean prettyFormat, boolean skipNull) {
         if (data == null) {
-            return prettyFormat ? "null" : null;
+            return "null";
         }
         try {
             ObjectWriter writer;
@@ -104,7 +115,10 @@ public class JSON {
      */
     public static JSONArray parseArray(String text) {
         JsonNode node = readTree(text);
-        if (node == null || !node.isArray()) {
+        if (node == null) {
+            return JSONArray.create();
+        }
+        if (!node.isArray()) {
             return null;
         }
         return new JSONArray((com.fasterxml.jackson.databind.node.ArrayNode) node);
@@ -178,7 +192,7 @@ public class JSON {
      * @throws RuntimeException 反序列化失败时抛出
      */
     public static <T> T parseObject(String json, TypeReference<T> typeReference) {
-        if (json == null || json.isEmpty()) {
+        if (StringUtils.isBlank(json)) {
             return null;
         }
         try {
@@ -198,7 +212,7 @@ public class JSON {
      */
     public static byte[] toJSONBytes(Object data) {
         if (data == null) {
-            return new byte[0];
+            return null;
         }
         try {
             return MAPPER.writeValueAsBytes(data);
@@ -266,6 +280,8 @@ public class JSON {
      */
     public static void registerModule(com.fasterxml.jackson.databind.Module module) {
         MAPPER.registerModule(module);
+        SKIP_NULL_MAPPER.registerModule(module);
+        refreshWriters();
     }
 
     /**
