@@ -163,6 +163,12 @@ mx:
       file-path:
       #访问url
       web-url:
+    # HTTP 客户端配置
+    http:
+      connect-timeout-seconds: 3                    # 连接超时（秒），默认 3
+      response-timeout-seconds: 30                  # 响应超时（秒），默认 30
+      pool-max-total: 200                           # 连接池最大连接数，默认 200
+      pool-max-per-route: 50                        # 每路由最大连接数，默认 50
     # i18n 国际化配置
     i18n:
       enabled: true                                 # 是否启用国际化

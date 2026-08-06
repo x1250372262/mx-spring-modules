@@ -31,9 +31,26 @@ public class MxConfig {
     private I18n i18n = new I18n();
 
     /**
+     * HTTP 客户端配置
+     */
+    private Http http = new Http();
+
+    /**
      * 二维码配置
      */
     private Qrcode qrcode = new Qrcode();
+
+    @Data
+    public static class Http {
+        /** 连接超时（秒），默认 3 */
+        private int connectTimeoutSeconds = 3;
+        /** 响应超时（秒），默认 30 */
+        private int responseTimeoutSeconds = 30;
+        /** 连接池最大连接数，默认 200 */
+        private int poolMaxTotal = 200;
+        /** 每路由最大连接数，默认 50 */
+        private int poolMaxPerRoute = 50;
+    }
 
     @Data
     public static class Qrcode {

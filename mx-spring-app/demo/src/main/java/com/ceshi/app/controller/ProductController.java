@@ -45,10 +45,16 @@ public class ProductController {
         return iProductService.update(id, name);
     }
 
-    @GetMapping("/detail/{id}")
-    public MxResult detail(@PathVariable String id) {
+    @GetMapping("/detail")
+    public MxResult detail(String id) {
         return iProductService.detail(id);
     }
+
+    @PostMapping("/detail/post")
+    public MxResult detailP(String id) {
+        return iProductService.detail(id);
+    }
+
 
 
     @PostMapping("/delete")
