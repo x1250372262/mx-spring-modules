@@ -1,12 +1,9 @@
 package com.mx.spring.dev.support.http;
 
 import cn.hutool.core.collection.CollUtil;
-import com.mx.spring.dev.exception.MxExceptionUtil;
-import com.mx.spring.dev.support.json.JSON;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -23,11 +20,11 @@ public class RestClientWrapper {
     public String get(String url) {
         return get(url, null, null, String.class);
     }
-    
+
     public String get(String url, Map<String, Object> params) {
         return get(url, null, params, String.class);
     }
-    
+
     public String get(String url, Map<String, String> headers, Map<String, Object> params) {
         return get(url, headers, params, String.class);
     }
