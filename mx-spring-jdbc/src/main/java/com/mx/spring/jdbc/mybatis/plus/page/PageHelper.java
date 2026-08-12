@@ -27,7 +27,7 @@ public class PageHelper {
 
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE = 10;
-    private static final String ORDER_BY_DESC = "DESC";
+    private static final String ORDER_BY_ASC = "ASC";
 
     public static <T> Page<T> in(PageBean pageBean) {
         if (pageBean == null) {
@@ -76,11 +76,7 @@ public class PageHelper {
                 orderField = StrUtil.toUnderlineCase(orderField);
             }
             String orderSort = StringUtils.upperCase(orderArray.length == 1 ? orderArray[0] : orderArray[i]);
-            if (ORDER_BY_DESC.equals(orderSort)) {
-                list.add(OrderItem.desc(orderField));
-            } else {
-                list.add(OrderItem.asc(orderField));
-            }
+            list.add(OrderItem.withExpression(orderField,ORDER_BY_ASC.equals(orderSort)));
         }
         return list;
     }
