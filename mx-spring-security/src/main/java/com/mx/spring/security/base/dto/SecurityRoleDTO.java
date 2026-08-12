@@ -1,7 +1,8 @@
 package com.mx.spring.security.base.dto;
 
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.base.bean.SecurityRoleBean;
 
@@ -14,8 +15,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serial;
 import java.io.Serializable;
 
-import static com.mx.spring.security.base.constant.PermissionConstant.NAME_NOT_EMPTY_I18N_KEY;
-import static com.mx.spring.security.base.constant.PermissionConstant.NAME_NOT_EMPTY_MSG;
+import static com.mx.spring.security.base.constant.PermissionConstant.*;
 
 /**
  * @Author: mengxiang.
@@ -32,7 +32,7 @@ public class SecurityRoleDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @NotBlank(message = NAME_NOT_EMPTY_MSG)
-    @I18nKey(value = NAME_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = NAME_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
     private String name;
     private String remark;
 

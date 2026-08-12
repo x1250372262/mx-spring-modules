@@ -3,7 +3,8 @@ package com.mx.spring.security.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.security.base.dto.SecurityMenuDTO;
 import com.mx.spring.security.web.service.ISecurityMenuService;
 import jakarta.validation.constraints.NotBlank;
@@ -79,7 +80,7 @@ public class SecurityMenuController {
     @PostMapping("/update")
     @SaCheckPermission(value = SECURITY_MENU_UPDATE)
     public MxResult update(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id,
                            @Validated SecurityMenuDTO menuDTO) {
         iMenuService.update(id, menuDTO.toBean());
@@ -96,7 +97,7 @@ public class SecurityMenuController {
     @GetMapping("/detail")
     @SaCheckPermission(value = SECURITY_MENU_DETAIL)
     public MxResult detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id) {
         return MxResult.okData(iMenuService.detail(id));
     }
@@ -111,7 +112,7 @@ public class SecurityMenuController {
     @PostMapping("/delete")
     @SaCheckPermission(value = SECURITY_MENU_DELETE)
     public MxResult delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id) {
         iMenuService.delete(id);
         return MxResult.ok();

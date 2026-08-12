@@ -11,4 +11,5 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @AutoConfiguration
 @EnableConfigurationProperties(MxConfig.class)
 public class MxDevAutoConfiguration {
+
 }

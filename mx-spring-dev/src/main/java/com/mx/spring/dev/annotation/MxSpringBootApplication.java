@@ -11,6 +11,8 @@ import java.lang.annotation.*;
  * 组合注解：@SpringBootApplication + 框架扫描 + 启动信息打印
  * <p>
  * 如需追加自定义扫描包，直接在类上加 @ComponentScan / @MapperScan 即可，不会冲突。
+ *
+ * @author mengxiang
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)

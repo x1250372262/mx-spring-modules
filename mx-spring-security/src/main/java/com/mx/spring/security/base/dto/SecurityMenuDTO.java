@@ -1,7 +1,8 @@
 package com.mx.spring.security.base.dto;
 
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.base.bean.SecurityMenuBean;
 import jakarta.validation.constraints.NotBlank;
@@ -31,11 +32,11 @@ public class SecurityMenuDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @NotBlank(message = PARENT_ID_NOT_EMPTY_MSG)
-    @I18nKey(value = PARENT_ID_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = PARENT_ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
     private String parentId;
 
     @NotBlank(message = NAME_NOT_EMPTY_MSG)
-    @I18nKey(value = NAME_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = NAME_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
     private String name;
 
     private String i18nKey;
@@ -47,15 +48,15 @@ public class SecurityMenuDTO implements Serializable {
     private String url;
 
     @NotNull(message = SORT_NOT_EMPTY_MSG)
-    @I18nKey(value = SORT_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = SORT_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
     private Integer sort;
 
     @NotNull(message = TYPE_NOT_EMPTY_MSG)
-    @I18nKey(value = TYPE_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = TYPE_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
     private Integer type;
 
     @NotNull(message = HIDE_NOT_EMPTY_MSG)
-    @I18nKey(value = HIDE_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = HIDE_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
     private Integer hideStatus;
 
     private String permission;

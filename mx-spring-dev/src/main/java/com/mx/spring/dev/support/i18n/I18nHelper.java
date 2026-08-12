@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.mx.spring.dev.code.ICode;
 import com.mx.spring.dev.config.MxConfig;
 import com.mx.spring.dev.util.WebUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
@@ -18,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @Time: 12:00.
  * @Description: 国际化帮助类
  */
+@Slf4j
 public class I18nHelper {
 
     /**
@@ -32,16 +34,13 @@ public class I18nHelper {
      * 初始化
      */
     public static void init() {
-        String configClass = I_18_N.getConfigClass();
-        if (StringUtils.isBlank(configClass)) {
-            return;
-        }
         try {
-            Class<?> clz = Class.forName(configClass);
-            IWebmvcI18nConfig iWebmvcI18nConfig = (IWebmvcI18nConfig) clz.getDeclaredConstructor().newInstance();
-            addAll(iWebmvcI18nConfig.getConfig());
+            IWebmvcI18nConfig iWebmvcI18nConfig = SpringUtil.getBean(IWebmvcI18nConfig.class);
+            if (iWebmvcI18nConfig != null){
+                addAll(iWebmvcI18nConfig.getConfig());
+            }
         } catch (Exception e) {
-            throw new RuntimeException("IWebmvcI18nConfig 实例化失败: " + configClass, e);
+            log.warn("没有I18n配置实现类");
         }
     }
 
@@ -115,8 +114,7 @@ public class I18nHelper {
         if (StringUtils.isBlank(key)) {
             return null;
         }
-        MxConfig mxConfig = SpringUtil.getBean(MxConfig.class);
-        String headerLanguage = StringUtils.defaultIfBlank(WebUtil.getRequest().getHeader(mxConfig.getI18n().getHeaderLanguage()), mxConfig.getI18n().getDefaultLanguage());
+        String headerLanguage = StringUtils.defaultIfBlank(WebUtil.getRequest().getHeader(I_18_N.getHeaderLanguage()), I_18_N.getDefaultLanguage());
         return get(headerLanguage, key);
     }
 

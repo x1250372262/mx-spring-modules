@@ -1,7 +1,8 @@
 package com.mx.spring.security.base.dto;
 
 import com.mx.spring.dev.exception.MxException;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.base.bean.SecurityLoginInfoBean;
 import jakarta.validation.constraints.NotBlank;
@@ -34,7 +35,7 @@ public class SecurityLoginInfoDTO implements Serializable {
      * 真实姓名
      */
     @NotBlank(message = REAL_NAME_NOT_EMPTY_MSG)
-    @I18nKey(value = REAL_NAME_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = REAL_NAME_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
     private String realName;
 
     /**
@@ -46,14 +47,14 @@ public class SecurityLoginInfoDTO implements Serializable {
      * 手机号
      */
     @NotBlank(message = MOBILE_NOT_EMPTY_MSG)
-    @I18nKey(value = MOBILE_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = MOBILE_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
     private String mobile;
 
     /**
      * 性别
      */
     @NotNull(message = GENDER_NOT_EMPTY_MSG)
-    @I18nKey(value = GENDER_NOT_EMPTY_I18N_KEY)
+    @I18n({@I18nKey(key = GENDER_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
     private Integer gender;
 
     public SecurityLoginInfoBean toBean() throws MxException {

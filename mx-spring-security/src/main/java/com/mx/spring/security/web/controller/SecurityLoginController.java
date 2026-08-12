@@ -3,7 +3,8 @@ package com.mx.spring.security.web.controller;
 
 import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.security.base.annotation.NoLogin;
 import com.mx.spring.security.base.annotation.OperationLog;
 import com.mx.spring.security.base.dto.SecurityLoginInfoDTO;
@@ -45,10 +46,10 @@ public class SecurityLoginController {
     @NoLogin
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGIN_TITLE_MSG, i18nKey = LOG_LOGIN_TITLE_I18N_KEY)
     public MxResult login(@NotBlank(message = USER_NAME_NOT_EMPTY_MSG)
-                          @I18nKey(USER_NAME_NOT_EMPTY_I18N_KEY)
+                          @I18n({@I18nKey(key = USER_NAME_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                           String userName,
                           @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
-                          @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
+                          @I18n({@I18nKey(key = PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                           String password) {
         return MxResult.okData(iSecurityLoginService.login(userName, password));
     }
@@ -105,16 +106,16 @@ public class SecurityLoginController {
      */
     @PostMapping("/password")
     public MxResult password(@NotBlank(message = OLD_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(OLD_PASSWORD_NOT_EMPTY_I18N_KEY)
+                             @I18n({@I18nKey(key = OLD_PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              String oldPassword,
                              @NotBlank(message = NEW_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(NEW_PASSWORD_NOT_EMPTY_I18N_KEY)
+                             @I18n({@I18nKey(key = NEW_PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              String newPassword,
                              @NotBlank(message = RE_PASSWORD_NOT_EMPTY_MSG)
-                             @I18nKey(RE_PASSWORD_NOT_EMPTY_I18N_KEY)
+                             @I18n({@I18nKey(key = RE_PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              String rePassword,
                              @NotBlank(message = PASSWORD_MODEL_NOT_EMPTY_MSG)
-                             @I18nKey(PASSWORD_MODEL_NOT_EMPTY_I18N_KEY)
+                             @I18n({@I18nKey(key = PASSWORD_MODEL_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) {
         iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
         return MxResult.ok();
@@ -131,10 +132,10 @@ public class SecurityLoginController {
     @PostMapping("/unlock")
     @NoLogin
     public MxResult unlock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                           @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id,
                            @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
-                           @I18nKey(PASSWORD_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String password) {
         iSecurityLoginService.unlock(id, password);
         return MxResult.ok();
@@ -149,7 +150,7 @@ public class SecurityLoginController {
      */
     @PostMapping("/lock")
     public MxResult lock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                         @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                         @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                          String id) {
         iSecurityLoginService.lock(id);
         return MxResult.ok();
@@ -164,7 +165,7 @@ public class SecurityLoginController {
      */
     @PostMapping("/check/lock")
     public MxResult checkLock(@NotBlank(message = ID_NOT_EMPTY_MSG)
-                              @I18nKey(ID_NOT_EMPTY_I18N_KEY)
+                              @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                               String id) {
         iSecurityLoginService.checkLock(id);
         return MxResult.ok();

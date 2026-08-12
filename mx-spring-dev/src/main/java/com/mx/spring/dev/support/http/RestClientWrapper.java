@@ -10,6 +10,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Map;
 
+/**
+ * @author mengxiang
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor

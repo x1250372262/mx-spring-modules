@@ -3,7 +3,8 @@ package com.mx.spring.security.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
-import com.mx.spring.dev.support.i18n.I18nKey;
+import com.mx.spring.dev.support.i18n.annotation.I18n;
+import com.mx.spring.dev.support.i18n.annotation.I18nKey;
 import com.mx.spring.dev.support.page.PageDTO;
 import com.mx.spring.security.web.service.ISecurityOperationLogService;
 import jakarta.validation.constraints.NotEmpty;
@@ -67,7 +68,7 @@ public class SecurityOperationLogController {
     @PostMapping("/delete")
     @SaCheckPermission(value = SECURITY_LOG_DELETE)
     public MxResult delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
-                           @I18nKey(IDS_NOT_EMPTY_I18N_KEY)
+                           @I18n({@I18nKey(key = IDS_NOT_EMPTY_I18N_KEY, targetClass = NotEmpty.class)})
                            @RequestParam(value = "ids[]", required = false) String[] ids) {
         iLogService.delete(ids);
         return MxResult.ok();

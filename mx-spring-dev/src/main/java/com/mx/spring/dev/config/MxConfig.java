@@ -42,13 +42,21 @@ public class MxConfig {
 
     @Data
     public static class Http {
-        /** 连接超时（秒），默认 3 */
+        /**
+         * 连接超时（秒），默认 3
+         */
         private int connectTimeoutSeconds = 3;
-        /** 响应超时（秒），默认 30 */
+        /**
+         * 响应超时（秒），默认 30
+         */
         private int responseTimeoutSeconds = 30;
-        /** 连接池最大连接数，默认 200 */
+        /**
+         * 连接池最大连接数，默认 200
+         */
         private int poolMaxTotal = 200;
-        /** 每路由最大连接数，默认 50 */
+        /**
+         * 每路由最大连接数，默认 50
+         */
         private int poolMaxPerRoute = 50;
     }
 
@@ -86,11 +94,6 @@ public class MxConfig {
          * 获取语言的请求头名称，默认 Accept-Language
          */
         private String headerLanguage = "Accept-Language";
-
-        /**
-         * IWebmvcI18nConfig 实现类的全限定名
-         */
-        private String configClass;
     }
 
 }

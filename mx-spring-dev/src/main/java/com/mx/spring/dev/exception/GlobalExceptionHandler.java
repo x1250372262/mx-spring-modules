@@ -6,16 +6,15 @@ import cn.dev33.satoken.exception.NotRoleException;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.result.MxResult;
+import com.mx.spring.dev.support.i18n.I18nAnnotationCache;
 import com.mx.spring.dev.support.i18n.I18nHelper;
-import com.mx.spring.dev.support.i18n.I18nKey;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ElementKind;
+import jakarta.validation.Path;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -28,7 +27,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @Author: mengxiang.
@@ -51,12 +53,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 静态资源不存在 → 404（不打印日志，避免浏览器探测请求刷屏）
+     * 静态资源不存在 → 404
      */
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(NoResourceFoundException.class)
     public MxResult handleNoResourceFoundException(NoResourceFoundException e) {
-        log.warn("请求的资源不存在: {}", e.getMessage());
+        log.debug("请求的资源不存在: {}", e.getMessage());
         return MxResult.create(Code.ERROR.code()).msg("请求的资源不存在");
     }
 
@@ -83,7 +85,6 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(RuntimeException.class)
     public MxResult handleRuntimeException(RuntimeException e) {
-        // 优化：部分异常 getMessage() 为 null，统一打印前缀避免日志出现孤立的 null
         log.error("系统发生运行时异常", e);
         return MxResult.create(Code.SYSTEM_ERROR);
     }
@@ -101,10 +102,10 @@ public class GlobalExceptionHandler {
      * 业务异常 → 400
      */
     @ExceptionHandler(MxException.class)
-    public MxResult businessException(MxException e) {
-        String msg = I18nHelper.getMsg(e.getI18nKey(), e.getMessage());
-        if (!e.isI18nFlag()) {
-            msg = e.getMessage();
+    public MxResult handleMxException(MxException e) {
+        String msg = e.getMessage();
+        if (e.isI18nFlag()) {
+            msg = I18nHelper.getMsg(e.getI18nKey(), msg);
         }
         return MxResult.create(e.getCode()).msg(msg);
     }
@@ -127,14 +128,23 @@ public class GlobalExceptionHandler {
         return MxResult.create(Code.NOT_PERMISSION);
     }
 
+    // ==================== 参数校验异常（i18n 走缓存，无运行时反射） ====================
+
     /**
-     * @RequestBody 参数校验异常 → 400
+     * @RequestBody 参数校验异常 (@Valid) → 400
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public MxResult handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-        BindingResult bindingResult = e.getBindingResult();
-        String message = getFirstValidErrorMessage(bindingResult);
-        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+        BindingResult br = e.getBindingResult();
+        List<Map<String, String>> errors = new ArrayList<>();
+        for (FieldError fieldError : br.getFieldErrors()) {
+            Map<String, String> error = new HashMap<>();
+            error.put("field", fieldError.getField());
+            String i18nKey = getFieldI18nKey(br.getTarget(), fieldError);
+            error.put("msg", I18nHelper.getMsg(i18nKey, fieldError.getDefaultMessage()));
+            errors.add(error);
+        }
+        return MxResult.create(Code.INVALID_PARAMETER.code()).data(errors);
     }
 
     /**
@@ -142,82 +152,75 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public MxResult handleHandlerMethodValidationException(HandlerMethodValidationException e) {
-        log.warn("参数校验失败: ", e);
-        String message = e.getAllValidationResults().stream()
-                .flatMap(r -> r.getResolvableErrors().stream())
-                .findFirst()
-                .map(MessageSourceResolvable::getDefaultMessage)
-                .orElse("参数校验失败");
-        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+        return MxResult.create(Code.INVALID_PARAMETER.code());
     }
 
     /**
-     * @RequestParam / @PathVariable 参数校验异常 → 400
+     * @RequestParam / @PathVariable 参数校验异常 (JSR-303) → 400
      */
     @ExceptionHandler(ConstraintViolationException.class)
     public MxResult handleConstraintViolationException(ConstraintViolationException e) {
         log.warn("ConstraintViolationException:", e);
-        // 优化：只取第一条错误信息返回给前端，避免拼接冗长或敏感信息
-        String message = e.getConstraintViolations().stream()
-                .findFirst()
-                .map(v -> I18nHelper.getMsg(getI18nKey(v), v.getMessage()))
-                .orElse("参数校验失败");
-        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+
+        List<Map<String, String>> errors = e.getConstraintViolations().stream()
+                .map(v -> {
+                    Map<String, String> map = new HashMap<>();
+                    map.put("field", getFieldNameFromPath(v.getPropertyPath()));
+                    map.put("msg", I18nHelper.getMsg(I18nAnnotationCache.getParamKey(v), v.getMessage()));
+                    return map;
+                })
+                .toList();
+
+        return MxResult.create(Code.INVALID_PARAMETER.code()).data(errors);
     }
 
     /**
-     * 表单参数绑定异常 → 400
+     * 表单参数绑定异常 (GET请求参数绑定到对象) → 400
      */
     @ExceptionHandler(BindException.class)
     public MxResult handleBindException(BindException e) {
         BindingResult bindingResult = e.getBindingResult();
-        String message = getFirstValidErrorMessage(bindingResult);
-        return MxResult.create(Code.INVALID_PARAMETER.code()).msg(message);
+        List<Map<String, String>> errors = new ArrayList<>();
+        for (FieldError fieldError : bindingResult.getFieldErrors()) {
+            Map<String, String> error = new HashMap<>();
+            error.put("field", fieldError.getField());
+            error.put("msg", I18nHelper.getMsg(
+                    getFieldI18nKey(bindingResult.getTarget(), fieldError),
+                    fieldError.getDefaultMessage()));
+            errors.add(error);
+        }
+        return MxResult.create(Code.INVALID_PARAMETER.code()).data(errors);
     }
 
     // ==================== 内部辅助方法 ====================
 
     /**
-     * 提取 BindingResult 中的第一条错误信息
+     * 从 PropertyPath 提取字段路径，去除方法名前缀。
+     * 例如: "saveUser.name" → "name", "saveUser.user.age" → "user.age"
      */
-    private String getFirstValidErrorMessage(BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            FieldError fieldError = bindingResult.getFieldError();
-            if (fieldError != null) {
-                String i18nKey = getI18nKey(bindingResult, fieldError.getField());
-                return I18nHelper.getMsg(i18nKey, fieldError.getDefaultMessage());
+    private String getFieldNameFromPath(Path path) {
+        String pathStr = path.toString();
+        for (Path.Node node : path) {
+            if (node.getKind() == ElementKind.METHOD) {
+                int dotIndex = pathStr.indexOf('.');
+                return dotIndex >= 0 ? pathStr.substring(dotIndex + 1) : pathStr;
             }
         }
-        return "参数校验失败";
+        return pathStr;
     }
 
     /**
-     * 从 BindingResult 中提取 I18nKey
-     * 优化：使用 ReflectionUtils 兼容父类字段查找
+     * 从 FieldError 提取 i18n key。
+     * 约束类名取自 getCodes() 最后一位（最通用的错误码，即注解类名），配合缓存避免重复反射。
      */
-    private String getI18nKey(BindingResult bindingResult, String fieldName) {
-        Object target = bindingResult.getTarget();
+    private String getFieldI18nKey(Object target, FieldError fieldError) {
         if (target == null) {
             return null;
         }
-        Field field = ReflectionUtils.findField(target.getClass(), fieldName);
-        if (field != null) {
-            I18nKey annotation = field.getAnnotation(I18nKey.class);
-            return annotation != null ? annotation.value() : null;
+        String[] codes = fieldError.getCodes();
+        if (codes == null || codes.length == 0) {
+            return null;
         }
-        return null;
-    }
-
-    /**
-     * 从 ConstraintViolation 中提取 I18nKey
-     * 优化：使用 ReflectionUtils 兼容父类字段查找
-     */
-    private String getI18nKey(ConstraintViolation<?> v) {
-        Field field = ReflectionUtils.findField(v.getRootBeanClass(), v.getPropertyPath().toString());
-        if (field != null) {
-            I18nKey annotation = field.getAnnotation(I18nKey.class);
-            return annotation != null ? annotation.value() : null;
-        }
-        return null;
+        return I18nAnnotationCache.getFieldKey(target.getClass(), fieldError.getField(), codes[codes.length - 1]);
     }
 }
