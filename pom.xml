@@ -69,8 +69,8 @@
         <lombok.version>1.18.46</lombok.version>
         <eclipse.paho.version>1.2.5</eclipse.paho.version>
         <modbus.slave.tcp.version>1.2.2</modbus.slave.tcp.version>
-        <okhttp.version>5.4.0</okhttp.version>
         <spring-boot-admin.version>3.3.6</spring-boot-admin.version>
+        <commons-io.version>2.22.0</commons-io.version>
     </properties>
 
 
@@ -284,16 +284,10 @@
                 <artifactId>modbus-slave-tcp</artifactId>
                 <version>${modbus.slave.tcp.version}</version>
             </dependency>
-            <!-- okhttp3 -->
             <dependency>
-                <groupId>com.squareup.okhttp3</groupId>
-                <artifactId>okhttp</artifactId>
-                <version>${okhttp.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.squareup.okhttp3</groupId>
-                <artifactId>logging-interceptor</artifactId>
-                <version>${okhttp.version}</version>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${commons-io.version}</version>
             </dependency>
             <!--spring modules-->
             <dependency>
