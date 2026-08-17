@@ -26,7 +26,7 @@
 ```xml
 
 <dependency>
-    <groupId>com.mx.spring</groupId>
+    <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-dev</artifactId>
     <version>1.0.0</version>
 </dependency>

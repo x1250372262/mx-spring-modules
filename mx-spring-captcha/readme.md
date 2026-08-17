@@ -22,7 +22,7 @@
 ```xml
 
 <dependency>
-    <groupId>com.mx.spring</groupId>
+    <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-captcha-sms</artifactId>
     <version>1.0.0</version>
 </dependency>

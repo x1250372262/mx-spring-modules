@@ -15,7 +15,7 @@ MyBatis-Plus 集成模块，提供动态多数据源支持。
 ```xml
 
 <dependency>
-    <groupId>com.mx.spring</groupId>
+    <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-jdbc</artifactId>
     <version>1.0.0</version>
 </dependency>
