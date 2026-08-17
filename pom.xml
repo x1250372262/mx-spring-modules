@@ -63,9 +63,7 @@
         <ip2region.version>3.3.7</ip2region.version>
         <gson.version>2.14.0</gson.version>
         <thumbnailator.version>0.4.20</thumbnailator.version>
-        <poi.version>5.2.5</poi.version>
-        <easyexcel.version>3.3.4</easyexcel.version>
-        <jxls.version>2.14.0</jxls.version>
+        <fesod.version>2.0.2-incubating</fesod.version>
         <lombok.version>1.18.46</lombok.version>
         <eclipse.paho.version>1.2.5</eclipse.paho.version>
         <modbus.slave.tcp.version>1.2.2</modbus.slave.tcp.version>
@@ -229,40 +227,11 @@
                 <artifactId>thumbnailator</artifactId>
                 <version>${thumbnailator.version}</version>
             </dependency>
+            <!--excel-->
             <dependency>
-                <groupId>org.apache.poi</groupId>
-                <artifactId>poi</artifactId>
-                <version>${poi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.poi</groupId>
-                <artifactId>poi-ooxml</artifactId>
-                <version>${poi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>easyexcel</artifactId>
-                <version>${easyexcel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jxls</groupId>
-                <artifactId>jxls</artifactId>
-                <version>${jxls.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jxls</groupId>
-                <artifactId>jxls-poi</artifactId>
-                <version>${jxls.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jxls</groupId>
-                <artifactId>jxls-jexcel</artifactId>
-                <version>${jxls.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jxls</groupId>
-                <artifactId>jxls-reader</artifactId>
-                <version>${jxls.version}</version>
+                <groupId>org.apache.fesod</groupId>
+                <artifactId>fesod-sheet</artifactId>
+                <version>${fesod.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.projectlombok</groupId>
