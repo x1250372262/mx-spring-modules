@@ -38,7 +38,7 @@ public class BatcherConfig {
      */
     @Bean("mysqlBatcher")
     public GenericBatcher<QueueMessage<?>> mysqlBatcher() {
-        return new GenericBatcher<>("mysql", 5000, 10, 2000, batch -> {
+        GenericBatcher<QueueMessage<?>> batcher = new GenericBatcher<>("mysql", 5000, 10, 2000, batch -> {
             // 按 entityType 分组
             Map<String, List<QueueMessage<?>>> grouped = batch.stream()
                     .collect(Collectors.groupingBy(QueueMessage::getAlias));
@@ -51,6 +51,8 @@ public class BatcherConfig {
                 }
             });
         });
+        batcher.start();
+        return batcher;
     }
 
     /**
@@ -59,7 +61,7 @@ public class BatcherConfig {
      */
     @Bean("ckBatcher")
     public GenericBatcher<QueueMessage<?>> ckBatcher() {
-        return new GenericBatcher<>("clickhouse", 50000, 500, 2000, batch -> {
+        GenericBatcher<QueueMessage<?>> batcher = new GenericBatcher<>("clickhouse", 50000, 500, 2000, batch -> {
             Map<String, List<QueueMessage<?>>> grouped = batch.stream()
                     .collect(Collectors.groupingBy(QueueMessage::getAlias));
 
@@ -70,6 +72,8 @@ public class BatcherConfig {
                 }
             });
         });
+        batcher.start();
+        return batcher;
     }
 
     // ==================== MySQL 落盘逻辑 ====================
