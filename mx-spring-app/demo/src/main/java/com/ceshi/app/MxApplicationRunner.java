@@ -1,5 +1,6 @@
 package com.ceshi.app;
 
+import com.mx.spring.netty.Netty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -23,6 +24,7 @@ public class MxApplicationRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+//        netty.serverManager().startAll();
 //        netty.websocketManager().start();
 //        redisApi.addStreamListener("mx:stream", "mx", "mx-test", message -> {
 //            log.info(JSON.toJSONString(message));

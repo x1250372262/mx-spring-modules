@@ -9,7 +9,6 @@ import org.quartz.Scheduler;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.quartz.SchedulerFactoryBeanCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -22,7 +21,6 @@ import org.springframework.context.annotation.Bean;
  * @author mengxiang
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "mx.task", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(TaskConfig.class)
 @RequiredArgsConstructor
 public class MxTaskAutoConfiguration {

@@ -161,7 +161,7 @@ mx:
 #      web-url: http://localhost:8000/file/
   task:
     # 是否开启任务模块，默认 true
-    enabled: true
+    enabled: false
 
     # 调度线程池大小，默认 4
     pool-size: 4
@@ -169,8 +169,10 @@ mx:
     # 任务级配置，会覆盖 @MxJob 注解中的值
     jobs:
       demoTask:
+        enabled: false
         cron: "*/2 * * * * ?"      # 覆盖注解中的 cron
       syncOrder:
+        enabled: false
         cron: "0 */1 * * * ?"
   #netty
   netty:
@@ -179,7 +181,8 @@ mx:
     # -------------------------------------
     server:
       # 服务端名称（可以指定多个，默认 default
-      name: default|ceshi
+      name: default
+#      name: default|ceshi
       enabled: false
       servers:
         default:
@@ -188,17 +191,17 @@ mx:
           # 服务端端口
           port: 9977
           # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
-          heart-beat-time: 60|0|0
+          heart-beat-time: 10|0|0
           # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
           heart-beat-class: com.ceshi.app.netty.server.MxDefaultServerHeartImpl
-        ceshi:
-          host: 127.0.0.1
-          # 服务端端口
-          port: 9988
-          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
-          heart-beat-time: 60|0|0
-          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
-          heart-beat-class: com.ceshi.app.netty.server.MxDefaultServerHeartImpl
+#        ceshi:
+#          host: 127.0.0.1
+#          # 服务端端口
+#          port: 9988
+#          # 心跳维护时间（格式：读空闲|写空闲|读写空闲，单位秒，默认空不维护）
+#          heart-beat-time: 60|0|0
+#          # 心跳实现类 当heartBeatTime不等于0的时候有效 继承com.mx.spring.netty.heart.AbstractHeartBeatHandler类
+#          heart-beat-class: com.ceshi.app.netty.server.MxDefaultServerHeartImpl
     #     -------------------------------------
     #     客户端配置
     #     -------------------------------------

@@ -53,12 +53,14 @@ public class NettyWebsocket {
                 channelPipeline.addLast(new LoggingHandler(LogLevel.INFO));
                 if (config.getReaderIdleTime() != null && config.getWriterIdleTime() != null && config.getAllIdleTime() != null && config.getHeartHandler() != null) {
                     channelPipeline.addLast(new IdleStateHandler(config.getReaderIdleTime(), config.getWriterIdleTime(), config.getAllIdleTime()));
-                    channelPipeline.addLast(config.getHeartHandler());
                 }
                 channelPipeline.addLast(new HttpServerCodec());
                 channelPipeline.addLast(new HttpObjectAggregator(65536));
                 channelPipeline.addLast(new MappingHandler(config));
                 channelPipeline.addLast(new WebSocketServerProtocolHandler(config.getMapping(), true));
+                if (config.getHeartHandler() != null) {
+                    channelPipeline.addLast(config.getHeartHandler());
+                }
             }
         });
         log.info("初始化websocket server成功");

@@ -54,9 +54,11 @@ public class NettyServer {
                     protected void initChannel(SocketChannel ch) {
                         ChannelPipeline channelPipeline = ch.pipeline();
                         channelPipeline.addLast(new LoggingHandler(LogLevel.INFO));
-                        config.getHandlerConfig().serverHandlerConfig(name, channelPipeline);
                         if (config.getReaderIdleTime() != null && config.getWriterIdleTime() != null && config.getAllIdleTime() != null && config.getHeartHandler() != null) {
                             channelPipeline.addLast(new IdleStateHandler(config.getReaderIdleTime(), config.getWriterIdleTime(), config.getAllIdleTime()));
+                        }
+                        config.getHandlerConfig().serverHandlerConfig(name, channelPipeline);
+                        if (config.getHeartHandler() != null) {
                             channelPipeline.addLast(config.getHeartHandler());
                         }
                     }
