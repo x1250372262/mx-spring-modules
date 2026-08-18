@@ -44,4 +44,16 @@ public class MxRestClient {
         return restClientWrapper.post(url, headers, params, MxResult.class);
     }
 
+    public MxResult postJson(String url) {
+        return restClientWrapper.postJson(url, null, null, MxResult.class);
+    }
+
+    public MxResult postJson(String url, Map<String, Object> params) {
+        return restClientWrapper.postJson(url, null, params, MxResult.class);
+    }
+
+    public MxResult postJson(String url, Map<String, String> headers, Map<String, Object> params) {
+        return restClientWrapper.postJson(url, headers, params, MxResult.class);
+    }
+
 }
