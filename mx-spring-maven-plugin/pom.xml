@@ -72,7 +72,7 @@
         <!-- 工具库 -->
         <dependency>
             <groupId>cn.hutool</groupId>
-            <artifactId>hutool-all</artifactId>
+            <artifactId>hutool-core</artifactId>
         </dependency>
 
         <!-- JDBC 驱动 -->

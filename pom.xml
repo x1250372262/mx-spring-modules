@@ -40,7 +40,8 @@
         <mysql-connector-j.version>8.4.0</mysql-connector-j.version>
         <!-- 常用工具 -->
         <commons.lang3.version>3.20.0</commons.lang3.version>
-        <hutool.all.version>5.8.46</hutool.all.version>
+        <hutool.version>5.8.47</hutool.version>
+        <guava.version>33.6.0-jre</guava.version>
         <zxing.version>3.5.3</zxing.version>
         <!-- Redis -->
         <redisson.spring.boot.version>3.52.0</redisson.spring.boot.version>
@@ -89,7 +90,13 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-bom</artifactId>
+                <version>${hutool.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>de.codecentric</groupId>
                 <artifactId>spring-boot-admin-starter-server</artifactId>
@@ -108,16 +115,15 @@
                 <artifactId>mybatis-spring</artifactId>
                 <version>${mybatis-spring.version}</version>
             </dependency>
-
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons.lang3.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>cn.hutool</groupId>
-                <artifactId>hutool-all</artifactId>
-                <version>${hutool.all.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.google.zxing</groupId>
