@@ -1,6 +1,8 @@
 package com.mx.spring.redis;
 
 import com.mx.spring.dev.support.json.JSON;
+import com.mx.spring.redis.pubsub.RedisMessageHandler;
+import com.mx.spring.redis.pubsub.RedisPubSubOps;
 import com.mx.spring.redis.stream.RedisStreamOps;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.connection.stream.MapRecord;
@@ -25,6 +27,8 @@ public class RedisApi {
     private final StringRedisTemplate redisTemplate;
 
     private final RedisStreamOps streamOps;
+
+    private final RedisPubSubOps pubSubOps;
 
     // ================= String 操作 =================
 
@@ -322,5 +326,77 @@ public class RedisApi {
     public void addStreamListener(String streamKey, String groupName, String consumerName,
                                   StreamListener<String, MapRecord<String, String, String>> listener) {
         streamOps.addListener(streamKey, groupName, consumerName, listener);
+    }
+
+    // ================= Pub/Sub 操作 =================
+
+    /**
+     * 启动 Pub/Sub listener container（订阅前必须先调用）
+     */
+    public void startPubSub() {
+        pubSubOps.start();
+    }
+
+    /**
+     * 停止 Pub/Sub listener container
+     */
+    public void stopPubSub() {
+        pubSubOps.stop();
+    }
+
+    /**
+     * Pub/Sub listener container 是否正在运行
+     */
+    public boolean isPubSubRunning() {
+        return pubSubOps.isRunning();
+    }
+
+    /**
+     * 发布原始字符串消息
+     */
+    public void publish(String channel, String message) {
+        pubSubOps.publish(channel, message);
+    }
+
+    /**
+     * 发布消息（对象会被 JSON 序列化为字符串后发送）
+     */
+    public void publishJson(String channel, Object value) {
+        pubSubOps.publishJson(channel, value);
+    }
+
+    /**
+     * 订阅单个频道
+     */
+    public void subscribe(String channel, RedisMessageHandler handler) {
+        pubSubOps.subscribe(channel, handler);
+    }
+
+    /**
+     * 批量订阅多个频道
+     */
+    public void subscribe(Collection<String> channels, RedisMessageHandler handler) {
+        pubSubOps.subscribe(channels, handler);
+    }
+
+    /**
+     * 取消指定频道订阅
+     */
+    public void unsubscribe(String channel, RedisMessageHandler handler) {
+        pubSubOps.unsubscribe(channel, handler);
+    }
+
+    /**
+     * 批量取消频道订阅
+     */
+    public void unsubscribe(Collection<String> channels, RedisMessageHandler handler) {
+        pubSubOps.unsubscribe(channels, handler);
+    }
+
+    /**
+     * 取消某个 handler 的所有订阅
+     */
+    public void unsubscribeAll(RedisMessageHandler handler) {
+        pubSubOps.unsubscribeAll(handler);
     }
 }
