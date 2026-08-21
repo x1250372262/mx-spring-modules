@@ -119,21 +119,13 @@ public class RedisApi {
 
     // ================= Hash 操作 =================
 
-    public void hSetByJson(String key, String hashKey, Object value) {
-        redisTemplate.opsForHash().put(key, hashKey, JSON.toJSONString(value));
-    }
 
     public void hSet(String key, String hashKey, Object value) {
         redisTemplate.opsForHash().put(key, hashKey, value);
     }
 
-
     public void hSetAll(String key, Map<String, Object> map) {
-        Map<String, String> strMap = new HashMap<>();
-        for (Map.Entry<String, Object> entry : map.entrySet()) {
-            strMap.put(entry.getKey(), JSON.toJSONString(entry.getValue()));
-        }
-        redisTemplate.opsForHash().putAll(key, strMap);
+        redisTemplate.opsForHash().putAll(key, map);
     }
 
     public <T> T hGet(String key, String hashKey, Class<T> clazz) {
