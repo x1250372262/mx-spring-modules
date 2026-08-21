@@ -124,7 +124,7 @@ public class RedisApi {
         redisTemplate.opsForHash().put(key, hashKey, value);
     }
 
-    public void hSetAll(String key, Map<String, Object> map) {
+    public void hSetAll(String key, Map<Object, Object> map) {
         redisTemplate.opsForHash().putAll(key, map);
     }
 
