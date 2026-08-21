@@ -136,6 +136,10 @@ public class RedisApi {
         return value == null ? null : JSON.parseObject(value.toString(), clazz);
     }
 
+    public Object hGet(String key, String hashKey) {
+       return redisTemplate.opsForHash().get(key, hashKey);
+    }
+
     public Long hDel(String key, Object... hashKeys) {
         return redisTemplate.opsForHash().delete(key, hashKeys);
     }
