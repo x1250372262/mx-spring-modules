@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @Author: xujianpeng.
@@ -88,8 +89,16 @@ public class RedisApi {
         return redisTemplate.expire(key, timeout);
     }
 
+    public Boolean expire(String key, long timeout, TimeUnit timeUnit) {
+        return redisTemplate.expire(key,timeout, timeUnit);
+    }
+
     public Long getExpire(String key) {
         return redisTemplate.getExpire(key);
+    }
+
+    public Long getExpire(String key, TimeUnit timeUnit) {
+        return redisTemplate.getExpire(key,timeUnit);
     }
 
     public Long increment(String key) {
