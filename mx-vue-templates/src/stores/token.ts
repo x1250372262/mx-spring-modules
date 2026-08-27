@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 // 从配置文件读取，支持不同环境使用不同的 Key
-export const HEADER_PARAM_NAME = import.meta.env.VITE_TOKEN_HEADER_NAME || "MxDemoToken"
+export const HEADER_PARAM_NAME = import.meta.env.VITE_TOKEN_HEADER_NAME || "mxToken"
 export const TOKEN_STORE_KEY = import.meta.env.VITE_TOKEN_KEY || "mx_token_store"
 
 export interface TokenInfo {
