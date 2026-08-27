@@ -1,0 +1,333 @@
+/* ========== 全局样式变量定义 ========== */
+// 主题色
+$--color-primary: #007bff;
+$--color-primary-light: #409eff;
+$--color-success: #67c23a;
+$--color-warning: #e6a23c;
+$--color-danger: #f56c6c;
+$--color-info: #909399;
+
+// 背景色
+$--bg-color-body: #f5f7fa;
+$--bg-color-white: #ffffff;
+$--bg-color-gray: #f0f2f5;
+
+// 字体颜色
+$--font-color-primary: #303133;
+$--font-color-regular: #606266;
+$--font-color-secondary: #909399;
+$--font-color-placeholder: #c0c4cc;
+
+// 边框颜色
+$--border-color-base: #dcdfe6;
+$--border-color-light: #ebeef5;
+$--border-color-lighter: #f2f6fc;
+
+// 字体大小
+$--font-size-extra-large: 20px;
+$--font-size-large: 18px;
+$--font-size-medium: 16px;
+$--font-size-base: 14px;
+$--font-size-small: 13px;
+$--font-size-extra-small: 12px;
+
+// 间距系统 (基于 4px 倍数)
+$--spacing-xs: 4px;
+$--spacing-sm: 8px;
+$--spacing-md: 16px;
+$--spacing-lg: 24px;
+$--spacing-xl: 32px;
+$--spacing-xxl: 48px;
+
+// 圆角
+$--border-radius-small: 4px;
+$--border-radius-base: 8px;
+$--border-radius-large: 12px;
+$--border-radius-round: 20px;
+$--border-radius-circle: 50%;
+
+// 阴影
+$--box-shadow-base: 0 2px 12px 0 rgba(0, 0, 0, 0.06);
+$--box-shadow-dark: 0 4px 16px 0 rgba(0, 0, 0, 0.12);
+$--box-shadow-light: 0 1px 4px 0 rgba(0, 0, 0, 0.08);
+
+// 字体族
+$--font-family-base: 'Microsoft YaHei', '微软雅黑', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+
+/* ========== 全局基础样式 ========== */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: $--font-family-base;
+  font-size: $--font-size-base;
+  color: $--font-color-primary;
+  background-color: $--bg-color-body;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $--bg-color-gray;
+  border-radius: $--border-radius-small;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $--border-color-base;
+  border-radius: $--border-radius-small;
+
+  &:hover {
+    background: $--font-color-secondary;
+  }
+}
+
+/* 通用工具类 */
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-8 { margin-top: $--spacing-sm; }
+.mt-16 { margin-top: $--spacing-md; }
+.mt-24 { margin-top: $--spacing-lg; }
+.mb-8 { margin-bottom: $--spacing-sm; }
+.mb-16 { margin-bottom: $--spacing-md; }
+.mb-24 { margin-bottom: $--spacing-lg; }
+
+/* ========== 页面通用样式 ========== */
+
+// 页面标题区域
+.page-header {
+  background: $--bg-color-white;
+  padding: 16px 20px;
+  margin-bottom: $--spacing-md;
+  border-radius: $--border-radius-small;
+
+  .page-title {
+    margin: 0;
+    font-size: $--font-size-large;
+    font-weight: 500;
+    color: $--font-color-primary;
+  }
+}
+
+// 截断文字（点击查看完整）
+.more-text {
+  cursor: pointer;
+  //color: $--color-primary-light;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ========== 弹窗通用样式 ==========
+.mx-dialog {
+  border-radius: $--border-radius-base;
+  overflow: hidden;
+
+  .el-dialog__header {
+    padding: 16px 20px;
+    border-bottom: 1px solid $--border-color-light;
+    margin: 0;
+
+    .el-dialog__title {
+      font-size: $--font-size-medium;
+      font-weight: 600;
+      color: $--font-color-primary;
+    }
+
+    .el-dialog__headerbtn {
+      top: 16px;
+      right: 20px;
+      font-size: $--font-size-large;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 24px 30px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .el-dialog__footer {
+    padding: 16px 20px;
+    border-top: 1px solid $--border-color-light;
+  }
+
+  // ========== 弹窗内只读输入框：整条灰底、不可点击（详情弹窗用）；编辑态保持白底 ==========
+
+  // 单行输入框：灰底要加在 .el-input__wrapper 上才覆盖整条（含两端圆角/前缀后缀区）。
+  // 用 :has() 选中「内部 input 是 readonly」的 wrapper，编辑态不命中保持白底
+  .el-input__wrapper:has(.el-input__inner[readonly]) {
+    background-color: $--bg-color-body;
+    box-shadow: 0 0 0 1px $--border-color-base inset;
+    cursor: default;
+  }
+
+  // 多行文本框：原生 textarea，直接 :read-only
+  .el-textarea__inner:read-only {
+    background-color: $--bg-color-body;
+    border-color: $--border-color-base;
+    cursor: default;
+  }
+
+  // 只读文字颜色加深，灰底上保证可读
+  .el-input__inner:read-only,
+  .el-textarea__inner:read-only {
+    color: $--font-color-primary;
+  }
+}
+
+// 手机端：弹窗统一宽度 95%（覆盖各页面设置的固定 px 宽度），避免溢出屏幕。
+// 以后新写的弹窗只要带 class="mx-dialog"，手机上自动适配，无需每页单独处理。
+@media (max-width: 768px) {
+  .mx-dialog {
+    width: 95% !important;
+    max-width: 95%;
+
+    .el-dialog__body {
+      padding: 16px 12px;
+    }
+  }
+}
+
+// ========== 图片预览弹窗（MxTable 表格头像等） ==========
+.image-preview-dialog {
+  .el-dialog__header {
+    padding: 14px 20px;
+    border-bottom: 1px solid $--border-color-light;
+    margin: 0;
+
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: $--font-color-primary;
+    }
+
+    .el-dialog__headerbtn {
+      top: 14px;
+      right: 20px;
+      font-size: 18px;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 16px;
+  }
+}
+
+// ========== 确认框（ElMessageBox.confirm，配合 customClass: 'mx-confirm'） ==========
+// 弹窗默认垂直居中，用 top 负值往上偏移（数值越大越靠上）
+.mx-confirm {
+  position: relative;
+  top: -25vh !important;
+  border-radius: $--border-radius-base;
+  overflow: hidden;
+
+  // 隐藏左侧类型图标，和普通弹窗一致
+  .el-message-box__status {
+    display: none;
+  }
+
+  .el-message-box__header {
+    padding: 16px 20px;
+    border-bottom: 1px solid $--border-color-light;
+    margin: 0;
+
+    .el-message-box__title {
+      font-size: $--font-size-medium;
+      font-weight: 600;
+      color: $--font-color-primary;
+    }
+
+    .el-message-box__headerbtn {
+      top: 16px;
+      right: 20px;
+      font-size: $--font-size-large;
+    }
+  }
+
+  .el-message-box__content {
+    padding: 24px 20px;
+    color: $--font-color-regular;
+    font-size: $--font-size-base;
+    line-height: 1.8;
+
+    // 消息里的警示文字，如「默认为123456」
+    .text-danger {
+      color: $--color-danger;
+    }
+  }
+
+  .el-message-box__btns {
+    padding: 12px 20px;
+    border-top: 1px solid $--border-color-light;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+// ========== 图片预览放大层（el-image 点击预览），确保层级最高不被盖住 ==========
+.el-image-viewer__wrapper {
+  z-index: 9999 !important;
+}
+
+// ========== 弹窗动画：遮罩原地淡入，弹窗从下方滑入 ==========
+// 覆盖 Element Plus 默认的 dialog-fade（淡入+整体下移 20px），改成更顺滑的 slide
+
+.dialog-fade-enter-active {
+  animation: mx-overlay-fade-in 0.3s ease;
+}
+.dialog-fade-leave-active {
+  animation: mx-overlay-fade-out 0.3s ease;
+}
+
+// 去掉 EP 默认加在遮罩上的位移，遮罩只原地淡入
+.dialog-fade-enter-from,
+.dialog-fade-leave-to {
+  opacity: 0;
+  transform: none;
+}
+
+// 弹窗本体：进入时从下方滑入，离开时向下滑出
+.dialog-fade-enter-active .el-dialog {
+  animation: mx-dialog-slide-in 0.3s ease;
+}
+.dialog-fade-leave-active .el-dialog {
+  animation: mx-dialog-slide-out 0.3s ease;
+}
+
+@keyframes mx-overlay-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes mx-overlay-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes mx-dialog-slide-in {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mx-dialog-slide-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(30px); }
+}
+
+// ========== 弹窗底部按钮 ==========
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

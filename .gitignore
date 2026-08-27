@@ -12,6 +12,7 @@ logs/
 bin/
 lib/
 target/
+node_modules
 src/main/resources/rebel.xml
 
 # Package Files #
