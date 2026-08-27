@@ -233,9 +233,7 @@ public class MqttClientWrapper {
     }
 
     public void subscribe(String[] topics, QosEnum qos) {
-        for (String topic : topics) {
-            subscribe(topic, qos);
-        }
+        subscribe(List.of(topics), qos);
     }
 
     public void subscribe(List<String> topics, QosEnum qos) {

@@ -1,10 +1,11 @@
-package com.mx.spring.dev.exception;
+package com.mx.spring.security.base.exception;
 
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
+import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nAnnotationCache;
 import com.mx.spring.dev.support.i18n.I18nHelper;

@@ -165,7 +165,7 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
         if (menu != null) {
             throw MxExceptionUtil.create(SECURITY_MENU_HAS_CHILD_NOT_DELETE);
         }
-        MxExceptionUtil.assertAffected(iSecurityMenuMapper.deleteById(id));
+        iSecurityMenuMapper.deleteById(id);
     }
 
 }

@@ -58,6 +58,6 @@ public class SecurityOperationLogServiceImpl implements ISecurityOperationLogSer
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_OPERATION_LOG_DELETE_TITLE_MSG, i18nKey = LOG_OPERATION_LOG_DELETE_TITLE_I18N_KEY)
     public void delete(String[] ids) {
-        MxExceptionUtil.assertAffected(iSecurityOperationLogMapper.deleteByIds(List.of(ids)));
+       iSecurityOperationLogMapper.deleteByIds(List.of(ids));
     }
 }
