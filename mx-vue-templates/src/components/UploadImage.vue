@@ -56,7 +56,8 @@ import type {UploadProps, UploadUserFile} from 'element-plus'
 import config from '@/config'
 
 interface Props {
-  modelValue?: string[]
+  /** 单图模式为字符串，多图模式为字符串数组 */
+  modelValue?: string | string[]
   mode?: 'single' | 'multiple'  //增加一个 单图 多图 头像  头像就是圆形的
   limit?: number
   maxSize?: number // b
@@ -67,7 +68,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: () => [],
+  modelValue: '',
   mode: 'single',
   limit: 1,
   maxSize: 10,
@@ -78,7 +79,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 type EmitType = {
-  (e: 'update:modelValue', value: string[]): void
+  (e: 'update:modelValue', value: string | string[]): void
   (e: 'success', url: string): void
   (e: 'remove', url: string): void
 }
@@ -97,11 +98,11 @@ const dialogImageUrl = ref('')
 
 const isMultiple = computed(() => props.mode === 'multiple')
 
-// 单图样式：直接圆形
+// 单图样式：circle 圆形 / square 方形
 const singleStyle = computed(() => ({
   width: props.width,
   height: props.height,
-  borderRadius: '50%',
+  borderRadius: props.shape === 'square' ? '0' : '50%',
   cursor: 'pointer',
   backgroundImage: fileList.value[0]?.url ? `url(${fileList.value[0].url})` : '',
   backgroundSize: 'cover',
@@ -129,7 +130,7 @@ const handleExceed: UploadProps['onExceed'] = (files) => {
 const beforeUpload: UploadProps['beforeUpload'] = (file) => {
   console.log("beforeUpload")
   const isAllowed = props.accept!.includes(file.type)
-  const isLtMax = file.size / 1024 / 1204 <= props.maxSize!
+  const isLtMax = file.size / 1024 / 1024 <= props.maxSize!
 
   if (!isAllowed) {
     ElMessage.error(`只能上传 ${props.accept!.join(', ')} 类型文件`)
@@ -157,7 +158,7 @@ const handleSuccess: UploadProps['onSuccess'] = (res: any, uploadFile: any, uplo
       fileList.value.push(newFile)
     }
 
-    emit('update:modelValue', fileList.value.map(f => f.url!).filter(Boolean))
+    emitModel()
     emit('success', url)
     ElMessage.success('上传成功')
   } else {
@@ -181,7 +182,7 @@ const handleError = (error: Error, uploadFile: UploadUserFile) => {
 // 删除
 const handleRemove: UploadProps['onRemove'] = (file) => {
   fileList.value = fileList.value.filter(f => f.url !== file.url)
-  emit('update:modelValue', fileList.value.map(f => f.url!).filter(Boolean))
+  emitModel()
   if (file.url) emit('remove', file.url)
 }
 
@@ -192,15 +193,30 @@ const handlePreview: UploadProps['onPreview'] = (file) => {
 }
 
 
+// 按模式对外发值：单图发字符串，多图发数组
+const emitModel = () => {
+  const urls = fileList.value.map(f => f.url!).filter(Boolean)
+  emit('update:modelValue', isMultiple.value ? urls : (urls[0] || ''))
+}
+
+// 归一化外部值：单图字符串 / 多图数组 → 统一成数组
+const toUrlArray = (val: string | string[] | undefined): string[] => {
+  if (isMultiple.value) {
+    return Array.isArray(val) ? val.filter(Boolean) : []
+  }
+  return typeof val === 'string' && val ? [val] : []
+}
+
 // 同步外部 v-model
 watch(
     () => props.modelValue,
     (newVal) => {
+      const urls = toUrlArray(newVal)
       // 只在 fileList 为空时初始化（第一次加载或父组件重置）
-      if (!newVal || newVal.length === 0) {
+      if (urls.length === 0) {
         fileList.value = []
       } else if (fileList.value.length === 0) {
-        fileList.value = newVal.map(url => ({
+        fileList.value = urls.map(url => ({
           name: url.split('/').pop() || '',
           url,
           status: 'success', // 告诉 Element Plus 这是已经上传成功的文件

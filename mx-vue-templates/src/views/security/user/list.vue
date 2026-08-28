@@ -18,7 +18,7 @@
         :show-batch-delete="false"
         :show-update="false"
         :show-delete="false"
-        @create="handleOpenCreate"
+        @create="openCreate"
     >
       <!-- 搜索区：HTML 写死 -->
       <template #search="{ form }">
@@ -68,13 +68,12 @@
         </el-form-item>
         <el-form-item label="头像" prop="photoUri" :error="errors.photoUri">
           <upload-image
-              v-model="avatarArray"
+              v-model="data.photoUri"
               mode="single"
               :limit="1"
               shape="circle"
               width="100px"
               height="100px"
-              @success="handleAvatarUploadSuccess"
           />
         </el-form-item>
         <el-form-item label="密码" prop="password" :error="errors.password">
@@ -184,18 +183,6 @@ const {
     gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
   },
 })
-
-// ========== 头像上传 ==========
-const avatarArray = ref<string[]>([])
-const handleAvatarUploadSuccess = (url: string) => {
-  data.photoUri = url
-}
-
-// 打开新增：清空头像
-const handleOpenCreate = () => {
-  avatarArray.value = []
-  openCreate()
-}
 
 // 重置密码：确认后调重置接口，密码重置为 123456
 const resetPassword = (row: any) => {

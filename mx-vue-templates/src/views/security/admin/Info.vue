@@ -11,13 +11,12 @@
         <!-- 单图头像上传 -->
         <el-form-item label="头像">
           <upload-image
-              v-model="avatarArray"
+              v-model="formData.photoUri"
               mode="single"
               :limit="1"
-              :shape="'circle'"
-              :width="'100px'"
-              :height="'100px'"
-              @success="handleAvatarUploadSuccess"
+              shape="circle"
+              width="100px"
+              height="100px"
           />
         </el-form-item>
 
@@ -71,14 +70,6 @@ const formData = reactive({
   gender: 0,
 })
 
-// avatarArray 用于 UploadImage 单图双向绑定
-const avatarArray = ref<string[]>([])
-
-// 上传成功回调
-const handleAvatarUploadSuccess = (url: string) => {
-  formData.photoUri = url
-}
-
 // 更新基本信息
 const updateBasicInfo = async () => {
   submitting.value = true
@@ -100,10 +91,6 @@ onMounted(async () => {
     const res = await get(SecurityApi.ADMIN_INFO, {}, { failMsg: '请求失败' })
     if (res.isSuccess()) {
       Object.assign(formData, res.data)
-      // 初始化头像数组
-      if (res.data.photoUri) {
-        avatarArray.value = [res.data.photoUri]
-      }
     }
   } finally {
     loading.value = false
