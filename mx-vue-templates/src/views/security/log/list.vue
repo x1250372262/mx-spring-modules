@@ -13,7 +13,7 @@
         :show-update="false"
         :show-create="false"
         :show-detail="true"
-        column-storage-key="mx_columns_log_list"
+        column-storage-key="security_log"
         @detail="openDetail"
     >
       <!-- 搜索区 -->

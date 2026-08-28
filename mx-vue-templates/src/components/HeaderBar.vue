@@ -72,7 +72,9 @@ const logout = () => {
     // 清除登录状态（多标签保留在 localStorage，重登后还在）
     tokenStore.clearToken()
     authStore.logout()
-    router.push("/security/login_view")
+    setTimeout(() => {
+      router.push("/security/login_view")
+    }, 1000)
   }).catch(() => {
     // 取消操作
   })

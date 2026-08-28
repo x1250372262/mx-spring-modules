@@ -13,7 +13,7 @@
         :delete-url="UserApi.USER_ROLE_DELETE"
         :show-detail="false"
         :show-update="false"
-        column-storage-key="mx_columns_user_role_list"
+        column-storage-key="security_user_role"
         @create="openAddDialog"
     >
     </mx-table>

@@ -139,7 +139,7 @@ const handleLogin = () => {
   overflow: hidden;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -167,7 +167,7 @@ const handleLogin = () => {
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(10px);
   animation: slideUp 0.5s ease-out;
-  
+
   @media (max-width: 768px) {
     padding: 32px 24px;
     margin: 20px;
@@ -191,7 +191,7 @@ const handleLogin = () => {
   font-weight: 600;
   font-size: 28px;
   letter-spacing: 1px;
-  
+
   @media (max-width: 768px) {
     font-size: 24px;
     margin-bottom: 24px;
@@ -218,16 +218,16 @@ const handleLogin = () => {
     border-radius: 8px;
     box-shadow: 0 0 0 1px #dcdfe6 inset;
     transition: all 0.3s;
-    
+
     &:hover {
       box-shadow: 0 0 0 1px #c0c4cc inset;
     }
-    
+
     &.is-focus {
       box-shadow: 0 0 0 1px #007bff inset;
     }
   }
-  
+
   :deep(.el-input__inner) {
     font-size: 15px;
   }
@@ -250,12 +250,12 @@ const handleLogin = () => {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   transition: all 0.3s;
-  
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
   }
-  
+
   &:active {
     transform: translateY(0);
   }
@@ -267,7 +267,7 @@ const handleLogin = () => {
   color: #606266;
   display: flex;
   justify-content: flex-start;
-  
+
   :deep(.el-checkbox__label) {
     font-size: 14px;
   }

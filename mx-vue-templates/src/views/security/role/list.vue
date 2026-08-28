@@ -10,7 +10,7 @@
         :columns="columns"
         :list-url="RoleApi.ROLE_LIST"
         :delete-url="RoleApi.ROLE_DELETE"
-        column-storage-key="mx_columns_role_list"
+        column-storage-key="security_role"
         @create="openCreate"
         @update="openEdit"
         @detail="openDetail"

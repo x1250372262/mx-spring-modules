@@ -23,12 +23,6 @@ const routes: RouteRecordRaw[] = [
                 name: 'User',
                 component: () => import('@/views/admin/User.vue'),
                 meta: {title: '用户管理'}
-            },
-            {
-                path: 'settings',
-                name: 'Settings',
-                component: () => import('@/views/admin/Settings.vue'),
-                meta: {title: '系统设置'}
             }
         ]
     },

@@ -14,7 +14,7 @@
         status-field="disableStatus"
         :status-active-value="0"
         :status-inactive-value="1"
-        column-storage-key="mx_columns_user_list"
+        column-storage-key="security_user"
         :show-batch-delete="false"
         :show-update="false"
         :show-delete="false"
