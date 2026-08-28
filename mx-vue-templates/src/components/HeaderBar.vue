@@ -34,6 +34,8 @@ import avatarImg from '@/assets/images/no_image.gif'
 import { computed } from "vue"
 import { useAuthStore } from '@/stores/auth'
 import { useTokenStore } from '@/stores/token'
+import { post } from '@/util/request'
+import { SecurityApi } from '@/api/security/security'
 
 const props = defineProps<{ toggleSidebar: () => void, collapsed: boolean }>()
 const toggleSidebar = props.toggleSidebar
@@ -66,8 +68,11 @@ const logout = () => {
         confirmButtonText: '确认',
         cancelButtonText: '取消',
         type: 'warning',
+        customClass: 'mx-confirm',
       }
-  ).then(() => {
+  ).then(async () => {
+    // 通知后端使会话失效；无论成功失败，前端都继续登出
+    await post(SecurityApi.LOGOUT, {}, { failMsg: '退出失败' })
     ElMessage.success('退出成功')
     // 清除登录状态（多标签保留在 localStorage，重登后还在）
     tokenStore.clearToken()

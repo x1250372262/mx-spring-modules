@@ -8,8 +8,8 @@
     <mx-table
         ref="tableRef"
         :columns="columns"
-        :list-url="LogApi.LOG_LIST"
-        :delete-url="LogApi.LOG_DELETE"
+        :list-url="LogApi.LIST"
+        :delete-url="LogApi.DELETE"
         :show-update="false"
         :show-create="false"
         :show-detail="true"
@@ -148,7 +148,7 @@ const tableRef = ref<InstanceType<typeof MxTable>>()
 // 回填时自动把时间戳转成显示字符串，不用再手写 beforeSubmit 转换了
 const { data, dialogVisible, readonly, title, width, openDetail} = useMxCrud({
   title: '日志',
-  detailUrl: LogApi.LOG_DETAIL,
+  detailUrl: LogApi.DETAIL,
   types: {
     createTime: 'datetime',
   },

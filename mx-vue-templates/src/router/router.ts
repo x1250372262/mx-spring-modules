@@ -19,10 +19,16 @@ const routes: RouteRecordRaw[] = [
                 meta: {title: '首页'}
             },
             {
-                path: 'user',
-                name: 'User',
-                component: () => import('@/views/admin/User.vue'),
-                meta: {title: '用户管理'}
+                path: 'system/banner',
+                name: 'SystemBanner',
+                component: () => import('@/views/admin/system/Banner.vue'),
+                meta: {title: '轮播图管理'}
+            },
+            {
+                path: 'system/return/reason',
+                name: 'SystemReturnReason',
+                component: () => import('@/views/admin/system/ReturnReason.vue'),
+                meta: {title: '退款原因'}
             }
         ]
     },
@@ -45,32 +51,32 @@ const routes: RouteRecordRaw[] = [
             {
                 path: 'role/list',
                 name: 'RoleList',
-                component: () => import('@/views/security/role/list.vue'),
+                component: () => import('@/views/security/role/RoleList.vue'),
                 meta: {title: '角色管理'}
             },
             {
                 path: 'log/list',
                 name: 'LogList',
-                component: () => import('@/views/security/log/list.vue'),
+                component: () => import('@/views/security/log/LogList.vue'),
                 meta: {title: '操作日志'}
             },
             {
                 path: 'user/list',
                 name: 'UserList',
-                component: () => import('@/views/security/user/list.vue'),
+                component: () => import('@/views/security/user/UserList.vue'),
                 meta: {title: '人员管理'}
             },
             {
                 path: 'user/role/list',
                 name: 'UserRoleList',
-                component: () => import('@/views/security/user/role/list.vue'),
+                component: () => import('@/views/security/user/role/UserRoleList.vue'),
                 // activeMenu：左侧菜单保持高亮「人员管理」
                 meta: {title: '人员角色列表', activeMenu: '/security/user/list'}
             },
             {
                 path: 'menu/list',
                 name: 'MenuList',
-                component: () => import('@/views/security/menu/list.vue'),
+                component: () => import('@/views/security/menu/MenuList.vue'),
                 meta: {title: '菜单管理'}
             }
         ]

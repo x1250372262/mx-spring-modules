@@ -61,7 +61,7 @@
         :tree-props="treeProps"
         :default-expand-all="defaultExpandAll"
         :header-cell-style="{ background: '#f5f7fa', color: '#303133' }"
-        :loading="loading"
+        v-loading="loading"
         v-bind="tableProps"
         v-on="tableEvents"
         @selection-change="handleSelectionChange"

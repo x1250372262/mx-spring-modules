@@ -8,8 +8,8 @@
     <mx-table
         ref="tableRef"
         :columns="columns"
-        :list-url="RoleApi.ROLE_LIST"
-        :delete-url="RoleApi.ROLE_DELETE"
+        :list-url="RoleApi.LIST"
+        :delete-url="RoleApi.DELETE"
         column-storage-key="security_role"
         @create="openCreate"
         @update="openEdit"
@@ -204,12 +204,9 @@ const {
   openCreate, openEdit, openDetail, submit,
 } = useMxCrud({
   title: '角色',
-  detailUrl: RoleApi.ROLE_DETAIL,
-  createUrl: RoleApi.ROLE_CREATE,
-  updateUrl: RoleApi.ROLE_UPDATE,
-  types: {
-    createTime: 'datetime',   // 回填时时间戳自动转显示字符串
-  },
+  detailUrl: RoleApi.DETAIL,
+  createUrl: RoleApi.CREATE,
+  updateUrl: RoleApi.UPDATE,
   rules: {
     name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
   },
@@ -341,7 +338,7 @@ const handleEditPermission = async (row: any) => {
   leftFilter.value = ''
   rightFilter.value = ''
 
-  const res = await get(RoleApi.ROLE_PERMISSION_LIST, { id: row.id }, { failMsg: '加载权限失败' })
+  const res = await get(RoleApi.PERMISSION_LIST, { id: row.id }, { failMsg: '加载权限失败' })
   if (res.isSuccess()) {
     selectedPermissions.value = res.data.permissions || []
   }
@@ -351,7 +348,7 @@ const handleEditPermission = async (row: any) => {
 const handleSubmitPermission = async () => {
   permissionSubmitting.value = true
   try {
-    const res = await post(RoleApi.ROLE_PERMISSION_BIND, {
+    const res = await post(RoleApi.PERMISSION_BIND, {
       id: currentRoleId.value,
       permissions: selectedPermissions.value
     }, { failMsg: '设置失败' })

@@ -4,11 +4,11 @@
 
     <!--创建人-->
     <sql id="joinCreateUser">
-        LEFT JOIN sft_security_user sc ON ${alias}.create_user = sc.id
+        LEFT JOIN ${tablePrefix}security_user sc ON ${alias}.create_user = sc.id
     </sql>
     <!--最后修改人-->
     <sql id="joinModifyUser">
-        LEFT JOIN sft_security_user sl ON ${alias}.last_modify_user = sl.id
+        LEFT JOIN ${tablePrefix}security_user sl ON ${alias}.last_modify_user = sl.id
     </sql>
 
     <sql id="commonUserJoins">

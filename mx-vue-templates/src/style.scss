@@ -226,9 +226,9 @@ html, body {
   }
 }
 
-// ========== 确认框（ElMessageBox.confirm，配合 customClass: 'mx-confirm'） ==========
+// ========== 消息弹窗（ElMessageBox，customClass: 'mx-confirm' / 'mx-alert'） ==========
 // 弹窗默认垂直居中，用 top 负值往上偏移（数值越大越靠上）
-.mx-confirm {
+@mixin mx-message-box {
   position: relative;
   top: -25vh !important;
   border-radius: $--border-radius-base;
@@ -276,6 +276,14 @@ html, body {
     justify-content: flex-end;
     gap: 12px;
   }
+}
+
+.mx-confirm {
+  @include mx-message-box;
+}
+
+.mx-alert {
+  @include mx-message-box;
 }
 
 // ========== 图片预览放大层（el-image 点击预览），确保层级最高不被盖住 ==========

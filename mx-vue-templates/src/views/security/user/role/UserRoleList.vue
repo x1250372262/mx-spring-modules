@@ -8,9 +8,9 @@
     <mx-table
         ref="tableRef"
         :columns="columns"
-        :list-url="UserApi.USER_ROLE_LIST"
+        :list-url="UserApi.ROLE_LIST"
         :search-params="{ userId }"
-        :delete-url="UserApi.USER_ROLE_DELETE"
+        :delete-url="UserApi.ROLE_DELETE"
         :show-detail="false"
         :show-update="false"
         column-storage-key="security_user_role"
@@ -78,7 +78,7 @@ const columns = [
 // ========== 角色下拉选项（新增时选） ==========
 const roleOptions = ref<any[]>([])
 const loadRoleOptions = async () => {
-  const res = await get(RoleApi.ROLE_LIST, { page: 1, pageSize: -1 }, { failMsg: '加载角色失败' })
+  const res = await get(RoleApi.LIST, { page: 1, pageSize: -1 }, { failMsg: '加载角色失败' })
   if (res.isSuccess()) {
     roleOptions.value = res.data.resultData || []
   }
@@ -101,7 +101,7 @@ const handleAddRole = async () => {
   }
   submitting.value = true
   try {
-    const res = await post(`${UserApi.USER_ROLE_CREATE}?userId=${userId.value}`, {
+    const res = await post(`${UserApi.ROLE_CREATE}?userId=${userId.value}`, {
       roleId: addForm.value.roleId
     }, { failMsg: '添加失败' })
     if (res.isSuccess()) {

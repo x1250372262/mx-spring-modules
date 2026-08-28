@@ -37,6 +37,7 @@ export class TextUtils {
     }
     ElMessageBox.alert(text, title, {
       confirmButtonText: '关闭',
+      customClass: 'mx-alert',
       customStyle: { whiteSpace: 'pre-wrap' }
     })
   }

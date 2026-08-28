@@ -8,9 +8,9 @@
     <mx-table
         ref="tableRef"
         :columns="columns"
-        :list-url="UserApi.USER_LIST"
-        :delete-url="UserApi.USER_DELETE"
-        :status-url="UserApi.USER_STATUS"
+        :list-url="UserApi.LIST"
+        :delete-url="UserApi.DELETE"
+        :status-url="UserApi.STATUS"
         status-field="disableStatus"
         :status-active-value="0"
         :status-inactive-value="1"
@@ -40,6 +40,9 @@
       <template #operation="{ row }">
         <el-button link type="primary" @click="resetPassword(row)" >
           重置密码
+        </el-button>
+        <el-button v-if="row.loginLockStatus === 1" link type="danger" @click="openUnlock(row)" >
+          解除冻结
         </el-button>
         <el-button link type="warning" @click="toRoleList(row)" >
           角色列表
@@ -101,6 +104,35 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- ========== 解除冻结 ========== -->
+    <el-dialog
+        v-model="unlockVisible"
+        title="确认解除冻结?"
+        width="480px"
+        :close-on-click-modal="false"
+        class="mx-dialog"
+    >
+      <el-form label-width="110px">
+        <el-form-item label="登录错误次数">
+          <el-input :model-value="unlockForm.loginErrorCount" readonly />
+        </el-form-item>
+        <el-form-item label="锁定开始时间">
+          <el-input :model-value="formatLockTime(unlockForm.loginLockStartTime)" readonly />
+        </el-form-item>
+        <el-form-item label="锁定结束时间">
+          <el-input :model-value="formatLockTime(unlockForm.loginLockEndTime)" readonly />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" :loading="unlockSubmitting" @click="handleUnlock">
+            解除
+          </el-button>
+          <el-button @click="unlockVisible = false">关闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -109,7 +141,7 @@ import { ref, computed, onMounted } from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import MxTable from '@/components/MxTable.vue'
 import UploadImage from '@/components/UploadImage.vue'
-import { post } from '@/util/request'
+import { get, post } from '@/util/request'
 import { UserApi } from '@/api/security/user'
 import { useMxCrud } from '@/composables/useMxCrud'
 import { DateUtils } from '@/util/tool'
@@ -170,8 +202,8 @@ const {
   rules, errors,openCreate, submit,
 } = useMxCrud({
   title: '人员',
-  detailUrl: UserApi.USER_DETAIL,
-  createUrl: UserApi.USER_CREATE,
+  detailUrl: UserApi.DETAIL,
+  createUrl: UserApi.CREATE,
   types: {
     password: 'password',   // 提交时 md5，编辑留空不提交
   },
@@ -198,7 +230,7 @@ const resetPassword = (row: any) => {
         dangerouslyUseHTMLString: true,
       }
   ).then(async () => {
-    const res = await post(`${UserApi.USER_RESET_PASSWORD}/${row.id}`, {
+    const res = await post(`${UserApi.RESET_PASSWORD}/${row.id}`, {
       lastModifyTime: row.lastModifyTime
     }, { failMsg: '重置失败' })
     if (res.isSuccess()) {
@@ -214,6 +246,41 @@ const toRoleList = (row: any) => {
     query: { id: row.id }
   })
 }
+
+// ========== 解除冻结 ==========
+const unlockVisible = ref(false)
+const unlockSubmitting = ref(false)
+const unlockForm = ref<any>({})
+
+// 锁定时间显示（时间戳 → 格式化字符串，空值显示占位符）
+const formatLockTime = (value: any) => (value ? DateUtils.formatDate(value) : '—')
+
+// 打开解除冻结弹窗：拉详情回填锁定信息
+const openUnlock = async (row: any) => {
+  const res = await get(`${UserApi.DETAIL}/${row.id}`, {}, { failMsg: '加载详情失败' })
+  if (res.isSuccess()) {
+    unlockForm.value = res.data
+    unlockVisible.value = true
+  }
+}
+
+// 解除冻结：调 unlock 接口（带 lastModifyTime 乐观锁）
+const handleUnlock = async () => {
+  unlockSubmitting.value = true
+  try {
+    const res = await post(`${UserApi.UNLOCK}/${unlockForm.value.id}`, {
+      lastModifyTime: unlockForm.value.lastModifyTime
+    }, { failMsg: '解除失败' })
+    if (res.isSuccess()) {
+      ElMessage.success('解除成功')
+      unlockVisible.value = false
+      tableRef.value?.refresh()
+    }
+  } finally {
+    unlockSubmitting.value = false
+  }
+}
+
 onMounted(() => {
 })
 </script>

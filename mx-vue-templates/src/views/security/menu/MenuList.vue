@@ -7,7 +7,7 @@
 
     <div class="menu-layout">
       <!-- 左侧菜单树 -->
-      <div class="tree-panel">
+      <div class="tree-panel" v-loading="treeLoading">
         <el-tree
             :data="treeData"
             :props="{ label: 'name', children: 'children' }"
@@ -29,8 +29,8 @@
         </el-tree>
       </div>
 
-      <!-- 右侧编辑表单（添加/编辑时显示） -->
-      <div v-show="formVisible" class="form-panel">
+      <!-- 右侧编辑表单（添加/编辑时显示），v-if 保证每次重新挂载，避免验证状态残留 -->
+      <div v-if="formVisible" class="form-panel">
         <div class="form-title">{{ isEdit ? '编辑-' + form.name : '添加' }}</div>
         <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
           <el-form-item v-if="!isEdit" label="父级菜单">
@@ -133,6 +133,8 @@ import { MenuApi } from '@/api/security/menu'
 
 // ========== 菜单树 ==========
 const treeData = ref<any[]>([])
+/** 左侧菜单树加载中 */
+const treeLoading = ref(false)
 
 /**
  * 老数据兼容：后端菜单接口返回的是老 jQuery 前端的 jstree 格式，
@@ -151,15 +153,20 @@ const mapMenuNode = (node: any): any => ({
 })
 
 const loadTree = async () => {
-  const res = await get(MenuApi.MENU_LIST, { page: 1, pageSize: -1 }, { failMsg: '加载菜单失败' })
-  if (res.isSuccess()) {
-    // 兼容两种返回：数组直接是菜单；{ resultData: [...] } 取 resultData
-    const data = res.data || []
-    const list = Array.isArray(data) ? data : (data.resultData || [])
-    const tree = list.map(mapMenuNode)
-    treeData.value = [
-      { id: '0', name: '菜单管理', children: tree }
-    ]
+  treeLoading.value = true
+  try {
+    const res = await get(MenuApi.LIST, { page: 1, pageSize: -1 }, { failMsg: '加载菜单失败' })
+    if (res.isSuccess()) {
+      // 兼容两种返回：数组直接是菜单；{ resultData: [...] } 取 resultData
+      const data = res.data || []
+      const list = Array.isArray(data) ? data : (data.resultData || [])
+      const tree = list.map(mapMenuNode)
+      treeData.value = [
+        { id: '0', name: '菜单管理', children: tree }
+      ]
+    }
+  } finally {
+    treeLoading.value = false
   }
 }
 
@@ -264,7 +271,7 @@ const openCreate = (node: any) => {
 // 编辑：拉详情回填（不显示父级）
 const openEdit = async (node: any) => {
   if (!node.id || node.id === '0') return
-  const res = await get(MenuApi.MENU_DETAIL, { id: node.id }, { failMsg: '加载菜单失败' })
+  const res = await get(MenuApi.DETAIL, { id: node.id }, { failMsg: '加载菜单失败' })
   if (res.isSuccess()) {
     Object.assign(form, res.data)
     form.parentName = ''
@@ -283,7 +290,7 @@ const handleDelete = (node: any) => {
     customClass: 'mx-confirm',
     closeOnClickModal: false,
   }).then(async () => {
-    const res = await post(MenuApi.MENU_DELETE, { id: node.id }, { failMsg: '删除失败' })
+    const res = await post(MenuApi.DELETE, { id: node.id }, { failMsg: '删除失败' })
     if (res.isSuccess()) {
       ElMessage.success('删除成功')
       loadTree()
@@ -297,7 +304,7 @@ const handleSave = async () => {
   if (!valid) return
   submitting.value = true
   try {
-    const url = isEdit.value ? MenuApi.MENU_UPDATE : MenuApi.MENU_CREATE
+    const url = isEdit.value ? MenuApi.UPDATE : MenuApi.CREATE
     const res = await post(url, { ...form }, { failMsg: '保存失败' })
     if (res.isSuccess()) {
       ElMessage.success('操作成功')

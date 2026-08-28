@@ -100,7 +100,7 @@ const handleLogin = () => {
       userName: form.userName,
       password: CryptoJS.MD5(form.password).toString()
     }
-    const res = await post(SecurityApi.ADMIN_LOGIN, encryptedForm, {
+    const res = await post(SecurityApi.LOGIN, encryptedForm, {
       loadingText: '登录中...',
       isToken: false,
       failMsg: '登录失败',

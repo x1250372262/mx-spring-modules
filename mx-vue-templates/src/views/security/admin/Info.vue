@@ -74,7 +74,7 @@ const formData = reactive({
 const updateBasicInfo = async () => {
   submitting.value = true
   try {
-    const res = await post(SecurityApi.ADMIN_INFO_UPDATE, formData, { failMsg: '更新失败' })
+    const res = await post(SecurityApi.INFO_UPDATE, formData, { failMsg: '更新失败' })
     if (res.isSuccess()) {
       authStore.updateUser(res.data)
       ElMessage.success('基本信息更新成功')
@@ -88,7 +88,7 @@ const updateBasicInfo = async () => {
 onMounted(async () => {
   loading.value = true
   try {
-    const res = await get(SecurityApi.ADMIN_INFO, {}, { failMsg: '请求失败' })
+    const res = await get(SecurityApi.INFO, {}, { failMsg: '请求失败' })
     if (res.isSuccess()) {
       Object.assign(formData, res.data)
     }

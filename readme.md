@@ -4,25 +4,25 @@
 
 ## 模块总览
 
-| 模块 | 说明 | 核心能力 |
-|------|------|----------|
-| **[mx-spring-dev](mx-spring-dev/)** | 💎 核心基础 | 统一响应 MxResult、全局异常、请求日志、分页、大数字序列化、CORS、IP 归属地、校验注解 |
-| **[mx-spring-jdbc](mx-spring-jdbc/)** | 🗄️ 数据源 | MyBatis-Plus 增强、MxBaseMapper 批量操作、动态多数据源（MySQL + ClickHouse） |
-| **[mx-spring-redis](mx-spring-redis/)** | 🚀 缓存/锁 | RedisTemplate 自动配置、Redisson 分布式锁（普通锁/公平锁/读写锁） |
-| **[mx-spring-security](mx-spring-security/)** | 🔐 安全认证 | Sa-Token RBAC、多租户、扫码登录、账号锁定、操作日志 |
-| **[mx-spring-upload](mx-spring-upload/)** | 📁 文件上传 | 统一 API，支持本地 / MinIO / 七牛 / 腾讯COS / 阿里OSS，缩略图生成 |
-| **[mx-spring-sms](mx-spring-sms/)** | 📩 短信 | 多通道切换：腾讯云 / 阿里云 / 中国网建 |
-| **[mx-spring-captcha](mx-spring-captcha/)** | 🔑 验证码 | 短信验证码服务，Caffeine / Redis 双后端，自动降级 |
-| **[mx-spring-excel](mx-spring-excel/)** | 📊 Excel | 基于 Fesod，简单导入/流式大批量导入/多Sheet导出/模板填充，丰富数据转换器 |
-| **[mx-spring-task](mx-spring-task/)** | ⏰ 定时任务 | Quartz 调度，7 字段 cron 含年份，动态注册/启停，一次性任务 |
-| **[mx-spring-netty](mx-spring-netty/)** | 🌐 网络通信 | TCP Server/Client、WebSocket、心跳检测、断线重连、多实例管理 |
-| **[mx-spring-mqtt](mx-spring-mqtt/)** | 📡 MQTT | Eclipse Paho 多客户端、SSL/TLS、遗嘱消息、自动重连 |
-| **[mx-spring-modbus](mx-spring-modbus/)** | ⚙️ 工业协议 | Modbus TCP 从站，多从站模式 |
-| **[mx-spring-work-robot](mx-spring-work-robot/)** | 🤖 消息推送 | 企业微信机器人，文本 / Markdown |
-| **[mx-spring-maven-plugin](mx-spring-maven-plugin/)** | 🔧 代码生成 | 根据数据库表自动生成实体类 + Mapper + XML |
-| **[mx-spring-package](mx-spring-package/)** | 📦 打包部署 | Assembly 打包 + Shell 脚本（启停/注册服务） |
-| **[mx-spring-app](mx-spring-app/)** | 🏗️ 骨架项目 | Demo 业务骨架 + Admin 监控面板 |
-| **[misc](misc/)** | 📖 配置参考 | 完整 application-full.yml，覆盖所有模块配置 |
+| 模块                                                  | 说明        | 核心能力                                                                             |
+|-------------------------------------------------------|-------------|--------------------------------------------------------------------------------------|
+| **[mx-spring-dev](mx-spring-dev/)**                   | 💎 核心基础 | 统一响应 MxResult、全局异常、请求日志、分页、大数字序列化、CORS、IP 归属地、校验注解 |
+| **[mx-spring-jdbc](mx-spring-jdbc/)**                 | 🗄️ 数据源   | MyBatis-Plus 增强、MxBaseMapper 批量操作、动态多数据源（MySQL + ClickHouse）         |
+| **[mx-spring-redis](mx-spring-redis/)**               | 🚀 缓存/锁  | RedisTemplate 自动配置、Redisson 分布式锁（普通锁/公平锁/读写锁）                    |
+| **[mx-spring-security](mx-spring-security/)**         | 🔐 安全认证 | Sa-Token RBAC、多租户、扫码登录、账号锁定、操作日志                                  |
+| **[mx-spring-upload](mx-spring-upload/)**             | 📁 文件上传 | 统一 API，支持本地 / MinIO / 七牛 / 腾讯COS / 阿里OSS，缩略图生成                    |
+| **[mx-spring-sms](mx-spring-sms/)**                   | 📩 短信     | 多通道切换：腾讯云 / 阿里云 / 中国网建                                               |
+| **[mx-spring-captcha](mx-spring-captcha/)**           | 🔑 验证码   | 短信验证码服务，Caffeine / Redis 双后端，自动降级                                    |
+| **[mx-spring-excel](mx-spring-excel/)**               | 📊 Excel    | 基于 Fesod，简单导入/流式大批量导入/多Sheet导出/模板填充，丰富数据转换器             |
+| **[mx-spring-task](mx-spring-task/)**                 | ⏰ 定时任务 | Quartz 调度，7 字段 cron 含年份，动态注册/启停，一次性任务                           |
+| **[mx-spring-netty](mx-spring-netty/)**               | 🌐 网络通信 | TCP Server/Client、WebSocket、心跳检测、断线重连、多实例管理                         |
+| **[mx-spring-mqtt](mx-spring-mqtt/)**                 | 📡 MQTT     | Eclipse Paho 多客户端、SSL/TLS、遗嘱消息、自动重连                                   |
+| **[mx-spring-modbus](mx-spring-modbus/)**             | ⚙️ 工业协议 | Modbus TCP 从站，多从站模式                                                          |
+| **[mx-spring-work-robot](mx-spring-work-robot/)**     | 🤖 消息推送 | 企业微信机器人，文本 / Markdown                                                      |
+| **[mx-spring-maven-plugin](mx-spring-maven-plugin/)** | 🔧 代码生成 | 根据数据库表自动生成实体类 + Mapper + XML                                            |
+| **[mx-spring-package](mx-spring-package/)**           | 📦 打包部署 | Assembly 打包 + Shell 脚本（启停/注册服务）                                          |
+| **[mx-spring-app](mx-spring-app/)**                   | 🏗️ 骨架项目 | Demo 业务骨架 + Admin 监控面板                                                       |
+| **[misc](misc/)**                                     | 📖 配置参考 | 完整 application-full.yml，覆盖所有模块配置                                          |
 
 ## 环境要求
 
@@ -49,15 +49,45 @@ mvn spring-boot:run -pl demo    # 业务服务 → http://localhost:8080
 在业务项目 pom.xml 中引入所需模块即可：
 
 ```xml
+
 <dependency>
     <groupId>com.mx.modules</groupId>
     <artifactId>mx-spring-dev</artifactId>
 </dependency>
 <dependency>
-    <groupId>com.mx.modules</groupId>
-    <artifactId>mx-spring-jdbc</artifactId>
+<groupId>com.mx.modules</groupId>
+<artifactId>mx-spring-jdbc</artifactId>
 </dependency>
-<!-- 按需引入其他模块 -->
+        <!-- 按需引入其他模块 -->
+```
+
+可能需要引入如下插件配置，用来解决@requestparam问题
+
+```xml
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.11.0</version>
+            <configuration>
+                <source>${maven.compiler.source}</source>
+                <target>${maven.compiler.target}</target>
+                <encoding>${project.build.sourceEncoding}</encoding>
+                <parameters>true</parameters>
+                <annotationProcessorPaths>
+                    <path>
+                        <groupId>org.projectlombok</groupId>
+                        <artifactId>lombok</artifactId>
+                        <version>1.18.46</version>
+                    </path>
+                </annotationProcessorPaths>
+            </configuration>
+        </plugin>
+    </plugins>
+
+</build>
 ```
 
 ## 配置
@@ -84,6 +114,7 @@ mx:
 确保启动类扫描 `com.mx`：
 
 ```java
+
 @SpringBootApplication
 @ComponentScan(basePackages = {"com.yourpackage", "com.mx"})
 public class YourApplication {

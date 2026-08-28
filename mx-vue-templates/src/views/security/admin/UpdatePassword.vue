@@ -92,7 +92,7 @@ const updatePassword = async () => {
   }
 
   try {
-    const res = await post(SecurityApi.ADMIN_UPDATE_PASSWORD, encryptedForm, { failMsg: '更新失败' })
+    const res = await post(SecurityApi.UPDATE_PASSWORD, encryptedForm, { failMsg: '更新失败' })
     if (res.isSuccess()) {
       ElMessage.success('密码修改成功，请重新登录')
       setTimeout(() => {
