@@ -28,7 +28,7 @@ public class ProductController {
 
     @GetMapping("/list")
     public MxResult list(String productName, PageDTO pageDTO) {
-        return MxResult.okData(iProductService.list(productName, pageDTO.toBean()));
+        return MxResult.okData(iProductService.list(productName, pageDTO.toBean())).attr("a",1);
     }
 
     @PostMapping("/create")

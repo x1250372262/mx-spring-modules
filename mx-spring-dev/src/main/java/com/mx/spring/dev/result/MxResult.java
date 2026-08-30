@@ -12,7 +12,9 @@ import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.json.JSON;
 
 import java.io.Serializable;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -29,6 +31,11 @@ public class MxResult implements Serializable {
     private String msg;
 
     private Object data;
+
+    /**
+     * 附加属性（key-value），序列化时平铺到结果顶层
+     */
+    private Map<String, Object> attrs;
 
     public MxResult(String code) {
         this.code = code;
@@ -186,5 +193,29 @@ public class MxResult implements Serializable {
     @JsonProperty
     public Object data() {
         return this.data;
+    }
+
+    /**
+     * 追加一个附加属性（key-value），可链式调用；序列化时平铺到返回结果顶层。
+     *
+     * @param key   属性名，为空白时忽略
+     * @param value 属性值
+     */
+    public MxResult attr(String key, Object value) {
+        if (StrUtil.isBlank(key)) {
+            return this;
+        }
+        if (attrs == null) {
+            attrs = new LinkedHashMap<>();
+        }
+        attrs.put(key, value);
+        return this;
+    }
+
+    /**
+     * 获取所有附加属性
+     */
+    public Map<String, Object> attrs() {
+        return attrs;
     }
 }
