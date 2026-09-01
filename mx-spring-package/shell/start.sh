@@ -2,7 +2,7 @@
 # ============================================
 # 修改下面这一个变量即可
 # ============================================
-APP_NAME="mx-spring-demo"
+APP_NAME="mx-demo"
 
 # ============ 以下通常不用改 ============
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -12,7 +12,7 @@ PID_FILE="$APP_HOME/$APP_NAME.pid"
 LOG_FILE="$APP_HOME/logs/startup.log"
 CONF_DIR="$APP_HOME/conf"
 
-JAVA_OPTS="${JAVA_OPTS:--Xms256m -Xmx512m -XX:+UseG1GC -Dfile.encoding=UTF-8}"
+JAVA_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC -Dfile.encoding=UTF-8"
 SPRING_OPTS="--spring.config.additional-location=file:$CONF_DIR/"
 
 mkdir -p "$APP_HOME/logs"
