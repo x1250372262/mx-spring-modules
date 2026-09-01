@@ -12,6 +12,7 @@ import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.ip2region.IpRegionBean;
 import com.mx.spring.dev.support.ip2region.IpRegionUtil;
 import com.mx.spring.dev.support.json.JSON;
+import com.mx.spring.dev.support.json.JSONObject;
 import com.mx.spring.dev.util.IpUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.SaUtil;
@@ -90,7 +91,10 @@ public class OperationLogAspect {
             if (e != null) {
                 returnCode = e instanceof MxException mxEx ? mxEx.getCode() : Code.ERROR.code();
                 returnMsg = e.getMessage();
-                returnResult = "";
+                JSONObject jsonObject = JSONObject.create();
+                jsonObject.put("code",returnCode);
+                jsonObject.put("msg",returnMsg);
+                returnResult = jsonObject.toJsonString();
             } else if (ret instanceof MxResult mxResult) {
                 returnCode = mxResult.code();
                 returnMsg = mxResult.msg();
