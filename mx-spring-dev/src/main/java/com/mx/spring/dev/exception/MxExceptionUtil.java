@@ -34,6 +34,10 @@ public class MxExceptionUtil {
         return new MxException(Code.ERROR);
     }
 
+    public static MxException error(String msg) {
+        return new MxException(Code.ERROR, msg);
+    }
+
     public static MxException sameName() {
         String i18nMsg = I18nHelper.getMsg(Code.FIELDS_EXISTS.i18nKey(), Code.FIELDS_EXISTS.msg());
         return new MxException(Code.FIELDS_EXISTS, StrUtil.format(i18nMsg, "名称"), false);
