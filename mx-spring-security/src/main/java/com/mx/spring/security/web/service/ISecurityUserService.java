@@ -1,15 +1,10 @@
 package com.mx.spring.security.web.service;
 
 
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
-import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.bean.SecurityUserBean;
-import com.mx.spring.security.base.model.SecurityUser;
-import com.mx.spring.security.base.vo.SecurityUserListVO;
-import com.mx.spring.security.base.vo.SecurityUserRoleVO;
 import com.mx.spring.security.base.vo.SecurityUserVO;
-
-import java.util.List;
 
 /**
  * @Author: mengxiang.
@@ -30,7 +25,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    Pages<SecurityUserListVO> list(String userName, String realName, Integer disableStatus, PageBean pageBean);
+    MxResult list(String userName, String realName, Integer disableStatus, PageBean pageBean);
 
     /**
      * 下拉选
@@ -39,7 +34,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    List<SecurityUser> select(Integer disableStatus);
+    MxResult select(Integer disableStatus);
 
     /**
      * 添加角色
@@ -49,7 +44,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void create(String password, SecurityUserBean securityUserBean);
+    MxResult create(String password, SecurityUserBean securityUserBean);
 
     /**
      * 详情
@@ -58,7 +53,16 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    SecurityUserVO detail(String id);
+    MxResult detail(String id);
+
+    /**
+     * 详情
+     *
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    SecurityUserVO detailInfo(String id);
 
 
     /**
@@ -70,7 +74,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void status(String id, Long lastModifyTime, Integer status);
+    MxResult status(String id, Long lastModifyTime, Integer status);
 
     /**
      * 解锁
@@ -80,7 +84,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void unlock(String id, Long lastModifyTime);
+    MxResult unlock(String id, Long lastModifyTime);
 
     /**
      * 重置密码
@@ -90,7 +94,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void resetPassword(String id, Long lastModifyTime);
+    MxResult resetPassword(String id, Long lastModifyTime);
 
     /**
      * 人员权限列表
@@ -100,7 +104,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    Pages<SecurityUserRoleVO> roleList(String userId, PageBean pageBean);
+    MxResult roleList(String userId, PageBean pageBean);
 
     /**
      * 添加人员角色
@@ -110,7 +114,7 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void roleCreate(String userId, String roleId);
+    MxResult roleCreate(String userId, String roleId);
 
     /**
      * 删除人员角色
@@ -119,5 +123,5 @@ public interface ISecurityUserService {
      * @return
      * @throws Exception
      */
-    void roleDelete(String[] ids);
+    MxResult roleDelete(String[] ids);
 }

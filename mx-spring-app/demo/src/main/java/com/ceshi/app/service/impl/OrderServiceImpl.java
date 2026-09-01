@@ -7,6 +7,7 @@ import com.ceshi.app.mapper.IOrderMapper;
 import com.ceshi.app.model.Order;
 import com.ceshi.app.service.IOrderService;
 import com.ceshi.app.vo.OrderVO;
+import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
 import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
@@ -41,13 +42,16 @@ public class OrderServiceImpl implements IOrderService {
                 .totalPrice(NumberUtil.mul(price, num).longValue())
                 .createTime(System.currentTimeMillis())
                 .build();
-        int result = iOrderMapper.insert(order);
-        return MxResult.result(result);
+        MxExceptionUtil.assertAffected(iOrderMapper.insert(order));
+        return MxResult.ok();
     }
 
     @Override
     public MxResult detail(String id) {
         OrderVO orderVO = iOrderMapper.findById(id);
+        if (orderVO == null) {
+            throw MxExceptionUtil.noData();
+        }
         return MxResult.okData(orderVO);
     }
 }

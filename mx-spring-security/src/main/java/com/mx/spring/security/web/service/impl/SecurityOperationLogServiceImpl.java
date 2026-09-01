@@ -1,9 +1,8 @@
 package com.mx.spring.security.web.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.mx.spring.dev.exception.MxExceptionUtil;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
-import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
 import com.mx.spring.security.SaUtil;
 import com.mx.spring.security.base.annotation.OperationLog;
@@ -44,20 +43,21 @@ public class SecurityOperationLogServiceImpl implements ISecurityOperationLogSer
     private final SaUtil saUtil;
 
     @Override
-    public Pages<SecurityOperationLogListVO> list(String title, Long startTime, Long endTime, PageBean pageBean) {
+    public MxResult list(String title, Long startTime, Long endTime, PageBean pageBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.LOG, saUtil.loginId()), config.getClient());
         Page<SecurityOperationLog> resultSet = iSecurityOperationLogMapper.findAll(resourceId, config.getClient(), title, startTime, endTime, PageHelper.in(pageBean));
-        return PageHelper.out(resultSet, SecurityOperationLogListVO::new);
+        return MxResult.okData(PageHelper.out(resultSet, SecurityOperationLogListVO::new));
     }
 
     @Override
-    public SecurityOperationLogVO detail(String id) {
-        return iSecurityOperationLogMapper.selectVoById(id, SecurityOperationLogVO::new);
+    public MxResult detail(String id) {
+        return MxResult.okData(iSecurityOperationLogMapper.selectVoById(id, SecurityOperationLogVO::new));
     }
 
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_OPERATION_LOG_DELETE_TITLE_MSG, i18nKey = LOG_OPERATION_LOG_DELETE_TITLE_I18N_KEY)
-    public void delete(String[] ids) {
-       iSecurityOperationLogMapper.deleteByIds(List.of(ids));
+    public MxResult delete(String[] ids) {
+        iSecurityOperationLogMapper.deleteByIds(List.of(ids));
+        return MxResult.ok();
     }
 }

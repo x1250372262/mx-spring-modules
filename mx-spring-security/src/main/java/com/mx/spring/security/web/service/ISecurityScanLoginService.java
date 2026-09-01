@@ -1,7 +1,7 @@
 package com.mx.spring.security.web.service;
 
 
-import com.mx.spring.security.base.bean.ScanQrcode;
+import com.mx.spring.dev.result.MxResult;
 
 /**
  * @Author: mengxiang.
@@ -18,7 +18,7 @@ public interface ISecurityScanLoginService {
      * @return
      * @throws Exception
      */
-    ScanQrcode generateQrcode();
+    MxResult generateQrcode();
 
     /**
      * 检查二维码状态
@@ -27,7 +27,7 @@ public interface ISecurityScanLoginService {
      * @return
      * @throws Exception
      */
-    ScanQrcode checkQrcode(String loginKey);
+    MxResult checkQrcode(String loginKey);
 
     /**
      * 扫码方法
@@ -36,7 +36,7 @@ public interface ISecurityScanLoginService {
      * @return
      * @throws Exception
      */
-    void scan(String loginKey);
+    MxResult scan(String loginKey);
 
     /**
      * 登录
@@ -46,7 +46,7 @@ public interface ISecurityScanLoginService {
      * @return
      * @throws Exception
      */
-    void login(String loginId, String loginKey);
+    MxResult login(String loginId, String loginKey);
 
     /**
      * 扫码之后取消登录
@@ -55,5 +55,5 @@ public interface ISecurityScanLoginService {
      * @return
      * @throws Exception
      */
-    void cancelLogin(String loginKey);
+    MxResult cancelLogin(String loginKey);
 }

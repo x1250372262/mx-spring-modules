@@ -2,6 +2,7 @@ package com.mx.spring.security.web.service.impl;
 
 
 import cn.hutool.core.collection.CollUtil;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.security.SaUtil;
@@ -36,11 +37,11 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
     private final SaUtil saUtil;
 
     @Override
-    public List<SecurityPermissionSelectVO> select() {
+    public MxResult select() {
         List<SecurityPermissionSelectVO> permissionSelectVOList = new ArrayList<>();
         List<SecurityPermission> resultSet = iSecurityPermissionMapper.findAll(mxSecurityConfig.getClient());
         if (CollUtil.isEmpty(resultSet)) {
-            return permissionSelectVOList;
+            return MxResult.okData(permissionSelectVOList);
         }
         Map<String, List<SecurityPermission>> permissionMap = resultSet.stream().collect(Collectors.groupingBy(SecurityPermission::getGroupName));
         for (Map.Entry<String, List<SecurityPermission>> entry : permissionMap.entrySet()) {
@@ -55,6 +56,6 @@ public class SecurityPermissionServiceImpl implements ISecurityPermissionService
             permissionGroupVO.setPermissionVOList(permissionVOList);
             permissionSelectVOList.add(permissionGroupVO);
         }
-        return permissionSelectVOList;
+        return MxResult.okData(permissionSelectVOList);
     }
 }

@@ -1,11 +1,9 @@
 package com.ceshi.app.controller;
 
-import com.ceshi.app.model.Product;
 import com.ceshi.app.service.IProductService;
 import com.mx.spring.dev.annotation.MxRestController;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageDTO;
-import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.security.base.annotation.NoLogin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -28,14 +26,13 @@ public class ProductController {
 
     @GetMapping("/list")
     public MxResult list(String productName, PageDTO pageDTO) {
-        return MxResult.okData(iProductService.list(productName, pageDTO.toBean())).attr("a",1);
+        return iProductService.list(productName, pageDTO.toBean()).attr("a", 1);
     }
 
     @PostMapping("/create")
     public MxResult create(@NotBlank(message = "名称不能为空")
-                       String name) {
-        iProductService.create(name);
-        return MxResult.ok();
+                           String name) {
+        return iProductService.create(name);
     }
 
     @PostMapping("/update/{id}")
@@ -55,12 +52,9 @@ public class ProductController {
         return iProductService.detail(id);
     }
 
-
-
     @PostMapping("/delete")
     public MxResult delete(@NotEmpty(message = "ids不能为空")
                            @RequestParam(value = "ids[]", required = false) String[] ids) {
         return iProductService.delete(ids);
     }
-
 }

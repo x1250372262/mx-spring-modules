@@ -29,7 +29,7 @@ public class SecurityPermissionController {
      */
     @RequestMapping("/select")
     public MxResult select() {
-        return MxResult.okData(iPermissionService.select());
+        return iPermissionService.select();
     }
 
 }

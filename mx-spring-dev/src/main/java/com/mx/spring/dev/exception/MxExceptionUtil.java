@@ -1,9 +1,14 @@
 package com.mx.spring.dev.exception;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.code.ICode;
 import com.mx.spring.dev.support.i18n.I18nHelper;
+import org.aspectj.weaver.Lint;
+
+import java.util.List;
 
 /**
  * @Author: xujianpeng.
@@ -43,44 +48,92 @@ public class MxExceptionUtil {
         return new MxException(Code.VERSION_NOT_SAME);
     }
 
-    /**
-     * 检测 MyBatis 影响行数，小于等于 0 直接抛异常
-     */
-    public static void assertAffected(int rows) {
-        if (rows <= 0) {
+    public static void assertAffected(int result) {
+        if (result <= 0) {
             throw error();
         }
     }
 
-    public static void assertAffected(int rows, ICode code) {
-        if (rows <= 0) {
+    public static void assertAffected(int result, ICode code) {
+        if (result <= 0) {
             throw new MxException(code);
         }
     }
 
-    public static void assertAffected(int rows, ICode code, String msg) {
-        if (rows <= 0) {
+    public static void assertAffected(int result, ICode code, String msg) {
+        if (result <= 0) {
             throw new MxException(code, msg);
         }
     }
 
-    /**
-     * 检测 MyBatis 影响行数，小于等于 0 直接抛异常
-     */
-    public static void assertAffected(boolean isSuccess) {
-        if (!isSuccess) {
+    public static void assertAffected(boolean result) {
+        if (!result) {
             throw error();
         }
     }
 
-    public static void assertAffected(boolean isSuccess, ICode code) {
-        if (!isSuccess) {
+    public static void assertAffected(boolean result, ICode code) {
+        if (!result) {
             throw new MxException(code);
         }
     }
 
-    public static void assertAffected(boolean isSuccess, ICode code, String msg) {
-        if (!isSuccess) {
+    public static void assertAffected(boolean result, ICode code, String msg) {
+        if (!result) {
+            throw new MxException(code, msg);
+        }
+    }
+
+    public static void assertAffected(Object result) {
+        if (result == null) {
+            throw error();
+        }
+    }
+
+    public static void assertAffected(Object result, ICode code) {
+        if (result == null) {
+            throw new MxException(code);
+        }
+    }
+
+    public static void assertAffected(Object result, ICode code, String msg) {
+        if (result == null) {
+            throw new MxException(code, msg);
+        }
+    }
+
+    public static void assertAffected(List<?> result) {
+        if (CollUtil.isEmpty(result)) {
+            throw error();
+        }
+    }
+
+    public static void assertAffected(List<?> result, ICode code) {
+        if (CollUtil.isEmpty(result)) {
+            throw new MxException(code);
+        }
+    }
+
+    public static void assertAffected(List<?> result, ICode code, String msg) {
+        if (CollUtil.isEmpty(result)) {
+            throw new MxException(code, msg);
+        }
+    }
+
+    public static void assertAffected(int[] result) {
+        if (ArrayUtil.isEmpty(result)) {
+            throw error();
+        }
+    }
+
+    public static void assertAffected(int[] result, ICode code) {
+        if (ArrayUtil.isEmpty(result)) {
+            throw new MxException(code);
+        }
+    }
+
+    public static void assertAffected(Lint[] result, ICode code, String msg) {
+        if (ArrayUtil.isEmpty(result)) {
             throw new MxException(code, msg);
         }
     }

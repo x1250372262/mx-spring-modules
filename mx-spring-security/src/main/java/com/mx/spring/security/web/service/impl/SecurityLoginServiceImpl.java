@@ -8,6 +8,7 @@ import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.exception.MxExceptionUtil;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.dev.util.DateTimeUtil;
 import com.mx.spring.dev.util.WebUtil;
@@ -59,7 +60,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
     private final SaUtil saUtil;
 
     @Override
-    public LoginResult login(String userName, String password) {
+    public MxResult login(String userName, String password) {
         Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
         SecurityUser securityUser = loginHandler.loginBefore(params);
         if (securityUser == null) {
@@ -115,12 +116,12 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         doLogin(loginResult, securityUser);
         //登录完成的事件  不处理成功失败
         loginHandler.loginComplete(params, securityUser, saTokenInfo);
-        return loginResult;
+        return MxResult.okData(loginResult);
     }
 
     @Override
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_SCAN_LOGIN_TITLE_MSG, i18nKey = LOG_SCAN_LOGIN_TITLE_I18N_KEY)
-    public LoginResult scanLogin(SecurityUser securityUser) {
+    public MxResult scanLogin(SecurityUser securityUser) {
         Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
         Map<String, Object> attrsMap = loginHandler.loginSuccess(params, securityUser);
         //重置时间和次数
@@ -140,7 +141,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         doLogin(loginResult, securityUser);
         //登录完成的事件  不处理成功失败
         loginHandler.loginComplete(params, securityUser, saTokenInfo);
-        return loginResult;
+        return MxResult.okData(loginResult);
     }
 
     private void doLogin(LoginResult loginResult, SecurityUser securityUser) {
@@ -150,7 +151,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         List<SecurityMenuNavVO> navList = iSecurityMenuService.navList(securityUser.getId(), permissionList, Objects.equals(Constants.BOOL_TRUE, securityUser.getFounder()));
         loginResult.setNavList(navList);
         //处理用户数据
-        SecurityUserVO securityUserVO = iSecurityUserService.detail(securityUser.getId());
+        SecurityUserVO securityUserVO = iSecurityUserService.detailInfo(securityUser.getId());
         loginResult.setUserInfo(securityUserVO);
         //处理权限数据
         loginResult.setPermissionList(permissionList);
@@ -158,18 +159,6 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
             saUtil.setDefaultPassword(securityUser.getId());
         }
         loginResult.setDefaultPasswordStatus(securityUser.getDefaultPasswordStatus());
-    }
-
-
-    @Override
-    public void logout() {
-        Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
-        String loginId = saUtil.loginId();
-        loginHandler.logoutBefore(params, loginId);
-        saUtil.clearUser();
-        saUtil.clearPermission();
-        StpUtil.logout(loginId, config.getDevice());
-        loginHandler.logoutAfter(params, loginId);
     }
 
     public List<String> cacheUser(SecurityUser securityUser) {
@@ -183,17 +172,29 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         return permissionList;
     }
 
+    @Override
+    public MxResult logout() {
+        Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
+        String loginId = saUtil.loginId();
+        loginHandler.logoutBefore(params, loginId);
+        saUtil.clearUser();
+        saUtil.clearPermission();
+        StpUtil.logout(loginId, config.getDevice());
+        loginHandler.logoutAfter(params, loginId);
+        return MxResult.ok();
+    }
+
 
     @Override
-    public SecurityLoginVO info() {
+    public MxResult info() {
         SecurityUser securityUser = iSecurityUserMapper.selectById(saUtil.loginId());
         SecurityLoginVO securityUserVO = BeanUtil.copy(securityUser, SecurityLoginVO::new);
-        return BeanUtil.copy(securityUserVO, SecurityLoginVO::new);
+        return MxResult.okData(BeanUtil.copy(securityUserVO, SecurityLoginVO::new));
     }
 
     @Override
     @OperationLog(operationType = OperationType.UPDATE, title = LOG_ADMIN_UPDATE_TITLE_MSG, i18nKey = LOG_ADMIN_UPDATE_TITLE_I18N_KEY)
-    public SecurityUserVO update(SecurityLoginInfoBean securityLoginInfoBean) {
+    public MxResult update(SecurityLoginInfoBean securityLoginInfoBean) {
         SecurityUser securityUser = iSecurityUserMapper.selectById(saUtil.loginId());
         if (securityUser == null) {
             throw MxExceptionUtil.noData();
@@ -202,17 +203,14 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
 
-        int result = iSecurityUserMapper.updateById(securityUser);
-        if (result <= 0) {
-            throw MxExceptionUtil.error();
-        }
+        MxExceptionUtil.assertAffected(iSecurityUserMapper.updateById(securityUser));
         //处理用户数据
         return iSecurityUserService.detail(securityUser.getId());
     }
 
     @Override
     @OperationLog(operationType = OperationType.UPDATE, title = LOG_ADMIN_UPDATE_PASSWORD_TITLE_MSG, i18nKey = LOG_ADMIN_UPDATE_PASSWORD_TITLE_I18N_KEY)
-    public void password(String oldPassword, String newPassword, String rePassword, String mode) {
+    public MxResult password(String oldPassword, String newPassword, String rePassword, String mode) {
         if (!newPassword.equals(rePassword)) {
             throw MxExceptionUtil.create(SECURITY_USER_PASSWORD_NOT_SAME);
         }
@@ -236,34 +234,35 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
             saUtil.removeDefaultPassword(securityUser.getId());
         }
         int result = iSecurityUserMapper.updateById(securityUser);
-        if (result <= 0) {
-            throw MxExceptionUtil.error();
-        }
+        return MxResult.result(result);
     }
 
 
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_UNLOCK_TITLE_MSG, i18nKey = LOG_UNLOCK_TITLE_I18N_KEY)
-    public void unlock(String id, String password) {
+    public MxResult unlock(String id, String password) {
         SecurityUser securityUser = iSecurityUserMapper.selectById(id);
         password = DigestUtil.md5Hex(Base64.encode((password + securityUser.getSalt()).getBytes(StandardCharsets.UTF_8)));
         if (!password.equals(securityUser.getPassword())) {
-            saUtil.unlock(id);
             throw MxExceptionUtil.error();
         }
+        saUtil.unlock(id);
+        return MxResult.ok();
     }
 
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_LOCK_TITLE_MSG, i18nKey = LOG_LOCK_TITLE_I18N_KEY)
-    public void lock(String id) {
+    public MxResult lock(String id) {
         saUtil.lock(id);
+        return MxResult.ok();
     }
 
     @Override
-    public void checkLock(String id) {
+    public MxResult checkLock(String id) {
         boolean isLock = saUtil.checkLock(id);
         if (!isLock) {
             throw MxExceptionUtil.error();
         }
+        return MxResult.ok();
     }
 }

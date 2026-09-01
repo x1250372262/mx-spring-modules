@@ -45,7 +45,7 @@ public class SecurityUserController {
     @GetMapping("/list")
     @SaCheckPermission(SECURITY_USER_LIST)
     public MxResult list(String userName, String realName, Integer disableStatus, PageDTO pageDTO) {
-        return MxResult.okData(iUserService.list(userName, realName, disableStatus, pageDTO.toBean()));
+        return iUserService.list(userName, realName, disableStatus, pageDTO.toBean());
     }
 
 
@@ -58,7 +58,7 @@ public class SecurityUserController {
      */
     @GetMapping("/select")
     public MxResult select(Integer disableStatus) {
-        return MxResult.okData(iUserService.select(disableStatus));
+        return iUserService.select(disableStatus);
     }
 
     /**
@@ -75,8 +75,7 @@ public class SecurityUserController {
                            @I18n({@I18nKey(key = PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String password,
                            @Validated SecurityUserDTO securityUserDTO) {
-        iUserService.create(password, securityUserDTO.toBean());
-        return MxResult.ok();
+        return iUserService.create(password, securityUserDTO.toBean());
     }
 
     /**
@@ -97,8 +96,7 @@ public class SecurityUserController {
                            @NotNull(message = STATUS_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = STATUS_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
                            Integer status) {
-        iUserService.status(id, lastModifyTime, status);
-        return MxResult.ok();
+        return iUserService.status(id, lastModifyTime, status);
     }
 
     /**
@@ -115,8 +113,7 @@ public class SecurityUserController {
                            @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
                            Long lastModifyTime) {
-        iUserService.unlock(id, lastModifyTime);
-        return MxResult.ok();
+        return iUserService.unlock(id, lastModifyTime);
     }
 
     /**
@@ -133,8 +130,7 @@ public class SecurityUserController {
                                   @NotNull(message = LAST_MODIFY_TIME_NOT_EMPTY_MSG)
                                   @I18n({@I18nKey(key = LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
                                   Long lastModifyTime) {
-        iUserService.resetPassword(id, lastModifyTime);
-        return MxResult.ok();
+        return iUserService.resetPassword(id, lastModifyTime);
     }
 
     /**
@@ -147,7 +143,7 @@ public class SecurityUserController {
     @GetMapping("/detail/{id}")
     @SaCheckPermission(SECURITY_USER_DETAIL)
     public MxResult detail(@PathVariable String id) {
-        return MxResult.okData(iUserService.detail(id));
+        return iUserService.detail(id);
     }
 
 
@@ -165,7 +161,7 @@ public class SecurityUserController {
                              @I18n({@I18nKey(key = USER_ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              String userId,
                              PageDTO pageDTO) {
-        return MxResult.okData(iUserService.roleList(userId, pageDTO.toBean()));
+        return iUserService.roleList(userId, pageDTO.toBean());
     }
 
     /**
@@ -184,8 +180,7 @@ public class SecurityUserController {
                                @NotBlank(message = ROLE_ID_NOT_EMPTY_MSG)
                                @I18n({@I18nKey(key = ROLE_ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                                String roleId) {
-        iUserService.roleCreate(userId, roleId);
-        return MxResult.ok();
+        return iUserService.roleCreate(userId, roleId);
     }
 
     /**
@@ -200,7 +195,6 @@ public class SecurityUserController {
     public MxResult roleDelete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
                                @I18n({@I18nKey(key = IDS_NOT_EMPTY_I18N_KEY, targetClass = NotEmpty.class)})
                                @RequestParam(value = "ids[]", required = false) String[] ids) {
-        iUserService.roleDelete(ids);
-        return MxResult.ok();
+        return iUserService.roleDelete(ids);
     }
 }

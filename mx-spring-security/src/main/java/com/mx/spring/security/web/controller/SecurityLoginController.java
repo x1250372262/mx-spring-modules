@@ -51,7 +51,7 @@ public class SecurityLoginController {
                           @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
                           @I18n({@I18nKey(key = PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                           String password) {
-        return MxResult.okData(iSecurityLoginService.login(userName, password));
+        return iSecurityLoginService.login(userName, password);
     }
 
 
@@ -66,8 +66,7 @@ public class SecurityLoginController {
     @NoLogin
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_LOGOUT_TITLE_MSG, i18nKey = LOG_LOGOUT_TITLE_I18N_KEY)
     public MxResult logout() {
-        iSecurityLoginService.logout();
-        return MxResult.ok();
+        return iSecurityLoginService.logout();
     }
 
     /**
@@ -78,7 +77,7 @@ public class SecurityLoginController {
      */
     @GetMapping("/info")
     public MxResult info() {
-        return MxResult.okData(iSecurityLoginService.info());
+        return iSecurityLoginService.info();
     }
 
     /**
@@ -90,7 +89,7 @@ public class SecurityLoginController {
      */
     @PostMapping("/update")
     public MxResult update(@Validated SecurityLoginInfoDTO securityLoginInfoDTO) {
-        return MxResult.okData(iSecurityLoginService.update(securityLoginInfoDTO.toBean()));
+        return iSecurityLoginService.update(securityLoginInfoDTO.toBean());
     }
 
 
@@ -117,8 +116,7 @@ public class SecurityLoginController {
                              @NotBlank(message = PASSWORD_MODEL_NOT_EMPTY_MSG)
                              @I18n({@I18nKey(key = PASSWORD_MODEL_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                              @RequestParam(defaultValue = UPDATE_PASSWORD_MODE_DEFAULT, required = false) String mode) {
-        iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
-        return MxResult.ok();
+        return iSecurityLoginService.password(oldPassword, newPassword, rePassword, mode);
     }
 
     /**
@@ -137,8 +135,7 @@ public class SecurityLoginController {
                            @NotBlank(message = PASSWORD_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = PASSWORD_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String password) {
-        iSecurityLoginService.unlock(id, password);
-        return MxResult.ok();
+        return iSecurityLoginService.unlock(id, password);
     }
 
     /**
@@ -152,8 +149,7 @@ public class SecurityLoginController {
     public MxResult lock(@NotBlank(message = ID_NOT_EMPTY_MSG)
                          @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                          String id) {
-        iSecurityLoginService.lock(id);
-        return MxResult.ok();
+        return iSecurityLoginService.lock(id);
     }
 
     /**
@@ -167,8 +163,7 @@ public class SecurityLoginController {
     public MxResult checkLock(@NotBlank(message = ID_NOT_EMPTY_MSG)
                               @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                               String id) {
-        iSecurityLoginService.checkLock(id);
-        return MxResult.ok();
+        return iSecurityLoginService.checkLock(id);
     }
 
 }

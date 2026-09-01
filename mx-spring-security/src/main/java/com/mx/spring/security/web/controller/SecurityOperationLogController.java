@@ -41,7 +41,7 @@ public class SecurityOperationLogController {
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_LOG_LIST)
     public MxResult list(String title, Long startTime, Long endTime, PageDTO pageDTO) {
-        return MxResult.okData(iLogService.list(title, startTime, endTime, pageDTO.toBean()));
+        return iLogService.list(title, startTime, endTime, pageDTO.toBean());
     }
 
 
@@ -55,7 +55,7 @@ public class SecurityOperationLogController {
     @GetMapping("/detail/{id}")
     @SaCheckPermission(value = SECURITY_LOG_DETAIL)
     public MxResult detail(@PathVariable String id) {
-        return MxResult.okData(iLogService.detail(id));
+        return iLogService.detail(id);
     }
 
     /**
@@ -70,7 +70,6 @@ public class SecurityOperationLogController {
     public MxResult delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = IDS_NOT_EMPTY_I18N_KEY, targetClass = NotEmpty.class)})
                            @RequestParam(value = "ids[]", required = false) String[] ids) {
-        iLogService.delete(ids);
-        return MxResult.ok();
+        return iLogService.delete(ids);
     }
 }

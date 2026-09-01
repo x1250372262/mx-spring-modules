@@ -39,7 +39,7 @@ public class SecurityMenuController {
      */
     @GetMapping("/nav")
     public MxResult nav() {
-        return MxResult.okData(iMenuService.nav());
+        return iMenuService.nav();
     }
 
 
@@ -52,7 +52,7 @@ public class SecurityMenuController {
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_MENU_LIST)
     public MxResult list() {
-        return MxResult.okData(iMenuService.list());
+        return iMenuService.list();
     }
 
     /**
@@ -65,8 +65,7 @@ public class SecurityMenuController {
     @PostMapping("/create")
     @SaCheckPermission(value = SECURITY_MENU_CREATE)
     public MxResult create(@Validated SecurityMenuDTO menuDTO) {
-        iMenuService.create(menuDTO.toBean());
-        return MxResult.ok();
+        return iMenuService.create(menuDTO.toBean());
     }
 
     /**
@@ -83,8 +82,7 @@ public class SecurityMenuController {
                            @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id,
                            @Validated SecurityMenuDTO menuDTO) {
-        iMenuService.update(id, menuDTO.toBean());
-        return MxResult.ok();
+        return iMenuService.update(id, menuDTO.toBean());
     }
 
     /**
@@ -99,7 +97,7 @@ public class SecurityMenuController {
     public MxResult detail(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id) {
-        return MxResult.okData(iMenuService.detail(id));
+        return iMenuService.detail(id);
     }
 
     /**
@@ -114,8 +112,7 @@ public class SecurityMenuController {
     public MxResult delete(@NotBlank(message = ID_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                            String id) {
-        iMenuService.delete(id);
-        return MxResult.ok();
+        return iMenuService.delete(id);
     }
 
 }

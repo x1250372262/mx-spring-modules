@@ -37,7 +37,7 @@ public class SecurityScanLoginController {
      */
     @PostMapping("/generate/qrcode")
     public MxResult generateQrcode() {
-        return MxResult.okData(iSecurityScanLoginService.generateQrcode());
+        return iSecurityScanLoginService.generateQrcode();
     }
 
     /**
@@ -50,7 +50,7 @@ public class SecurityScanLoginController {
     public MxResult checkQrcode(@NotBlank(message = "二维码标志不能为空")
                                 @I18n({@I18nKey(key = SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                                 String loginKey) {
-        return MxResult.okData(iSecurityScanLoginService.checkQrcode(loginKey));
+        return iSecurityScanLoginService.checkQrcode(loginKey);
     }
 
     /**
@@ -66,8 +66,7 @@ public class SecurityScanLoginController {
                           @NotBlank(message = SCAN_QR_CODE_FLAG_NOT_EMPTY_MSG)
                           @I18n({@I18nKey(key = SCAN_QR_CODE_FLAG_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                           String loginKey) {
-        iSecurityScanLoginService.login(loginId, loginKey);
-        return MxResult.ok();
+        return iSecurityScanLoginService.login(loginId, loginKey);
     }
 
 
@@ -82,8 +81,7 @@ public class SecurityScanLoginController {
     public MxResult scan(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
                          @I18n({@I18nKey(key = SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                          String loginKey) {
-        iSecurityScanLoginService.scan(loginKey);
-        return MxResult.ok();
+        return iSecurityScanLoginService.scan(loginKey);
     }
 
 
@@ -98,7 +96,6 @@ public class SecurityScanLoginController {
     public MxResult cancelLogin(@NotBlank(message = SCAN_LOGIN_KEY_NOT_EMPTY_MSG)
                                 @I18n({@I18nKey(key = SCAN_LOGIN_KEY_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                                 String loginKey) {
-        iSecurityScanLoginService.cancelLogin(loginKey);
-        return MxResult.ok();
+        return iSecurityScanLoginService.cancelLogin(loginKey);
     }
 }

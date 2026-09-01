@@ -10,7 +10,6 @@ import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.page.PageBean;
-import com.mx.spring.dev.support.page.Pages;
 import com.mx.spring.dev.util.BeanUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.jdbc.mybatis.plus.page.PageHelper;
@@ -63,22 +62,22 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
 
 
     @Override
-    public Pages<SecurityUserListVO> list(String userName, String realName, Integer disableStatus, PageBean pageBean) {
+    public MxResult list(String userName, String realName, Integer disableStatus, PageBean pageBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.USER, saUtil.loginId()), config.getClient());
         Page<SecurityUserListVO> resultData = iSecurityUserMapper.findAll(userName, realName, disableStatus, config.getClient(), resourceId, PageHelper.in(pageBean));
-        return PageHelper.out(resultData);
+        return MxResult.okData(PageHelper.out(resultData));
     }
 
     @Override
-    public List<SecurityUser> select(Integer disableStatus) {
+    public MxResult select(Integer disableStatus) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.USER, saUtil.loginId()), config.getClient());
-        return iSecurityUserMapper.findByDisableStatusAndClientAndResourceId(disableStatus, config.getClient(), resourceId);
+        return MxResult.okData(iSecurityUserMapper.findByDisableStatusAndClientAndResourceId(disableStatus, config.getClient(), resourceId));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     @OperationLog(operationType = OperationType.CREATE, title = LOG_USER_CREATE_TITLE_MSG, i18nKey = LOG_USER_CREATE_TITLE_I18N_KEY)
-    public void create(String password, SecurityUserBean userBean) {
+    public MxResult create(String password, SecurityUserBean userBean) {
         String resourceId = StringUtils.defaultIfBlank(resourceHandler.buildResourceId(ResourceType.USER, saUtil.loginId()), config.getClient());
         Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
         userHandler.createBefore(params);
@@ -99,17 +98,23 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLastModifyTime(System.currentTimeMillis());
         securityUser.setSalt(salt);
         userHandler.createAfter(params, securityUser);
-        MxExceptionUtil.assertAffected(iSecurityUserMapper.insert(securityUser));
+        int result = iSecurityUserMapper.insert(securityUser);
+        return MxResult.result(result);
     }
 
     @Override
-    public SecurityUserVO detail(String id) {
+    public MxResult detail(String id) {
+        return MxResult.okData(detailInfo(id));
+    }
+
+    @Override
+    public SecurityUserVO detailInfo(String id) {
         return iSecurityUserMapper.selectVoById(id, SecurityUserVO::new);
     }
 
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_USER_UPDATE_STATUS_TITLE_MSG, i18nKey = LOG_USER_UPDATE_STATUS_TITLE_I18N_KEY)
-    public void status(String id, Long lastModifyTime, Integer status) {
+    public MxResult status(String id, Long lastModifyTime, Integer status) {
         SecurityUser securityUser = iSecurityUserMapper.selectById(id);
         if (securityUser == null) {
             throw MxExceptionUtil.noData();
@@ -120,12 +125,13 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
         securityUser.setDisableStatus(status);
-        MxExceptionUtil.assertAffected(iSecurityUserMapper.updateById(securityUser));
+        int result = iSecurityUserMapper.updateById(securityUser);
+        return MxResult.result(result);
     }
 
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_USER_UNLOCK_TITLE_MSG, i18nKey = LOG_USER_UNLOCK_TITLE_I18N_KEY)
-    public void unlock(String id, Long lastModifyTime) {
+    public MxResult unlock(String id, Long lastModifyTime) {
         SecurityUser securityUser = iSecurityUserMapper.selectById(id);
         if (securityUser == null) {
             throw MxExceptionUtil.noData();
@@ -140,12 +146,12 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLoginLockStartTime(0L);
         securityUser.setLoginLockEndTime(0L);
         int result = iSecurityUserMapper.updateById(securityUser);
-        MxExceptionUtil.assertAffected(result);
+        return MxResult.result(result);
     }
 
     @Override
     @OperationLog(operationType = OperationType.OTHER, title = LOG_USER_RESET_PASSWORD_TITLE_MSG, i18nKey = LOG_USER_RESET_PASSWORD_TITLE_I18N_KEY)
-    public void resetPassword(String id, Long lastModifyTime) {
+    public MxResult resetPassword(String id, Long lastModifyTime) {
         SecurityUser securityUser = iSecurityUserMapper.selectById(id);
         if (securityUser == null) {
             throw MxExceptionUtil.noData();
@@ -161,18 +167,18 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
         securityUser.setLastModifyUser(saUtil.loginId());
         securityUser.setLastModifyTime(System.currentTimeMillis());
         int result = iSecurityUserMapper.updateById(securityUser);
-        MxExceptionUtil.assertAffected(result);
+        return MxResult.result(result);
     }
 
     @Override
-    public Pages<SecurityUserRoleVO> roleList(String userId, PageBean pageBean) {
+    public MxResult roleList(String userId, PageBean pageBean) {
         Page<SecurityUserRoleVO> resultData = iSecurityUserRoleMapper.roleList(userId, config.getClient(), PageHelper.in(pageBean));
-        return PageHelper.out(resultData);
+        return MxResult.okData(PageHelper.out(resultData));
     }
 
     @Override
     @OperationLog(operationType = OperationType.CREATE, title = LOG_USER_ROLE_CREATE_TITLE_MSG, i18nKey = LOG_USER_ROLE_CREATE_TITLE_I18N_KEY)
-    public void roleCreate(String userId, String roleId) {
+    public MxResult roleCreate(String userId, String roleId) {
         SecurityUserRole securityUserRole = iSecurityUserRoleMapper.findByUserIdAndRoleIdAndClient(userId, roleId, config.getClient());
         if (securityUserRole != null) {
             throw MxExceptionUtil.create(SECURITY_USER_ROLE_EXISTS);
@@ -188,13 +194,14 @@ public class SecurityUserServiceImpl implements ISecurityUserService {
                 .lastModifyTime(System.currentTimeMillis())
                 .build();
         int result = iSecurityUserRoleMapper.insert(securityUserRole);
-        MxExceptionUtil.assertAffected(result);
+        return MxResult.result(result);
     }
 
     @Override
     @OperationLog(operationType = OperationType.DELETE, title = LOG_USER_ROLE_DELETE_TITLE_MSG, i18nKey = LOG_USER_ROLE_DELETE_TITLE_I18N_KEY)
-    public void roleDelete(String[] ids) {
+    public MxResult roleDelete(String[] ids) {
         iSecurityUserRoleMapper.deleteByIds(List.of(ids));
+        return MxResult.ok();
     }
 
 }

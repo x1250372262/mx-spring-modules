@@ -42,7 +42,7 @@ public class SecurityRoleController {
     @GetMapping("/list")
     @SaCheckPermission(value = SECURITY_ROLE_LIST)
     public MxResult list(String name, PageDTO pageDTO) {
-        return MxResult.okData(iRoleService.list(name, pageDTO.toBean()));
+        return iRoleService.list(name, pageDTO.toBean());
     }
 
     /**
@@ -55,8 +55,7 @@ public class SecurityRoleController {
     @PostMapping("/create")
     @SaCheckPermission(value = SECURITY_ROLE_CREATE)
     public MxResult create(@Validated SecurityRoleDTO roleDTO) {
-        iRoleService.create(roleDTO.toBean());
-        return MxResult.ok();
+        return iRoleService.create(roleDTO.toBean());
     }
 
     /**
@@ -74,8 +73,7 @@ public class SecurityRoleController {
                            @I18n({@I18nKey(key = LAST_MODIFY_TIME_NOT_EMPTY_I18N_KEY, targetClass = NotNull.class)})
                            Long lastModifyTime,
                            @Validated SecurityRoleDTO roleDTO) {
-        iRoleService.update(id, lastModifyTime, roleDTO.toBean());
-        return MxResult.ok();
+        return iRoleService.update(id, lastModifyTime, roleDTO.toBean());
     }
 
     /**
@@ -88,7 +86,7 @@ public class SecurityRoleController {
     @GetMapping("/detail/{id}")
     @SaCheckPermission(value = SECURITY_ROLE_DETAIL)
     public MxResult detail(@PathVariable String id) {
-        return MxResult.okData(iRoleService.detail(id));
+        return iRoleService.detail(id);
     }
 
     /**
@@ -103,8 +101,7 @@ public class SecurityRoleController {
     public MxResult delete(@NotEmpty(message = IDS_NOT_EMPTY_MSG)
                            @I18n({@I18nKey(key = IDS_NOT_EMPTY_I18N_KEY, targetClass = NotEmpty.class)})
                            @RequestParam(value = "ids[]", required = false) String[] ids) {
-        iRoleService.delete(ids);
-        return MxResult.ok();
+        return iRoleService.delete(ids);
     }
 
 
@@ -120,7 +117,7 @@ public class SecurityRoleController {
     public MxResult permissionList(@NotBlank(message = ID_NOT_EMPTY_MSG)
                                    @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                                    String id) {
-        return MxResult.okData(iRoleService.permissionList(id));
+        return iRoleService.permissionList(id);
     }
 
 
@@ -138,8 +135,7 @@ public class SecurityRoleController {
                                    @I18n({@I18nKey(key = ID_NOT_EMPTY_I18N_KEY, targetClass = NotBlank.class)})
                                    String id,
                                    @RequestParam(value = "permissions[]", required = false) String[] permissions) {
-        iRoleService.permissionBind(id, permissions);
-        return MxResult.ok();
+        return iRoleService.permissionBind(id, permissions);
     }
 
 

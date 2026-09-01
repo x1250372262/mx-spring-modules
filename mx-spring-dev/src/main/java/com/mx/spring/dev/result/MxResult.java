@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mx.spring.dev.code.Code;
 import com.mx.spring.dev.code.ICode;
+import com.mx.spring.dev.exception.MxExceptionUtil;
 import com.mx.spring.dev.result.jackson.MxResultSerializer;
 import com.mx.spring.dev.support.i18n.I18nHelper;
 import com.mx.spring.dev.support.json.JSON;
@@ -73,38 +74,40 @@ public class MxResult implements Serializable {
      * 根据参数返回成功还是失败
      */
     public static MxResult result(boolean result) {
-        return result ? ok() : fail();
+        MxExceptionUtil.assertAffected(result);
+        return ok();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static MxResult result(Object object) {
-        return object != null ? ok() : fail();
+    public static MxResult result(Object result) {
+        MxExceptionUtil.assertAffected(result);
+        return ok();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
     public static MxResult result(int result) {
-        return result >= 1 ? ok() : fail();
+        MxExceptionUtil.assertAffected(result);
+        return ok();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
-    public static MxResult result(List<?> list) {
-        return CollUtil.isNotEmpty(list) ? ok() : fail();
+    public static MxResult result(List<?> result) {
+        MxExceptionUtil.assertAffected(result);
+        return ok();
     }
 
     /**
      * 根据参数返回成功还是失败
      */
     public static MxResult result(int[] result) {
-        if (result != null && result.length > 0) {
-            return MxResult.ok();
-        }
-        return MxResult.fail();
+        MxExceptionUtil.assertAffected(result);
+        return ok();
     }
 
     /**
@@ -191,8 +194,9 @@ public class MxResult implements Serializable {
     }
 
     @JsonProperty
-    public Object data() {
-        return this.data;
+    @SuppressWarnings("unchecked")
+    public <T> T data() {
+        return (T) this.data;
     }
 
     /**

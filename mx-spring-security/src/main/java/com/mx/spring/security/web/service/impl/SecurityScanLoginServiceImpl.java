@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.dev.exception.MxExceptionUtil;
+import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.util.DateTimeUtil;
 import com.mx.spring.dev.util.WebUtil;
 import com.mx.spring.security.adapter.AbstractScanLoginCacheStoreAdapter;
@@ -43,7 +44,7 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
 
 
     @Override
-    public ScanQrcode generateQrcode() {
+    public MxResult generateQrcode() {
         int qrCodeExpires = config.getScanLogin().getQrCodeExpire();
         if (qrCodeExpires <= 0) {
             throw MxExceptionUtil.create(SECURITY_LOGIN_SCAN_QRCODE_EXPIRES_ERROR);
@@ -55,11 +56,11 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
         ScanQrcode scanQrcode = new ScanQrcode(loginKey, expire, ScanQrcodeEnum.WAIT);
         String qrcodeKey = scanLoginCacheStoreAdapter.createStoreKey(loginKey);
         scanLoginCacheStoreAdapter.cacheScanQrcode(qrcodeKey, scanQrcode);
-        return scanQrcode;
+        return MxResult.okData(scanQrcode);
     }
 
     @Override
-    public ScanQrcode checkQrcode(String loginKey) {
+    public MxResult checkQrcode(String loginKey) {
         String qrcodeKey = scanLoginCacheStoreAdapter.createStoreKey(loginKey);
         ScanQrcode scanQrcode = scanLoginCacheStoreAdapter.getScanQrcode(qrcodeKey);
         if (scanQrcode == null) {
@@ -71,11 +72,11 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
             scanLoginCacheStoreAdapter.deleteScanQrcode(qrcodeKey);
             throw MxExceptionUtil.create(SECURITY_LOGIN_SCAN_QRCODE_TIMEOUT);
         }
-        return scanQrcode;
+        return MxResult.okData(scanQrcode);
     }
 
     @Override
-    public void scan(String loginKey) {
+    public MxResult scan(String loginKey) {
         String qrcodeKey = scanLoginCacheStoreAdapter.createStoreKey(loginKey);
         ScanQrcode scanQrcode = scanLoginCacheStoreAdapter.getScanQrcode(qrcodeKey);
         if (scanQrcode == null) {
@@ -93,10 +94,11 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
         }
         scanQrcode.setScanQrcodeEnum(ScanQrcodeEnum.SCAN);
         scanLoginCacheStoreAdapter.cacheScanQrcode(qrcodeKey, scanQrcode);
+        return MxResult.ok();
     }
 
     @Override
-    public void login(String loginId, String loginKey) {
+    public MxResult login(String loginId, String loginKey) {
         String qrcodeKey = scanLoginCacheStoreAdapter.createStoreKey(loginKey);
         ScanQrcode scanQrcode = scanLoginCacheStoreAdapter.getScanQrcode(qrcodeKey);
         if (scanQrcode == null) {
@@ -134,23 +136,25 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
             securityUser.setLoginLockStartTime(0L);
             securityUser.setLoginLockEndTime(0L);
         }
-        LoginResult loginResult = iSecurityLoginService.scanLogin(securityUser);
-        if (loginResult != null) {
+        MxResult mxResult = iSecurityLoginService.scanLogin(securityUser);
+        if (mxResult.isSuccess()) {
             scanQrcode.setScanQrcodeEnum(ScanQrcodeEnum.LOGIN_SUCCESS);
-            scanQrcode.setLoginResult(loginResult);
+            scanQrcode.setLoginResult(mxResult.data());
         } else {
             scanQrcode.setScanQrcodeEnum(ScanQrcodeEnum.LOGIN_FAIL);
         }
         scanLoginCacheStoreAdapter.cacheScanQrcode(qrcodeKey, scanQrcode);
+        return MxResult.ok();
     }
 
     @Override
-    public void cancelLogin(String loginKey) {
+    public MxResult cancelLogin(String loginKey) {
         String qrcodeKey = scanLoginCacheStoreAdapter.createStoreKey(loginKey);
         ScanQrcode scanQrcode = scanLoginCacheStoreAdapter.getScanQrcode(qrcodeKey);
         if (scanQrcode != null) {
             scanLoginCacheStoreAdapter.deleteScanQrcode(qrcodeKey);
         }
+        return MxResult.ok();
     }
 
 }
