@@ -61,12 +61,12 @@ spring:
             # ===== 基础连接 =====
             initial-size: 10                             # 初始化连接数
             min-idle: 10                                # 最小空闲连接数
-            max-active: 20                              # 最大活跃连接数
+            max-active: 30                              # 最大活跃连接数
             max-wait: 60000                             # 获取连接最大等待时间（毫秒）
             validation-query: SELECT 1                  # 检测连接有效性的 SQL
             validation-query-timeout: 3                 # 检测超时（秒）
             test-while-idle: true                       # 空闲时检测连接
-            test-on-borrow: false                       # 获取连接时检测（影响性能，不推荐）
+            test-on-borrow: true                       # 获取连接时检测（影响性能，不推荐）
             test-on-return: false                       # 归还连接时检测
             # ===== 连接回收与保活 =====
             time-between-eviction-runs-millis: 60000    # 检测空闲连接的间隔（毫秒）
@@ -76,7 +76,7 @@ spring:
             keep-alive-between-time-millis: 120000     # 保活检测间隔（毫秒）
             # ===== 连接泄漏检测 =====
             remove-abandoned: true                     # 是否回收泄露连接（生产建议 true）
-            remove-abandoned-timeout-millis: 600000               # 泄露超时（秒），超过视为泄露
+            remove-abandoned-timeout-millis: 60000               # 泄露超时（秒），超过视为泄露
             log-abandoned: true                         # 泄露时记录日志
             # ===== PSCache（MySQL 不建议开启）=====
             pool-prepared-statements: false             # 是否缓存 PreparedStatement
@@ -108,7 +108,7 @@ spring:
             keep-alive-between-time-millis: 120000
             # ===== 连接泄漏检测 =====
             remove-abandoned: true
-            remove-abandoned-timeout-millis: 600000
+            remove-abandoned-timeout-millis: 60000
             log-abandoned: true
             # ===== 过滤器（去掉 wall，它是 MySQL 的 SQL 防火墙）=====
             filters: stat,slf4j
