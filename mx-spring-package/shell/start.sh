@@ -12,7 +12,7 @@ PID_FILE="$APP_HOME/$APP_NAME.pid"
 LOG_FILE="$APP_HOME/logs/startup.log"
 CONF_DIR="$APP_HOME/conf"
 
-JAVA_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC -Dfile.encoding=UTF-8"
+JAVA_OPTS="${JAVA_OPTS:--Xms2g -Xmx2g -XX:+UseG1GC -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8}"
 SPRING_OPTS="--spring.config.additional-location=file:$CONF_DIR/"
 
 mkdir -p "$APP_HOME/logs"

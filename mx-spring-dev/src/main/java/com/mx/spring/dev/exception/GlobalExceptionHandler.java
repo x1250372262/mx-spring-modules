@@ -1,19 +1,16 @@
-package com.mx.spring.security.base.exception;
+package com.mx.spring.dev.exception;
 
-import cn.dev33.satoken.exception.NotLoginException;
-import cn.dev33.satoken.exception.NotPermissionException;
-import cn.dev33.satoken.exception.NotRoleException;
 import cn.hutool.core.util.StrUtil;
 import com.mx.spring.dev.code.Code;
-import com.mx.spring.dev.exception.MxException;
 import com.mx.spring.dev.result.MxResult;
 import com.mx.spring.dev.support.i18n.I18nAnnotationCache;
 import com.mx.spring.dev.support.i18n.I18nHelper;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
@@ -34,12 +31,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Author: mengxiang.
- * @Date 2026/06/26.
- * @Time: 12:00.
- * @Description: 全局异常处理
+ * 通用 Web 全局异常处理。
+ * <p>
+ * 业务模块可提供带更高优先级的 {@code @RestControllerAdvice} 覆盖特定异常，
+ * 本类的优先级固定为最低，仅作为兜底。
  */
 @Slf4j
+@Order(Ordered.LOWEST_PRECEDENCE)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -109,24 +107,6 @@ public class GlobalExceptionHandler {
             msg = I18nHelper.getMsg(e.getI18nKey(), msg);
         }
         return MxResult.create(e.getCode()).msg(msg);
-    }
-
-    /**
-     * 登录异常 → 401
-     */
-    @ExceptionHandler(NotLoginException.class)
-    public MxResult notLoginException(HttpServletRequest request, NotLoginException e) {
-        log.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_LOGIN);
-    }
-
-    /**
-     * 权限异常 → 403
-     */
-    @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
-    public MxResult notPermissionException(HttpServletRequest request, Exception e) {
-        log.error(e.getMessage(), e);
-        return MxResult.create(Code.NOT_PERMISSION);
     }
 
     // ==================== 参数校验异常（i18n 走缓存，无运行时反射） ====================

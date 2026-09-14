@@ -1,0 +1,14 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mx-spring-mvc-demo
+
+mx:
+  config:
+    # 开启请求格式化拦截器（dev 的 MxWebMvcConfig 注册）
+    format-request: true
+    # @MxRequestMapping 前缀扫描的包（默认只扫 com.mx，业务包必须显式列出）
+    base-packages:
+      - com.ceshi.mvc
