@@ -166,6 +166,7 @@ CREATE TABLE `sft_security_user`
     `salt`                    varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci  NOT NULL COMMENT '密码加密字符串',
     `disable_status`          smallint                                                      NOT NULL DEFAULT '0' COMMENT '禁用状态',
     `founder`                 smallint                                                      NOT NULL DEFAULT '0' COMMENT '是否是总管理员',
+    `account_type`            smallint                                                      NOT NULL DEFAULT '0' COMMENT '账号类型 0普通账号 1特殊账号',
     `login_error_count`       int                                                                    DEFAULT '0' COMMENT '登录错误次数',
     `login_lock_status`       smallint                                                               DEFAULT '0' COMMENT '锁定状态',
     `login_lock_start_time`   bigint                                                                 DEFAULT '0' COMMENT '锁定开始时间',

@@ -24,13 +24,13 @@ public interface ISecurityLoginService {
     MxResult login(String userName, String password);
 
     /**
-     * 扫码登录
+     * 通用登录
      *
      * @param securityUser
      * @return
      * @throws Exception
      */
-    MxResult scanLogin(SecurityUser securityUser);
+    MxResult commonLogin(SecurityUser securityUser);
 
 
     /**

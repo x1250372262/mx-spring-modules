@@ -116,4 +116,27 @@ public interface ICacheStorageAdapter {
      * @throws Exception
      */
     void clearPermission(String permissionKey);
+
+    /**
+     * 写入字符串缓存（带过期时间）
+     *
+     * @param key
+     * @param value
+     * @param expireSeconds 过期秒数，&lt;=0 表示不过期
+     * @throws Exception
+     */
+    default void set(String key, String value, long expireSeconds) {
+        throw new UnsupportedOperationException("当前缓存实现不支持 set，请实现该方法（SSO 依赖此能力）");
+    }
+
+    /**
+     * 取出并删除（一次性消费）
+     *
+     * @param key
+     * @return 不存在或已过期返回 null
+     * @throws Exception
+     */
+    default String getAndDelete(String key) {
+        throw new UnsupportedOperationException("当前缓存实现不支持 getAndDelete，请实现该方法（SSO 依赖此能力）");
+    }
 }

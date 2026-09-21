@@ -19,16 +19,15 @@ mx:
       pool-max-per-route: 50        # 每路由最大连接
     # i18n 国际化配置
     i18n:
-      # 是否启用国际化
-      enabled: true
+      # 是否启用国际化，默认false；关闭后不加载翻译，消息直接取默认文案
+      enabled: false
       # 是否开启回退到默认语言
       open-fallback: true
       # 默认语言
       default-language: zh
       # 获取语言的请求头名称
       header-language: Accept-Language
-      # IWebmvcI18nConfig 实现类的全限定名
-      config-class:
+      # 注意：翻译数据由 Spring 容器中 IWebmvcI18nConfig 的实现类提供，无需在此配置类名
 
 ## logging logback
 logging:

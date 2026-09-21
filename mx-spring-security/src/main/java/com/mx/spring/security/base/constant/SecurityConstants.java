@@ -36,6 +36,21 @@ public class SecurityConstants {
      */
     public final static String QRCODE_KEY = "{}:qrcodeKey:{}";
 
+    /**
+     * SSO标识key  项目名称:ssoCode:标识
+     */
+    public final static String SSO_CODE_KEY = "{}:ssoCode:{}";
+
+    /**
+     * SSO 服务端之间调用的密钥请求头
+     */
+    public static final String SSO_SECRET_HEADER = "X-Sso-Secret";
+
+    /**
+     * 公司端生成标识的接口路径
+     */
+    public static final String SSO_CODE_PATH = "/mx/security/sso/code";
+
     public final static String UPDATE_PASSWORD_MODE_UPDATE = "update";
     public final static String UPDATE_PASSWORD_MODE_DEFAULT = "default";
 }

@@ -91,4 +91,32 @@ public class DefaultCacheStorageAdapter implements ICacheStorageAdapter {
     public void clearPermission(String permissionKey) {
         dataMap.invalidate(permissionKey);
     }
+
+    @Override
+    public void set(String key, String value, long expireSeconds) {
+        long expireAt = expireSeconds > 0 ? System.currentTimeMillis() + expireSeconds * 1000 : 0L;
+        dataMap.put(key, new ExpireValue(value, expireAt));
+    }
+
+    @Override
+    public String getAndDelete(String key) {
+        Object data = dataMap.getIfPresent(key);
+        if (data == null) {
+            return null;
+        }
+        dataMap.invalidate(key);
+        if (!(data instanceof ExpireValue expireValue)) {
+            return null;
+        }
+        if (expireValue.expireAt() > 0 && expireValue.expireAt() <= System.currentTimeMillis()) {
+            return null;
+        }
+        return expireValue.value();
+    }
+
+    /**
+     * 带过期时间的缓存值（本地缓存无 TTL，读取时自行判断）
+     */
+    private record ExpireValue(String value, long expireAt) {
+    }
 }

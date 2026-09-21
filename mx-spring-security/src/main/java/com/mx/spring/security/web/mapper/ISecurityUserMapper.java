@@ -1,6 +1,7 @@
 package com.mx.spring.security.web.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mx.spring.dev.constants.Constants;
 import com.mx.spring.jdbc.mybatis.plus.MxBaseMapper;
 import com.mx.spring.security.base.model.SecurityUser;
 import com.mx.spring.security.base.vo.SecurityUserListVO;
@@ -35,8 +36,26 @@ public interface ISecurityUserMapper extends MxBaseMapper<SecurityUser> {
         return getSafeOne(lambdaQuery().eq(SecurityUser::getUserName, userName).eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId));
     }
 
+    /**
+     * 查询特殊账号（每个资源id一个，供SSO使用）
+     *
+     * @param client
+     * @param resourceId
+     * @return
+     */
+    default SecurityUser findSpecialByClientAndResourceId(String client, String resourceId) {
+        return getSafeOne(lambdaQuery()
+                .eq(SecurityUser::getClient, client)
+                .eq(SecurityUser::getResourceId, resourceId)
+                .eq(SecurityUser::getAccountType, Constants.BOOL_TRUE));
+    }
+
     default List<SecurityUser> findByDisableStatusAndClientAndResourceId(Integer disabledStatus, String client, String resourceId) {
-        return selectList(lambdaQuery().eq(SecurityUser::getClient, client).eq(SecurityUser::getResourceId, resourceId).eq(disabledStatus != null, SecurityUser::getDisableStatus, disabledStatus));
+        return selectList(lambdaQuery()
+                .eq(SecurityUser::getClient, client)
+                .eq(SecurityUser::getResourceId, resourceId)
+                .eq(SecurityUser::getAccountType, Constants.BOOL_FALSE)
+                .eq(disabledStatus != null, SecurityUser::getDisableStatus, disabledStatus));
     }
 
     //正常方法区

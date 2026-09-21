@@ -44,6 +44,44 @@ public class SaUtil {
     }
 
     /**
+     * 是否特殊账号（每个资源id一个，供管理端SSO进入时使用，权限与总管理员一致）
+     *
+     * @param loginId
+     * @return
+     */
+    public boolean isSpecial(String loginId) {
+        if (StringUtils.isBlank(loginId)) {
+            loginId = loginId();
+        }
+        if (StringUtils.isBlank(loginId)) {
+            return false;
+        }
+        LoginUser loginUser = user(loginId);
+        if (loginUser == null) {
+            return false;
+        }
+        return Objects.equals(loginUser.getAccountType(), Constants.BOOL_TRUE);
+    }
+
+    public boolean isSpecial() {
+        return isSpecial(loginId());
+    }
+
+    /**
+     * 是否拥有全量权限：总管理员 或 特殊账号
+     *
+     * @param loginId
+     * @return
+     */
+    public boolean isFullPermission(String loginId) {
+        return isFounder(loginId) || isSpecial(loginId);
+    }
+
+    public boolean isFullPermission() {
+        return isFullPermission(loginId());
+    }
+
+    /**
      * 获取登录用户id
      *
      * @return

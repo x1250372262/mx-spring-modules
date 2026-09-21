@@ -43,11 +43,6 @@
       "type": "java.lang.String",
       "description": "获取语言的请求头名称.",
       "defaultValue": "Accept-Language"
-    },
-    {
-      "name": "mx.config.i18n.config-class",
-      "type": "java.lang.String",
-      "description": "IWebmvcI18nConfig 实现类的全限定名，用于自定义国际化配置."
     }
   ]
 }

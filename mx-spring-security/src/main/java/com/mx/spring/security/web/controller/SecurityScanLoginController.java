@@ -8,6 +8,7 @@ import com.mx.spring.security.base.annotation.NoLogin;
 import com.mx.spring.security.web.service.ISecurityScanLoginService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -24,6 +25,7 @@ import static com.mx.spring.security.base.constant.PermissionConstant.*;
 @RequestMapping("/scan/login")
 @NoLogin
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "mx.security.scan-login.enabled", havingValue = "true")
 public class SecurityScanLoginController {
 
     private final ISecurityScanLoginService iSecurityScanLoginService;

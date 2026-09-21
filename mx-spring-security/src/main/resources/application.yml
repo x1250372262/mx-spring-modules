@@ -56,12 +56,27 @@ mx:
     cache-store: local
     # 扫码登录配置
     scan-login:
+      # 是否启用扫码登录，默认false；关闭后不注册接口、缓存适配器与清理任务
+      enabled: false
       # 二维码有效期 单位秒，默认180s
       qr-code-expire: 180
       # 缓存存储类型 default/redis，默认default
       cache-store: local
       # 是否开启每天0点清理过期二维码，默认false
       open-clear-expire: false
+    # SSO配置（管理端与公司端共享密钥，两端一致）
+    sso:
+      # 是否启用，默认false
+      enabled: false
+      # 共享密钥，为空则不校验（不安全，建议配置）
+      secret:
+      # 标识有效期 单位秒，默认60
+      code-expire: 60
+      trusted-clients:           # 受信来源白名单，| 分割
+      # ---- 只在管理端部署配 ----
+      target-url: http://公司端地址:8081
+      # ---- 只在公司端部署配 ----
+      page-url: http://公司端前端/sso    # 随标识返回，前端跳这里
 
 sa-token:
   # token 名称（同时也是 cookie 名称）

@@ -27,16 +27,28 @@ public class I18nHelper {
      */
     private static final Map<String, Map<String, String>> I18N_MAP = new ConcurrentHashMap<>();
 
-    private final static MxConfig.I18n I_18_N = SpringUtil.getBean(MxConfig.class).getI18n();
+    /**
+     * 配置懒加载，避免容器就绪前被引用时初始化失败导致整个类永久不可用
+     */
+    private static volatile MxConfig.I18n i18n;
 
+    private static MxConfig.I18n i18n() {
+        if (i18n == null) {
+            i18n = SpringUtil.getBean(MxConfig.class).getI18n();
+        }
+        return i18n;
+    }
 
     /**
      * 初始化
      */
     public static void init() {
+        if (!i18n().isEnabled()) {
+            return;
+        }
         try {
             IWebmvcI18nConfig iWebmvcI18nConfig = SpringUtil.getBean(IWebmvcI18nConfig.class);
-            if (iWebmvcI18nConfig != null){
+            if (iWebmvcI18nConfig != null) {
                 addAll(iWebmvcI18nConfig.getConfig());
             }
         } catch (Exception e) {
@@ -73,9 +85,10 @@ public class I18nHelper {
      * 获取翻译的值
      */
     public static String get(String language, String key) {
+        MxConfig.I18n config = i18n();
         Map<String, String> langMap = I18N_MAP.get(language);
-        if (langMap == null && I_18_N.isOpenFallback()) {
-            langMap = I18N_MAP.get(I_18_N.getDefaultLanguage());
+        if (langMap == null && config.isOpenFallback()) {
+            langMap = I18N_MAP.get(config.getDefaultLanguage());
         }
         if (langMap != null) {
             return langMap.get(key);
@@ -108,14 +121,13 @@ public class I18nHelper {
     }
 
     public static String getMsg(String key) {
-        if (!I_18_N.isEnabled()) {
+        if (!i18n().isEnabled()) {
             return null;
         }
         if (StringUtils.isBlank(key)) {
             return null;
         }
-        String headerLanguage = StringUtils.defaultIfBlank(WebUtil.getRequest().getHeader(I_18_N.getHeaderLanguage()), I_18_N.getDefaultLanguage());
-        return get(headerLanguage, key);
+        return get(currentLanguage(), key);
     }
 
     public static String getMsg(String key, String defaultValue) {
@@ -124,5 +136,19 @@ public class I18nHelper {
 
     public static String getMsg(ICode iCode) {
         return getMsg(iCode.i18nKey(), iCode.msg());
+    }
+
+    /**
+     * 当前请求的语言。非Web线程（定时任务、异步、MQ消费等）没有请求上下文，回退到默认语言
+     *
+     * @return
+     */
+    private static String currentLanguage() {
+        MxConfig.I18n config = i18n();
+        try {
+            return StringUtils.defaultIfBlank(WebUtil.getRequest().getHeader(config.getHeaderLanguage()), config.getDefaultLanguage());
+        } catch (Exception e) {
+            return config.getDefaultLanguage();
+        }
     }
 }

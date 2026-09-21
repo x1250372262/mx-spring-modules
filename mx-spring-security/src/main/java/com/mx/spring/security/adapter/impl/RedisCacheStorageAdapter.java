@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,5 +87,20 @@ public class RedisCacheStorageAdapter implements ICacheStorageAdapter {
     @Override
     public void clearPermission(String permissionKey) {
         redisTemplate.delete(permissionKey);
+    }
+
+    @Override
+    public void set(String key, String value, long expireSeconds) {
+        if (expireSeconds > 0) {
+            redisTemplate.opsForValue().set(key, value, Duration.ofSeconds(expireSeconds));
+        } else {
+            redisTemplate.opsForValue().set(key, value);
+        }
+    }
+
+    @Override
+    public String getAndDelete(String key) {
+        Object value = redisTemplate.opsForValue().getAndDelete(key);
+        return value == null ? null : String.valueOf(value);
     }
 }

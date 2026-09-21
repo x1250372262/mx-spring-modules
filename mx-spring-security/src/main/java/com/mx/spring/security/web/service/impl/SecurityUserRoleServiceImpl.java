@@ -33,7 +33,7 @@ public class SecurityUserRoleServiceImpl implements ISecurityUserRoleService {
     @Override
     public List<String> securityUserPermissionList(String securityUserId) {
         List<String> permissionList = new ArrayList<>();
-        if (saUtil.isFounder(securityUserId)) {
+        if (saUtil.isFullPermission(securityUserId)) {
             List<SecurityPermission> resultSet = iSecurityPermissionMapper.findAll(config.getClient());
             if (CollUtil.isNotEmpty(resultSet)) {
                 resultSet.forEach(permission -> permissionList.add(permission.getPermissionCode()));

@@ -125,6 +125,12 @@ public class SecurityUser implements Serializable {
     private java.lang.Integer founder;
 
     /**
+     * 账号类型 0普通账号 1特殊账号（每个资源id一个，供SSO使用，权限与总管理员一致）
+     */
+    @TableField(value = Fields.ACCOUNT_TYPE)
+    private java.lang.Integer accountType;
+
+    /**
      * 登录错误次数
      */
     @TableField(value = Fields.LOGIN_ERROR_COUNT)
@@ -184,6 +190,7 @@ public class SecurityUser implements Serializable {
         public static final String SALT = "salt";
         public static final String DISABLE_STATUS = "disable_status";
         public static final String FOUNDER = "founder";
+        public static final String ACCOUNT_TYPE = "account_type";
         public static final String LOGIN_ERROR_COUNT = "login_error_count";
         public static final String LOGIN_LOCK_STATUS = "login_lock_status";
         public static final String LOGIN_LOCK_START_TIME = "login_lock_start_time";

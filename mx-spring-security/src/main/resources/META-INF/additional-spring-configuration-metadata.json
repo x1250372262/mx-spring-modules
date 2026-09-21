@@ -11,6 +11,12 @@
       "type": "com.mx.spring.security.base.config.MxSecurityConfig$ScanLogin",
       "sourceType": "com.mx.spring.security.base.config.MxSecurityConfig$ScanLogin",
       "description": "扫码登录配置"
+    },
+    {
+      "name": "mx.security.sso",
+      "type": "com.mx.spring.security.base.config.MxSecurityConfig$Sso",
+      "sourceType": "com.mx.spring.security.base.config.MxSecurityConfig$Sso",
+      "description": "SSO单点登录配置"
     }
   ],
   "properties": [
@@ -68,6 +74,12 @@
       "description": "登录拦截排除的路径，多个用 | 分割."
     },
     {
+      "name": "mx.security.scan-login.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用扫码登录，关闭后不注册接口、缓存适配器与清理任务.",
+      "defaultValue": false
+    },
+    {
       "name": "mx.security.scan-login.qr-code-expire",
       "type": "java.lang.Integer",
       "description": "二维码有效期（秒）.",
@@ -84,6 +96,38 @@
       "type": "java.lang.Boolean",
       "description": "是否开启每天 0 点清理过期二维码.",
       "defaultValue": false
+    },
+    {
+      "name": "mx.security.sso.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 SSO.",
+      "defaultValue": false
+    },
+    {
+      "name": "mx.security.sso.secret",
+      "type": "java.lang.String",
+      "description": "管理端与公司端的共享密钥，两端必须一致；为空则不校验（不安全）."
+    },
+    {
+      "name": "mx.security.sso.code-expire",
+      "type": "java.lang.Long",
+      "description": "SSO 标识有效期（秒）.",
+      "defaultValue": 60
+    },
+    {
+      "name": "mx.security.sso.target-url",
+      "type": "java.lang.String",
+      "description": "公司端服务地址，仅管理端部署需要配置."
+    },
+    {
+      "name": "mx.security.sso.page-url",
+      "type": "java.lang.String",
+      "description": "公司端 SSO 页面地址，随标识一起返回给前端跳转."
+    },
+    {
+      "name": "mx.security.sso.trusted-clients",
+      "type": "java.lang.String",
+      "description": "受信来源客户端白名单，多个用 | 分割."
     }
   ]
 }

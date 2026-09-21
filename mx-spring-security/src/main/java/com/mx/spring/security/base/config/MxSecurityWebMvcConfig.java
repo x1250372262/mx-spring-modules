@@ -33,6 +33,8 @@ public class MxSecurityWebMvcConfig implements WebMvcConfigurer {
                 "/mx/security/login/login",
                 "/mx/security/login/logout",
                 "/mx/security/scan/login/**",
+                "/mx/security/sso/code",
+                "/mx/security/sso/exchange",
                 "/mx/upload/**",
                 "/mx/qrcode/**",
                 "/druid/**"));

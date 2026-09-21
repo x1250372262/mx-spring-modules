@@ -18,6 +18,7 @@ import com.mx.spring.security.web.mapper.ISecurityUserMapper;
 import com.mx.spring.security.web.service.ISecurityLoginService;
 import com.mx.spring.security.web.service.ISecurityScanLoginService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -34,6 +35,7 @@ import static com.mx.spring.security.base.code.SecurityCode.*;
  */
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "mx.security.scan-login.enabled", havingValue = "true")
 public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
 
     private final MxSecurityConfig config;
@@ -136,7 +138,7 @@ public class SecurityScanLoginServiceImpl implements ISecurityScanLoginService {
             securityUser.setLoginLockStartTime(0L);
             securityUser.setLoginLockEndTime(0L);
         }
-        MxResult mxResult = iSecurityLoginService.scanLogin(securityUser);
+        MxResult mxResult = iSecurityLoginService.commonLogin(securityUser);
         if (mxResult.isSuccess()) {
             scanQrcode.setScanQrcodeEnum(ScanQrcodeEnum.LOGIN_SUCCESS);
             scanQrcode.setLoginResult(mxResult.data());

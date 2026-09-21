@@ -3,6 +3,7 @@ package com.mx.spring.security.event;
 import com.mx.spring.dev.support.event.MxBaseEvent;
 import com.mx.spring.security.base.model.SecurityOperationLog;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @Author: mengxiang.
@@ -10,6 +11,7 @@ import lombok.Data;
  * @Description:
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class OperationLogEvent extends MxBaseEvent {
 
     public final SecurityOperationLog securityOperationLog;

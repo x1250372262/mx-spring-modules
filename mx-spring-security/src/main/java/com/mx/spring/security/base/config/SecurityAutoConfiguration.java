@@ -20,6 +20,7 @@ import com.mx.spring.security.satoken.cache.DefaultStp;
 import com.mx.spring.security.satoken.cache.RedisDao;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +37,7 @@ public class SecurityAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(AbstractScanLoginCacheStoreAdapter.class)
+    @ConditionalOnProperty(name = "mx.security.scan-login.enabled", havingValue = "true")
     public AbstractScanLoginCacheStoreAdapter defaultScanLoginCacheStoreAdapter(
             MxSecurityConfig config) {
         return new DefaultScanLoginCacheStoreAdapter(
@@ -107,6 +109,7 @@ public class SecurityAutoConfiguration {
                 name = "mx.security.scan-login.cache-store",
                 havingValue = "redis"
         )
+        @ConditionalOnExpression("${mx.security.scan-login.enabled:false}")
         public AbstractScanLoginCacheStoreAdapter redisScanLoginCacheStoreAdapter(
                 RedisTemplate<String, Object> redisTemplate) {
             return new RedisScanLoginCacheStoreAdapter(redisTemplate);

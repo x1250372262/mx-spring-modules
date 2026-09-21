@@ -54,15 +54,15 @@ public class SecurityMenuServiceImpl implements ISecurityMenuService {
     @Override
     public MxResult nav() {
         List<String> permissionList = iSecurityUserRoleService.securityUserPermissionList(saUtil.loginId());
-        return MxResult.okData(navList(saUtil.loginId(), permissionList, saUtil.isFounder()));
+        return MxResult.okData(navList(saUtil.loginId(), permissionList, saUtil.isFullPermission()));
     }
 
     @Override
-    public List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder) {
+    public List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean fullPermission) {
         //取出来这个人所有的菜单
         List<SecurityMenuNavVO> menuAllList = iSecurityMenuMapper.findAll(null, Constants.BOOL_FALSE, config.getClient());
         List<SecurityMenuNavVO> resultList = BeanUtil.copyList(menuAllList, SecurityMenuNavVO::new, (s, t) -> t.setName(I18nHelper.getMsg(s.getI18nKey(), s.getName())));
-        if (isFounder) {
+        if (fullPermission) {
             return resultList;
         }
         //不是总管理的前提下

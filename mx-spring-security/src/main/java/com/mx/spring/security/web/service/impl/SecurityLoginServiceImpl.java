@@ -121,7 +121,7 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
 
     @Override
     @OperationLog(operationType = OperationType.LOGIN, title = LOG_SCAN_LOGIN_TITLE_MSG, i18nKey = LOG_SCAN_LOGIN_TITLE_I18N_KEY)
-    public MxResult scanLogin(SecurityUser securityUser) {
+    public MxResult commonLogin(SecurityUser securityUser) {
         Map<String, String> params = JakartaServletUtil.getParamMap(WebUtil.getRequest());
         Map<String, Object> attrsMap = loginHandler.loginSuccess(params, securityUser);
         //重置时间和次数
@@ -148,7 +148,9 @@ public class SecurityLoginServiceImpl implements ISecurityLoginService {
         //设置用户到缓存
         List<String> permissionList = cacheUser(securityUser);
         //处理菜单数据
-        List<SecurityMenuNavVO> navList = iSecurityMenuService.navList(securityUser.getId(), permissionList, Objects.equals(Constants.BOOL_TRUE, securityUser.getFounder()));
+        boolean fullPermission = Objects.equals(Constants.BOOL_TRUE, securityUser.getFounder())
+                || Objects.equals(Constants.BOOL_TRUE, securityUser.getAccountType());
+        List<SecurityMenuNavVO> navList = iSecurityMenuService.navList(securityUser.getId(), permissionList, fullPermission);
         loginResult.setNavList(navList);
         //处理用户数据
         SecurityUserVO securityUserVO = iSecurityUserService.detailInfo(securityUser.getId());

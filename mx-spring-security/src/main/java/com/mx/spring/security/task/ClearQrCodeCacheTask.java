@@ -4,7 +4,7 @@ import com.mx.spring.security.adapter.AbstractScanLoginCacheStoreAdapter;
 import com.mx.spring.security.base.config.MxSecurityConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(prefix = "mx.security.scan-login", name = "open-clear-expire", havingValue = "true")
+@ConditionalOnExpression("${mx.security.scan-login.enabled:false} && ${mx.security.scan-login.open-clear-expire:false}")
 @RequiredArgsConstructor
 public class ClearQrCodeCacheTask {
 

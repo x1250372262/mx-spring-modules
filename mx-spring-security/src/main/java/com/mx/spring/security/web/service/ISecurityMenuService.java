@@ -28,11 +28,11 @@ public interface ISecurityMenuService {
      *
      * @param userId
      * @param permissionList
-     * @param isFounder
+     * @param fullPermission 是否全量权限（总管理员或特殊账号）
      * @return
      * @throws Exception
      */
-    List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean isFounder);
+    List<SecurityMenuNavVO> navList(String userId, List<String> permissionList, boolean fullPermission);
 
     /**
      * 菜单列表

@@ -48,6 +48,8 @@ public class LoginUser implements Serializable {
 
     private Integer founder;
 
+    private Integer accountType;
+
     private Integer loginErrorCount;
 
     private Integer loginLockStatus;

@@ -19,6 +19,7 @@
         <result property="salt" column="salt" jdbcType="VARCHAR"/>
         <result property="disableStatus" column="disable_status" jdbcType="SMALLINT"/>
         <result property="founder" column="founder" jdbcType="SMALLINT"/>
+        <result property="accountType" column="account_type" jdbcType="SMALLINT"/>
         <result property="loginErrorCount" column="login_error_count" jdbcType="INTEGER"/>
         <result property="loginLockStatus" column="login_lock_status" jdbcType="SMALLINT"/>
         <result property="loginLockStartTime" column="login_lock_start_time" jdbcType="BIGINT"/>
@@ -29,7 +30,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, resource_id, client, user_name, real_name, photo_uri, password, mobile, gender, create_user, create_time, last_modify_time, last_modify_user, salt, disable_status, founder, login_error_count, login_lock_status, login_lock_start_time, login_lock_end_time, login_time, login_ip, default_password_status
+        id, resource_id, client, user_name, real_name, photo_uri, password, mobile, gender, create_user, create_time, last_modify_time, last_modify_user, salt, disable_status, founder, account_type, login_error_count, login_lock_status, login_lock_start_time, login_lock_end_time, login_time, login_ip, default_password_status
     </sql>
 
     <select id="findAll" resultType="com.mx.spring.security.base.vo.SecurityUserListVO">
@@ -39,7 +40,7 @@
         FROM ${tablePrefix}security_user su
         LEFT JOIN ${tablePrefix}security_user_role sur on sur.user_id = su.id
         LEFT JOIN ${tablePrefix}security_role sr on sr.id = sur.role_id
-        WHERE su.founder = 0 AND su.client = #{client} AND su.resource_id = #{resourceId}
+        WHERE su.founder = 0 AND su.account_type = 0 AND su.client = #{client} AND su.resource_id = #{resourceId}
         <if test="userName!=null and userName!=''">
             AND su.user_name like concat('%',#{userName},'%')
         </if>
