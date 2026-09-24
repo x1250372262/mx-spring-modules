@@ -1,0 +1,2 @@
+ALTER TABLE `mx_security_user`
+ADD COLUMN `account_type` smallint NOT NULL DEFAULT 0 COMMENT '账号类型 0普通账号 1特殊账号' AFTER `founder`;
