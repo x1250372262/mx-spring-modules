@@ -437,6 +437,63 @@ mx:
       qr-code-expire: 180
       cache-store: local
       open-clear-expire: false
+  # -------- 人脸识别模块 --------
+  face:
+    enabled: true
+    # 多脸严格模式：画面多于一张脸时 feature(byte[]) 直接报错，不悄悄挑一张
+    strict-single-face: true
+    # 解码前的像素上限，防止超大图把原生内存打爆（0 = 不限制）
+    max-image-pixels: 100000000
+    # 模型非线程安全，靠多实例支撑并发；每实例常驻约 37MB，考勤场景 1 即可
+    pool-size: 1
+    borrow-timeout: 3000
+    detector:
+      # 留空 = 使用模块内置模型（首次运行自动解压到 ${user.home}/.mx-face-models/<模型版本>）
+      model:
+      # 检测前最大边长，超限先等比缩小再检测，坐标自动还原；0 = 不限制
+      # 不是越大越准：YuNet 锚框尺寸固定，图越大同一张脸在特征图上占的格子越少，置信度反而越低
+      # （实测长边 1920 → 0.66~0.89，长边 960 → 0.93~0.94，耗时从 179ms 降到 23ms）
+      max-side: 960
+      # OpenCV 示例的 0.9 会漏掉戴眼镜/小幅仰拍的正脸，0.85 是实测兼顾检出与误检的值
+      score-threshold: 0.85
+      nms-threshold: 0.3
+      top-k: 5000
+    recognizer:
+      # 留空 = 使用模块内置模型，规则同上
+      model:
+      # 比对为纯 Java 余弦，与 OpenCV 的 FR_COSINE 数学等价
+      cosine-threshold: 0.363
+      # 1:N 匹配时 top1 与 top2 的最小间隔，越大越不容易认错人
+      min-gap: 0.05
+    quality:
+      min-face-ratio: 0.25
+      # 清晰度下限，人脸区域先缩到 128x128 再算拉普拉斯方差（与分辨率、人脸占比无关）
+      min-blur-variance: 150
+      min-brightness: 40
+      max-brightness: 220
+      min-detect-score: 0.85
+    pose:
+      # |yawRatio| 小于该值视为正视。只是"是否明显偏头"的粗门限，设宽即可
+      yaw-threshold: 0.3
+    # 转头活体：默认开启，这一段不写也是开的，列出来只为出问题时能临时关掉
+    liveness:
+      enabled: true
+      # 前端上传帧数上限 26（帧间隔 400ms，采集窗口 10 秒）
+      # 实际往往用不到：前端逐帧调 /probe 探测，一“转回来”就提前结束采集
+      # 少于 min-accept-frames 直接判"没拍够"要求重试
+      frame-count: 26
+      min-accept-frames: 5
+      # 26 帧里至少 5 帧要检测到人脸（转头过程中脸短暂出画是允许的）
+      min-valid-frames: 5
+      # 转头幅度：判的是 max|yaw|-min|yaw| 这个【变化量】，不是绝对值。
+      # 从正脸转到偏 20 度就够；举着静止照片无论摆成什么角度，变化量恒为 0，过不了
+      turn-threshold: 0.15
+      # 最后两帧里要有一帧回到这个范围内，这一帧用于识别
+      return-threshold: 0.20
+      return-check-frames: 2
+      # 两眼连线倾角变化上限（度）。实测同一人不同角度的照片跨度就有 11.6 度，
+      # 所以只能给到 18；这个值再小会误杀真人
+      max-eye-tilt: 18
 # -------- Sa-Token 基本配置 更多配置看sa-token官网--------
 sa-token:
   #token名称 (同时也是cookie名称)) 默认saToken

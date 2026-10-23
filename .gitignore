@@ -15,6 +15,9 @@ target/
 node_modules
 src/main/resources/rebel.xml
 
+# 本地 HTTPS 自签证书：每台机器首次启动自动生成，不进仓库
+face/.cert/
+
 # Package Files #
 *.jar
 *.war

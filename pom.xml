@@ -13,6 +13,7 @@
         <module>mx-spring-captcha</module>
         <module>mx-spring-dev</module>
         <module>mx-spring-excel</module>
+        <module>mx-spring-face</module>
         <module>mx-spring-jdbc</module>
         <module>mx-spring-maven-plugin</module>
         <module>mx-spring-modbus</module>
@@ -70,6 +71,8 @@
         <modbus.slave.tcp.version>1.2.2</modbus.slave.tcp.version>
         <spring-boot-admin.version>3.3.6</spring-boot-admin.version>
         <commons-io.version>2.22.0</commons-io.version>
+        <!-- 人脸识别 -->
+        <opencv.version>4.9.0-0</opencv.version>
     </properties>
 
 
@@ -264,6 +267,12 @@
                 <artifactId>commons-io</artifactId>
                 <version>${commons-io.version}</version>
             </dependency>
+            <!--OpenCV（人脸识别，含 win/linux/macos x86_64 原生库）-->
+            <dependency>
+                <groupId>org.openpnp</groupId>
+                <artifactId>opencv</artifactId>
+                <version>${opencv.version}</version>
+            </dependency>
             <!--spring modules-->
             <dependency>
                 <groupId>com.mx.modules</groupId>
@@ -283,6 +292,11 @@
             <dependency>
                 <groupId>com.mx.modules</groupId>
                 <artifactId>mx-spring-excel</artifactId>
+                <version>${version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mx.modules</groupId>
+                <artifactId>mx-spring-face</artifactId>
                 <version>${version}</version>
             </dependency>
             <dependency>
