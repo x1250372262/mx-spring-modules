@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.mx.modules</groupId>
+        <artifactId>mx-spring-modules</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>mx-spring-face</artifactId>
+    <name>mx-spring-face</name>
+    <description>离线人脸识别能力模块（OpenCV YuNet 检测 + SFace 特征，全链路可商用）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.mx.modules</groupId>
+            <artifactId>mx-spring-dev</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Lombok：编译期注解处理，运行时不参与。显式声明，不依赖 mx-spring-dev 的传递依赖 -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- OpenCV：含 win/linux/macos x86_64 原生库 -->
+        <dependency>
+            <groupId>org.openpnp</groupId>
+            <artifactId>opencv</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

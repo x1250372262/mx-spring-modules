@@ -1,0 +1,781 @@
+/* ==================================================================
+   人脸打卡 · 样式
+   布局层级：camera(1) → stage(2，含挖洞遮罩) → topbar/bottombar(3) → overlay(10)
+   ================================================================== */
+
+:root {
+  --bg: #070b12;
+  --fg: #ffffff;
+  --muted: rgba(255, 255, 255, 0.58);
+  --muted-2: rgba(255, 255, 255, 0.38);
+  --accent: #2ee6a8;
+  --accent-soft: rgba(46, 230, 168, 0.16);
+  --danger: #ff5d5d;
+  --warn: #ffbc3f;
+  --radius: 16px;
+
+  /* 可视区高度，启动时由 main.js 写成 px；这里给个兜底 */
+  --app-h: 100dvh;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei',
+    sans-serif;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ---------- 根容器 ---------- */
+.app {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /*
+   * 高度由 JS 写成 --app-h（= window.innerHeight）。
+   * 不用 100vh：安卓浏览器的 100vh 是地址栏收起后的“最大高度”，
+   * 会比实际可视区高出一截，底部按钮会被导航栏盖住。
+   */
+  height: var(--app-h);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #04060a;
+}
+
+/* ---------- 摄像头 ---------- */
+.camera-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #04060a;
+}
+
+/*
+ * 预览画面：canvas 铺满全屏（各内核都稳），
+ * preview.js 只把画面裁成椭圆画进取景框那一块，其余留空，
+ * 外面就是 .app 的纯黑底。
+ */
+.camera {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* 在 camera-fallback 之上，在 .stage(2) 之下 */
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: transparent;
+}
+
+/*
+ * video 只用来取流，不参与显示。
+ * 不能用 display:none / visibility:hidden，部分内核会因此停止解码。
+ */
+.camera-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+.app[data-state='preparing'] .camera,
+.app[data-state='shooting'] .camera,
+.app[data-state='capturing'] .camera,
+.app[data-state='submitting'] .camera,
+.app[data-state='success'] .camera,
+.app[data-state='fail'] .camera {
+  opacity: 1;
+}
+
+/*
+ * 降级：canvas 画不出视频帧时改用 video 直接显示。
+ * 只在极少数内核（data-canvas="off"）生效，正常不走这里。
+ */
+.app[data-canvas='off'] .camera {
+  display: none;
+}
+
+/* 降级时 video 是全屏的，画面不受画布限制 */
+.app[data-canvas='off'] .camera-video {
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  object-fit: cover;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 10px) 14px 6px;
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.icon-btn:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.icon-btn--ghost {
+  background: transparent;
+}
+
+.icon-btn--ghost .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* ---------- 取景区 ---------- */
+.stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 8px;
+  min-height: 0;
+}
+
+.frame-wrap {
+  position: relative;
+  /*
+   * 尺寸由 main.js 的 layoutFrame() 按可用空间算成像素写进 style。
+   * 下面三个值只是 JS 未生效时的兜底，故意不用 aspect-ratio / min()：
+   * 这两个特性在部分 WebView 上算不出来，宽高会变成 0。
+   */
+  width: 90vw;
+  max-width: 400px;
+  height: 62vh;
+  flex: none;
+  transition: transform 0.35s ease;
+}
+
+/* 只用来把扫描光带、光晕裁成椭圆，不再靠它挖洞遮挡背景 */
+.frame-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.frame-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 62%, rgba(46, 230, 168, 0.12) 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.app[data-aligned='1'] .frame-glow {
+  opacity: 1;
+}
+
+/* 扫描光带 */
+.scanline {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 0;
+  height: 42%;
+  background: linear-gradient(
+    to bottom,
+    rgba(46, 230, 168, 0) 0%,
+    rgba(46, 230, 168, 0.1) 62%,
+    rgba(120, 255, 214, 0.6) 100%
+  );
+  border-bottom: 2px solid rgba(160, 255, 226, 0.9);
+  filter: drop-shadow(0 0 8px rgba(46, 230, 168, 0.75));
+  opacity: 0;
+  transform: translateY(-120%);
+  will-change: transform;
+}
+
+.app[data-state='shooting'] .scanline,
+.app[data-state='capturing'] .scanline {
+  opacity: 1;
+  animation: scanY 2.6s linear infinite;
+}
+
+@keyframes scanY {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(260%);
+  }
+}
+
+/* 描边圆环 */
+.arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.arc-track {
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 2.5;
+  transition: stroke 0.3s ease;
+}
+
+.app[data-aligned='1'] .arc-track {
+  stroke: rgba(46, 230, 168, 0.55);
+}
+
+.arc-run {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 0 100;
+  opacity: 0;
+  transition: stroke 0.3s ease;
+}
+
+.app[data-state='shooting'] .arc-run {
+  opacity: 1;
+  stroke-dasharray: 16 84;
+  animation: arcFlow 2.1s linear infinite;
+}
+
+.app[data-state='capturing'] .arc-run {
+  opacity: 1;
+  stroke-dasharray: 32 68;
+  animation: arcFlow 0.8s linear infinite;
+}
+
+.app[data-aligned='1'] .arc-run {
+  animation-duration: 1.4s;
+}
+
+@keyframes arcFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* 倒计时数字 */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 68px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.countdown[hidden] {
+  display: none;
+}
+
+.countdown span {
+  animation: cdPop 0.45s ease-out;
+}
+
+@keyframes cdPop {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 拍照闪光 */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash[data-on='1'] {
+  animation: flashAnim 0.32s ease-out;
+}
+
+@keyframes flashAnim {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 成功角标 */
+.frame-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #04120c;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.app[data-state='success'] .frame-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 错误抖动 */
+.app[data-shake='1'] .frame-wrap {
+  animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- 文案 ---------- */
+.hint-block {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  text-align: center;
+  padding: 0 8px;
+  min-height: 56px;
+}
+
+.hint {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  transition: color 0.25s ease;
+}
+
+.hint[data-level='warn'] {
+  color: var(--warn);
+}
+
+.hint[data-level='error'] {
+  color: var(--danger);
+}
+
+.hint[data-level='ok'] {
+  color: var(--accent);
+}
+
+.subhint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+  min-height: 18px;
+}
+
+/* ---------- 动作进度点 ---------- */
+.steps {
+  position: relative;
+  z-index: 1; /* 要压在挖洞遮罩之上，否则会被盖黑 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  height: 22px;
+  list-style: none;
+  flex: none;
+}
+
+/* 识别只有一步，进度点没意义，直接隐藏给取景框腾高度 */
+.app[data-mode='verify'] .steps {
+  display: none;
+}
+
+.steps li {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.steps li[data-state='active'] {
+  width: 24px;
+  background: var(--accent);
+}
+
+.steps li[data-state='done'] {
+  background: rgba(46, 230, 168, 0.7);
+}
+
+/* ---------- 底部 ---------- */
+.bottombar {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  padding: 10px 20px calc(var(--safe-bottom) + 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary {
+  width: 100%;
+  max-width: 420px;
+  height: 52px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #2ee6a8 0%, #16c79a 100%);
+  color: #04120c;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -10px rgba(46, 230, 168, 0.8);
+  transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-ghost {
+  height: 52px;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-ghost:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tips {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  text-align: center;
+  line-height: 1.5;
+  max-width: 320px;
+}
+
+/* ---------- 遮罩层 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 14, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: fadeIn 0.22s ease;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 加载卡 ---------- */
+.loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 280px;
+  text-align: center;
+}
+
+.loader-ring {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.loader-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+/* ---------- 结果卡 ---------- */
+.result-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 22px 22px;
+  border-radius: 24px;
+  background: #101826;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.result-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.result-card[data-result='fail'] .result-icon {
+  background: rgba(255, 93, 93, 0.14);
+  color: var(--danger);
+}
+
+.result-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.result-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.result-photo {
+  width: 108px;
+  height: 144px;
+  margin: 0 auto 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.result-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.result-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 20px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.result-meta:empty {
+  display: none;
+}
+
+.result-meta dt {
+  color: var(--muted-2);
+}
+
+.result-meta dd {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  word-break: break-all;
+}
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.result-actions .btn-primary {
+  flex: 1;
+  max-width: none;
+}
+
+/* ---------- 调试面板 ---------- */
+.debug {
+  position: fixed;
+  left: 8px;
+  bottom: calc(var(--safe-bottom) + 8px);
+  z-index: 11;
+  max-width: 62vw;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+  pointer-events: none;
+}
+
+.debug pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* ---------- 矮屏适配 ---------- */
+/* 取景框尺寸已经由 .frame-wrap 的 max-height 自适应，这里只压其它占用 */
+@media (max-height: 700px) {
+  .stage {
+    gap: 10px;
+  }
+
+  .hint {
+    font-size: 17px;
+  }
+
+  .hint-block {
+    min-height: 48px;
+  }
+
+  .bottombar {
+    padding: 8px 20px calc(var(--safe-bottom) + 12px);
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline,
+  .arc-run,
+  .loader-ring {
+    animation-duration: 6s;
+  }
+}

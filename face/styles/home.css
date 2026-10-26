@@ -1,0 +1,248 @@
+/* ==================================================================
+   人脸考勤 · 首页
+   与 face.css 共用同一套配色，这里只做“入口页”的布局
+   ================================================================== */
+
+:root {
+  --bg: #070b12;
+  --fg: #ffffff;
+  --muted: rgba(255, 255, 255, 0.58);
+  --muted-2: rgba(255, 255, 255, 0.36);
+  --line: rgba(255, 255, 255, 0.08);
+  --card: rgba(255, 255, 255, 0.045);
+  --accent: #2ee6a8;
+  --accent-soft: rgba(46, 230, 168, 0.14);
+  --radius: 18px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* 右上角一层极淡的绿光，避免整页纯黑显得发闷 */
+body::before {
+  content: '';
+  position: fixed;
+  top: -30%;
+  right: -30%;
+  width: 90vw;
+  height: 90vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 230, 168, 0.1), transparent 62%);
+  pointer-events: none;
+}
+
+.home {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 48px) 20px calc(var(--safe-bottom) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* ---------- 头部 ---------- */
+.home-head {
+  text-align: center;
+}
+
+.home-logo {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(46, 230, 168, 0.26);
+}
+
+.home-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.home-sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- 人员信息 ---------- */
+.home-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.field:focus-within {
+  border-color: rgba(46, 230, 168, 0.45);
+  background: rgba(46, 230, 168, 0.06);
+}
+
+.field-label {
+  flex: 0 0 auto;
+  width: 34px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.field-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  /* 必须 >= 16px，否则 iOS Safari 聚焦时会自动放大页面 */
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.field-input::placeholder {
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+/* 输错时抖一下，比弹窗轻 */
+.field.is-error {
+  border-color: rgba(255, 93, 93, 0.6);
+  animation: field-shake 0.42s ease;
+}
+
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ---------- 两个入口 ---------- */
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 16px;
+  text-align: left;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.action:active {
+  transform: scale(0.985);
+}
+
+.action-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.action--enroll .action-icon {
+  color: #7cc4ff;
+  background: rgba(124, 196, 255, 0.14);
+}
+
+.action--verify .action-icon {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.action-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.action-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.action-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.action-arrow {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.action--verify {
+  border-color: rgba(46, 230, 168, 0.3);
+  background: linear-gradient(180deg, rgba(46, 230, 168, 0.1), rgba(46, 230, 168, 0.04));
+}
+
+.action--verify:active {
+  background: rgba(46, 230, 168, 0.16);
+}
+
+/* ---------- 底部提示 ---------- */
+.home-tip {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.home-tip.is-warn {
+  color: #ffbc3f;
+}

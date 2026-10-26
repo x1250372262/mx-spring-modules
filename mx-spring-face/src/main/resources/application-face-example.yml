@@ -1,0 +1,76 @@
+mx:
+  face:
+    # 是否启用人脸识别模块，默认 true。
+    # 真正的装配开关在 MxFaceAutoConfiguration 的 @ConditionalOnProperty 上，这里只是配置元数据。
+    enabled: true
+
+    # 多脸严格模式，默认 true：
+    # 画面中出现多于一张脸时，feature(byte[]) 直接抛 MULTIPLE_FACES_DETECTED，而不是悄悄取最大的那张。
+    # 打卡/门禁场景不建议关闭；需要宽容处理时，请先 detect() 自己选脸，再用 feature(image, box) 指定。
+    strict-single-face: true
+
+    # 解码像素数上限（宽 × 高），默认 1 亿，0 表示不限制。
+    # 在真正解码像素之前按图片头的宽高拦截，防止超大图把原生内存（不受堆约束）打爆。
+    max-image-pixels: 100000000
+
+    # 引擎实例数。模型非线程安全，靠多实例支撑并发；
+    # 每个实例常驻内存约 37MB，考勤场景保持 1 即可（等价于串行处理）。
+    # 只有 detect / feature / analyze / checkQuality(image) 会占用实例，
+    # compare / match / checkQuality(image, box) / estimatePose 都是无状态计算，不排队。
+    pool-size: 1
+
+    # 从池中获取引擎的最大等待毫秒数，默认 3000
+    borrow-timeout: 3000
+
+    # 检测器（YuNet）
+    detector:
+      # 留空 = 使用模块内置模型（打包在 jar 内，首次运行解压到 ${user.home}/.mx-face-models/<模型版本>）
+      # 只有需要替换成自己的模型时才填绝对路径
+      model:
+      # 旧版本的 input-width / input-height 已移除：检测输入尺寸必须与图片实际尺寸一致，
+      # 这是 YuNet 的硬约束，配成固定值只会让检测结果错位。要控制耗时请用下面的 max-side。
+      # 检测前允许的最大边长，默认 960，0 表示不限制。
+      # 超过该值的图会先等比缩小再检测，检出的人脸框与关键点会自动还原回原图坐标系；
+      # 小于该值的图原样检测，不产生任何额外拷贝。
+      #
+      # 不要因为“图大就准”而调高：YuNet 的锚框尺寸固定，输入图越大，同一张脸在特征图上
+      # 占的格子越少，置信度反而越低。实测同一批 1080x1920 自拍：
+      #   长边 1920 → 0.66~0.89（且单张 179ms）
+      #   长边 960  → 0.93~0.94（且单张 23ms）
+      # 只有“人脸在画面里很小”（合影、远距离抓拍）才需要调高到 1600。
+      max-side: 960
+      # 检测置信度阈值，默认 0.85。OpenCV 示例里的 0.9 会漏掉戴眼镜/小幅仰拍的正脸。
+      score-threshold: 0.85
+      nms-threshold: 0.3
+      top-k: 5000
+
+    # 特征提取器（SFace）
+    recognizer:
+      # 留空 = 使用模块内置模型，规则同上
+      model:
+      # OpenCV 官方建议值；比对为纯 Java 余弦计算，与 OpenCV 的 FR_COSINE 数学等价
+      cosine-threshold: 0.363
+      # 1:N 匹配时 top1 与 top2 的最小间隔，用于避免"认错人"
+      # 只有一条底库特征时不存在"第二名"，此时间隔等于最高分本身（可看 MatchResult.gallerySize 区分）
+      min-gap: 0.05
+
+    # 质量校验（录入与打卡共用）
+    # min-blur-variance 已做尺度归一化（人脸区域先缩到 128x128 再算），
+    # 与图片分辨率、人脸占比无关，可作为绝对阈值使用。
+    # min-face-ratio 则带场景含义（人脸要在画面中占足够比例），录入端与打卡端建议分别配。
+    quality:
+      # 人脸框宽度占整图宽度的最小比例
+      min-face-ratio: 0.25
+      # 清晰度下限（拉普拉斯方差，已归一化到 128x128；清晰图实测 259~556）
+      min-blur-variance: 150
+      # 平均亮度区间
+      min-brightness: 40
+      max-brightness: 220
+      # 检测置信度下限（detector.score-threshold 的二次兜底，两者相等时本项恒为通过）
+      min-detect-score: 0.85
+
+    # 姿态判定（录入引导用）
+    pose:
+      # |yawRatio| 小于该值视为正视。这只是"是否明显偏头"的粗门限，不需要精确到角度，
+      # 设宽一点即可（0.3 约等于允许 ±25°），避免误拦正脸的用户
+      yaw-threshold: 0.3
