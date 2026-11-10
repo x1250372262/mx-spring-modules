@@ -3,7 +3,7 @@ package com.mx.spring.dev.support.http;
 /**
  * HTTP 请求异常
  *
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/6.
  */
 public class HttpException extends RuntimeException {

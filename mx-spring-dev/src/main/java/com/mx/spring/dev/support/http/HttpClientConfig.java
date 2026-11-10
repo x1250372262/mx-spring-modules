@@ -13,7 +13,7 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/6.
  * @Description: RestClient 配置（底层 Apache HttpClient 5，通过 mx.config.http.* 可覆盖）
  */

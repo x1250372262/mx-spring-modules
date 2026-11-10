@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/6.
  * @Description: 面向公司内部服务的 HTTP 客户端，自动提取 MxResult.data
  */

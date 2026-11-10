@@ -9,7 +9,7 @@ import com.mx.spring.security.base.model.SecurityUser;
  * 每个 resourceId 一个，供管理端 SSO 进入公司端时承接会话，权限与总管理员一致。
  * 由业务在创建公司时调用创建，不做懒创建。
  *
- * @author xujianpeng
+ * @author mengxiang
  */
 public interface ISecuritySpecialUserService {
 

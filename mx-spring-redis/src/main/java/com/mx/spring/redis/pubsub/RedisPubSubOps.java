@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/20.
  * @Description: Redis Pub/Sub 订阅发布操作封装
  */

@@ -42,6 +42,11 @@
             <groupId>com.mx.modules</groupId>
             <artifactId>mx-spring-excel</artifactId>
         </dependency>
+        <!-- 企业微信机器人 -->
+        <dependency>
+            <groupId>com.mx.modules</groupId>
+            <artifactId>mx-spring-work-robot</artifactId>
+        </dependency>
         <!-- 人脸识别（OpenCV YuNet + SFace） -->
         <dependency>
             <groupId>com.mx.modules</groupId>

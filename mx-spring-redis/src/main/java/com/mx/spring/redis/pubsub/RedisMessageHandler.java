@@ -1,7 +1,7 @@
 package com.mx.spring.redis.pubsub;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/20.
  * @Description: Redis Pub/Sub 消息回调接口
  */

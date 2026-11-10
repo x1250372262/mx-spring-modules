@@ -15,7 +15,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/6.
  * @Time: 10:00.
  * @Description: Redis Stream 操作封装

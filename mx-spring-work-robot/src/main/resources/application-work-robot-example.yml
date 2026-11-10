@@ -1,0 +1,19 @@
+mx:
+  work-robot:
+    # 是否启用机器人模块（默认 true）
+    enabled: true
+    # 默认机器人名称，调用不带机器人名称时使用它（默认 default）
+    default-robot: default
+    # 发送消息超时时间（毫秒），<=0 表示不超时（默认 5000）
+    send-timeout: 5000
+    # 上传文件超时时间（毫秒），<=0 表示不超时（默认 30000）
+    upload-timeout: 30000
+    # 每个机器人每分钟最大发送条数（官方限制 20 条/分钟），<=0 表示不限制（默认 20）
+    rate-limit-per-minute: 20
+    # 机器人列表，key 为机器人名称，可配置多个
+    robots:
+      default:
+        webhook-url: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+      # 第二个机器人（如运维告警群）
+      ops-alert:
+        webhook-url: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy

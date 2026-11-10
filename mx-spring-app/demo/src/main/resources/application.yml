@@ -338,6 +338,24 @@ mx:
         ali-endpoint:
         ali-template-code:
 
+  #企业微信机器人
+  work-robot:
+    enabled: true
+    # 默认机器人名称
+    default-robot: default
+    # 发送超时(ms) / 上传超时(ms)
+    send-timeout: 5000
+    upload-timeout: 30000
+    # 每个机器人每分钟最大发送条数（官方限制 20），<=0 表示不限制
+    rate-limit-per-minute: 20
+    # 机器人列表，可配置多个，key 为机器人名称
+    robots:
+      default:
+        webhook-url:
+      # 第二个机器人示例（复用同一地址，仅用于演示多机器人路由）
+      ops-alert:
+        webhook-url:
+
   #文件上传
   upload:
     # 最大文件大小（字节），默认 10M

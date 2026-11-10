@@ -5,7 +5,7 @@ import com.mx.spring.security.base.model.SecurityUser;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/7/9.
  * @Time: 14:16.
  * @Description:

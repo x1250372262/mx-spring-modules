@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
- * @Author: xujianpeng.
+ * @Author: mengxiang.
  * @Date 2026/8/17.
  * @Time: 14:01.
  * @Description: 泛型批量聚合器，配合 Spring Bean 注入实现类型安全的队列分发。
