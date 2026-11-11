@@ -9,6 +9,7 @@ import org.eclipse.paho.client.mqttv3.MqttAsyncClient;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -117,6 +118,10 @@ public class Mqtt implements SmartLifecycle {
     }
 
     public void subscribe(String name, String[] topics, QosEnum qos) {
+        mqttManager.get(name).subscribe(topics, qos);
+    }
+
+    public void subscribe(String name, List<String> topics, QosEnum qos) {
         mqttManager.get(name).subscribe(topics, qos);
     }
 
