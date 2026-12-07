@@ -74,3 +74,20 @@ mx:
       # |yawRatio| 小于该值视为正视。这只是"是否明显偏头"的粗门限，不需要精确到角度，
       # 设宽一点即可（0.3 约等于允许 ±25°），避免误拦正脸的用户
       yaw-threshold: 0.3
+
+    # 转头活体检测（阈值已实测标定，日常不需要动）
+    liveness:
+      # 应急开关：置 false 后退化为单帧比对，无法区分真人与照片翻拍，只用于故障应急
+      enabled: true
+      #可接受的最少帧数
+      min-accept-frames: 5
+      #有效帧数下限
+      min-valid-frames: 5
+      #转头判定阈值（偏航比的变化量）
+      turn-threshold: 0.15
+      #回正判定阈值（偏航比绝对值）
+      return-threshold: 0.20
+      #检查回正的帧数：从序列末尾往前看多少帧
+      return-check-frames: 2
+      #两眼连线允许的最大倾角变化（度）
+      max-eye-tilt: 18.0
