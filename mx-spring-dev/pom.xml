@@ -111,6 +111,12 @@
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
         </dependency>
+        <!-- 加密压缩包（provided：由业务模块按需引入） -->
+        <dependency>
+            <groupId>net.lingala.zip4j</groupId>
+            <artifactId>zip4j</artifactId>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
 </project>

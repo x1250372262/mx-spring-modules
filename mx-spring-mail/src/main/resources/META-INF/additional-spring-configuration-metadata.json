@@ -1,0 +1,29 @@
+{
+  "groups": [
+    {
+      "name": "mx.mail",
+      "type": "com.mx.spring.mail.MailConfig",
+      "sourceType": "com.mx.spring.mail.MailConfig",
+      "description": "邮件发送模块配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "mx.mail.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用邮件模块.",
+      "defaultValue": true
+    },
+    {
+      "name": "mx.mail.personal",
+      "type": "java.lang.String",
+      "description": "默认发件人昵称.",
+      "defaultValue": "系统通知"
+    },
+    {
+      "name": "mx.mail.from",
+      "type": "java.lang.String",
+      "description": "默认发件人地址，为空则回退到 spring.mail.username."
+    }
+  ]
+}
